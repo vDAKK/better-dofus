@@ -1,0 +1,58 @@
+name: Verify release
+
+# Downloads a published release through the real updater (package/Update-GitHub.ps1,
+# loaded with -LibraryOnly), unauthenticated, into an empty isolated directory.
+# The runner has no Dofus: the expected game and metadata hashes stand in for the
+# hashes the updater would compute from GameAssembly.dll and global-metadata.dat.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version to verify (X.Y.Z)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            package/Update-GitHub.ps1
+            src/core/common.hpp
+          sparse-checkout-cone-mode: false
+
+      - name: Install through the updater
+        shell: powershell
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+          if ($env:VERSION -cnotmatch '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$') { throw 'Invalid version' }
+          $constants = Get-Content -Raw src/core/common.hpp
+          $game = [regex]::Match($constants, 'ExpectedGameHash\[\] = "([a-f0-9]{64})"').Groups[1].Value
+          $metadata = [regex]::Match($constants, 'ExpectedMetadataHash\[\] = "([a-f0-9]{64})"').Groups[1].Value
+          if (!$game -or !$metadata) { throw 'Expected hashes not found' }
+          . (Resolve-Path package/Update-GitHub.ps1) -LibraryOnly
+          $root = Join-Path $env:RUNNER_TEMP ('isolated-' + [Guid]::NewGuid().ToString('N'))
+          $stage = Join-Path $root '.better-dofus-update-verify'
+          $null = [IO.Directory]::CreateDirectory($stage)
+          $cancellation = New-Object Threading.CancellationTokenSource
+          $cancellation.CancelAfter(120000)
+          $update = $null
+          foreach ($entry in @(Find-Update $stage $game $metadata $cancellation.Token)) {
+            if ($entry -is [string]) { Write-Output $entry } elseif ($entry) { $update = $entry }
+          }
+          if (!$update) { throw 'UPDATE_NO_COMPATIBLE_RELEASE' }
+          if ($update.version -cne $env:VERSION) { throw "Newest compatible release is $($update.version), not $env:VERSION" }
+          $archive = Join-Path $stage 'package.zip'
+          Get-TrustedDownload $update.url $archive $update.size $cancellation.Token
+          if ((Get-Item -LiteralPath $archive).Length -ne $update.size) { throw 'Truncated asset' }
+          $result = Install-Archive $archive $stage $root $update.version $game $metadata $update.hash
+          Write-Output "UPDATE_$result $($update.version)"
+          if ($result -cne 'INSTALLED') { throw "Unexpected result $result" }
+          Get-ChildItem -LiteralPath (Join-Path $root "BetterDofus-$env:VERSION") | Format-Table Name, Length
