@@ -612,9 +612,11 @@ Obj FindUnder(Obj root,const char* type,const char* text=nullptr){
     for(auto child:Get(root).children)if(auto found=FindUnder(child,type,text))return found;
     return nullptr;
 }
-Obj MiniDrawer(){for(auto child:Get(miniRoot).children)if(Get(child).owned&&Get(child).type->name=="VisualElement"&&Get(child).fields["tooltip"])return child;return nullptr;}
-Obj MiniCenter(){for(auto child:Get(miniRoot).children)if(Get(child).owned&&Get(child).type->name=="VisualElement"&&FindUnder(child,"DofusButtonCustom"))return child;return nullptr;}
+Obj MiniDrawer(){for(auto child:Get(miniRoot).children)if(Get(child).owned&&Get(child).type->name=="VisualElement"&&FindUnder(child,"ScrollView"))return child;return nullptr;}
+Obj MiniCenter(){for(auto child:Get(miniRoot).children)if(Get(child).owned&&Get(child).type->name=="VisualElement"){auto b=FindUnder(child,"DofusButtonCustom");if(b&&Get(b).size==228)return child;}return nullptr;}
+Obj MiniToggle(){for(auto child:Get(miniRoot).children)if(Get(child).owned&&Get(child).type->name=="VisualElement"){auto b=FindUnder(child,"DofusButtonCustom");if(b&&Get(b).size==247)return child;}return nullptr;}
 void ClickCenter(Obj center){auto button=FindUnder(center,"DofusButtonCustom");Check(button&&nativeClick::handler&&nativeClick::handler(button),"The native button click reaches the mini-map center handler");}
+void ClickToggle(Obj toggle){auto button=FindUnder(toggle,"DofusButtonCustom");Check(button&&nativeClick::handler&&nativeClick::handler(button),"The native button click reaches the mini-map resources toggle handler");}
 void CheckPickable(Obj element){Check(Get(element).notifications==0,"Native button subtree stays pickable for hover, cursor and tooltip");for(auto child:Get(element).children)CheckPickable(child);}
 void MiniMapSelectionAndLifetime(){
     Fixture f;
@@ -630,12 +632,18 @@ void MiniMapSelectionAndLifetime(){
     Check(tabs.size()==6,"Six compact profession buttons");
     Check(Get(drawer).styles["display"]!=0,"Disabled mini-map resources hide the whole picker");
     auto center=MiniCenter();
-    Check(center&&!cursorTargets.contains(center)&&Get(center).fields["tooltip"]&&!FindUnder(drawer,"CheckboxCustom","Centrer"),"Mini-map has a centering button beside the drawer; its native component owns the hover cursor");
+    auto toggle=MiniToggle();
+    Check(center&&toggle&&!cursorTargets.contains(center)&&!cursorTargets.contains(toggle)&&Get(center).fields["tooltip"]&&!FindUnder(drawer,"CheckboxCustom","Centrer"),"Mini-map has native centering and resources toggle buttons; native components own the hover cursor");
     Check(Get(center).styles["left"]==8&&Get(center).styles["top"]==252&&Get(center).styles["width"]==40&&Get(center).styles["height"]==40,"Center button sits in the bottom-left corner, clear of the header and the drawer");
+    Check(Get(toggle).styles["left"]==52&&Get(toggle).styles["top"]==252&&Get(toggle).styles["width"]==40&&Get(toggle).styles["height"]==40,"Resources toggle sits right beside Recentrer");
+    Check(Get(toggle).styles["display"]!=0,"Disabled mini-map resources hide the resources toggle too");
     Check(Get(center).text.empty()&&!Get(center).fields["m_rightLabel"],"Center button shows no caption");
     auto nativeButton=FindUnder(center,"DofusButtonCustom");
+    auto resButton=FindUnder(toggle,"DofusButtonCustom");
     Check(nativeButton&&Get(nativeButton).owned&&Get(nativeButton).size==228,"Center uses the native button component with the full map's player icon");
+    Check(resButton&&Get(resButton).owned&&Get(resButton).size==247,"Resources toggle uses the official Ankama resources icon");
     CheckPickable(nativeButton);
+    CheckPickable(resButton);
     Check(Get(nativeButton).fields["tooltip"]&&Get(Get(nativeButton).fields["tooltip"]).text=="Recentrer la mini-carte sur mon personnage","Native button carries the hover tooltip");
     const auto unchanged=f.state.settings;
     ClickCenter(center);resourceMap::TickUi();
@@ -645,19 +653,20 @@ void MiniMapSelectionAndLifetime(){
     ClickCenter(center);resourceMap::TickUi();Check(centerRequests==2,"Each new activation can center again");
     f.state.settings.miniMapCenterButton=false;resourceMap::TickUi();
     Check(Get(center).styles["display"]!=0&&Get(center).fields["parent"]==miniRoot,"The option hides the center button without rebuilding the picker");
+    Check(Get(toggle).styles["left"]==8,"Resources toggle slides into bottom-left when center button is hidden");
     ClickCenter(center);resourceMap::TickUi();Check(centerRequests==2&&!Get(center).value,"A hidden center button never centers");
-    f.state.settings.miniMapCenterButton=true;resourceMap::TickUi();Check(Get(center).styles["display"]==0,"Re-enabling the option shows the button again");
+    f.state.settings.miniMapCenterButton=true;resourceMap::TickUi();Check(Get(center).styles["display"]==0&&Get(toggle).styles["left"]==52,"Re-enabling the option restores both buttons");
     Check(Get(center).type->name=="VisualElement"&&Get(nativeButton).fields["tooltip"],"Center is a plain host around the native button, which carries the tooltip");
     // Native map wheel/move callbacks are on MiniMapContent. A UI event on
     // our controls bubbles to MiniHost without entering that map subtree.
-    for(auto control:{tabs[0],scroll,center}){
+    for(auto control:{tabs[0],scroll,center,toggle}){
         bool reachesMap=false,reachesHost=false;
         for(auto node=control;node;node=Get(node).fields["parent"]){reachesMap|=node==miniMapRoot;reachesHost|=node==miniRoot;}
         Check(reachesHost&&!reachesMap,"Picker wheel and hover events must bypass native cartography handlers");
     }
     for(size_t i=0;i<tabs.size();++i){
         auto tab=tabs[i];
-        Check(Get(tab).styles["width"]==48&&Get(tab).fields["tooltip"],"Round profession buttons with hover labels");
+        Check(Get(tab).styles["width"]==32&&Get(tab).fields["tooltip"],"Compact profession buttons with hover labels");
         Check(cursorTargets.contains(tab),"Category buttons must use the native hand cursor");
         Check(!Get(tab).fields["m_rightLabel"],"Native icon-only tabs do not instantiate a caption");
         auto icon=Get(tab).children.back();
@@ -681,14 +690,16 @@ void MiniMapSelectionAndLifetime(){
     Check(!Get(tabs[2]).value&&Get(tabs[4]).value,"Profession tabs are mutually exclusive");
     NativeToggle(tabs[4],false);resourceMap::TickUi();
     Check(Get(scroll).styles["display"]!=0,"Second click closes the resource list");
-    Check(Get(drawer).styles["width"]==284&&Get(drawer).styles["left"]==8&&Get(drawer).styles["top"]==40,"Mini picker leaves space for native controls");
+    Check(Get(drawer).styles["width"]==264&&Get(drawer).styles["left"]==8&&Get(drawer).styles["top"]==12,"Mini drawer anchors above the bottom button row");
     Check(Get(drawer).styles["display"]!=0,"Opening a profession list does not reveal a disabled picker");
-    Check(Get(scroll).styles["height"]==148,"Mini picker stays within its viewport");
+    Check(Get(scroll).styles["height"]==188,"Mini picker stays within its viewport");
     auto master=FindUnder(drawer,"CheckboxCustom","Afficher sur la mini-carte");
     Get(master).value=true;Get(FindUnder(drawer,"CheckboxCustom","Fer")).value=true;
     resourceMap::TickUi();
     Check(changes==1&&!f.state.settings.resourceMapEnabled&&f.state.settings.resourceMiniMapEnabled&&f.state.settings.resourceMapItems==std::vector<int>{312},"Mini visibility is independent and resource selection shared");
-    Check(Get(drawer).styles["display"]==0,"Enabling mini-map resources shows its picker");
+    Check(Get(toggle).styles["display"]==0&&Get(drawer).styles["display"]!=0,"Enabling mini-map resources shows the compact button while keeping the drawer closed at rest");
+    ClickToggle(toggle);resourceMap::TickUi();
+    Check(Get(drawer).styles["display"]==0&&Get(scroll).styles["display"]==0,"Clicking the resources button opens the compact drawer directly on a job");
     f.Open();Check(Get(f.Row("Fer")).value&&!Get(f.Master()).value,"Full map restores shared selection while retaining its own visibility");
     Check(Get(f.Tab()).styles["display"]!=0&&!f.Shown(),"Disabled full-map resources hide the full-map square and its window");
     Get(f.Row("Blé")).value=true;resourceMap::TickUi();
@@ -699,25 +710,25 @@ void MiniMapSelectionAndLifetime(){
     Check(Get(f.Tab()).styles["display"]==0,"Enabling full-map resources from its picker shows its square again");
     Get(master).value=false;resourceMap::TickUi();
     Check(f.state.settings.resourceMapEnabled&&!f.state.settings.resourceMiniMapEnabled&&Get(f.Master()).value,"Disabling mini-map retains full-map display");
-    Check(Get(drawer).styles["display"]!=0&&Get(center).fields["parent"]==miniRoot,"Disabling mini-map resources hides its picker but keeps the center button");
+    Check(Get(drawer).styles["display"]!=0&&Get(toggle).styles["display"]!=0&&Get(center).fields["parent"]==miniRoot,"Disabling mini-map resources hides its toggle and drawer but keeps the center button");
     f.state.settings.resourceMiniMapEnabled=true;resourceMap::TickUi();
-    Check(Get(master).value&&Get(drawer).styles["display"]==0,"External mini-map preference reload synchronizes and reveals the picker without saving stale UI");
+    Check(Get(master).value&&Get(toggle).styles["display"]==0&&Get(drawer).styles["display"]==0,"External mini-map preference reload synchronizes and reveals the button and open drawer");
     // The big map's tab and the mini-map's picker are independent: selecting
     // or leaving the mode never touches the mini-map.
     const auto miniChildren=Get(miniRoot).children;
     f.Click(f.Tab());resourceMap::TickUi();f.GameClick(f.anomaly,1);resourceMap::TickUi();
-    Check(Get(miniRoot).children==miniChildren&&Get(drawer).styles["display"]==0&&Get(center).styles["display"]==0,"The big map's modes leave the mini-map as it is");
+    Check(Get(miniRoot).children==miniChildren&&Get(drawer).styles["display"]==0&&Get(toggle).styles["display"]==0&&Get(center).styles["display"]==0,"The big map's modes leave the mini-map as it is");
     disableHook(f.owner,nullptr);Check(Get(drawer).fields["parent"]==miniRoot,"Closing full map retains mini-map picker");
     auto foreign=Make("NativeCommand");Add(miniRoot,foreign);
-    resourceMap::TickUi();{const auto& order=Get(miniRoot).children;Check(order.size()>=3&&order[order.size()-2]==drawer&&order.back()==center&&Get(foreign).fields["parent"]==miniRoot,"Drawer and center button stay above marker layers without modifying native children");}
+    resourceMap::TickUi();{const auto& order=Get(miniRoot).children;Check(order.size()>=4&&order[order.size()-3]==drawer&&order[order.size()-2]==center&&order.back()==toggle&&Get(foreign).fields["parent"]==miniRoot,"Drawer, center and toggle buttons stay above marker layers without modifying native children");}
     Get(miniRoot).bound={0,0,200,200};resourceMap::TickUi();
-    Check(Get(drawer).styles["width"]==184&&Get(scroll).styles["height"]==48,"Small mini-map stays usable after resize");
-    Check(Get(center).styles["top"]==152&&Get(center).styles["left"]==8,"Center button follows the mini-map height");
+    Check(Get(drawer).styles["width"]==184&&Get(scroll).styles["height"]==52,"Small mini-map stays usable after resize");
+    Check(Get(center).styles["top"]==152&&Get(center).styles["left"]==8&&Get(toggle).styles["top"]==152&&Get(toggle).styles["left"]==52,"Center and resources buttons follow the mini-map height");
     const auto previous=miniRoot;
     ClickCenter(center);
     miniRoot=nullptr;resourceMap::TickUi();
     Check(centerRequests==2,"Closing the mini-map discards its pending center request");
-    Check(!Get(drawer).fields["parent"]&&!Get(center).fields["parent"]&&Get(previous).children==std::vector<Obj>{miniMapRoot,foreign},"Hidden mini-map detaches only owned resources and its button");
+    Check(!Get(drawer).fields["parent"]&&!Get(center).fields["parent"]&&!Get(toggle).fields["parent"]&&Get(previous).children==std::vector<Obj>{miniMapRoot,foreign},"Hidden mini-map detaches only owned resources and its buttons");
     miniRoot=previous;resourceMap::TickUi();
     auto replacement=MiniDrawer();Check(replacement&&replacement!=drawer,"Mini-map reopening recreates picker");
     Get(FindUnder(replacement,"CheckboxCustom","Frêne")).value=true;
@@ -795,35 +806,37 @@ void MiniMapBarOption(){
     miniMapRoot=Make("MiniMapContent");Add(miniRoot,miniMapRoot);
     f.state.settings.resourceMapEnabled=true;f.state.settings.resourceMiniMapEnabled=true;f.state.settings.resourceMapItems={312};
     Check(f.state.settings.resourceMiniMapBar,"The bar is shown by default");
-    resourceMap::TickUi();auto drawer=MiniDrawer();auto center=MiniCenter();
-    Check(drawer&&center&&Get(drawer).styles["display"]==0&&Get(center).styles["display"]==0,"Bar and centering button shown by default");
+    resourceMap::TickUi();auto drawer=MiniDrawer();auto center=MiniCenter();auto toggle=MiniToggle();
+    Check(drawer&&center&&toggle&&Get(toggle).styles["display"]==0&&Get(drawer).styles["display"]!=0&&Get(center).styles["display"]==0,"Toggle and centering buttons shown by default; drawer starts closed");
+    ClickToggle(toggle);resourceMap::TickUi();
+    Check(Get(drawer).styles["display"]==0,"Clicking toggle opens the drawer");
     auto tabs=Get(Get(drawer).children.front()).children;auto scroll=FindUnder(drawer,"ScrollView");
     NativeToggle(tabs[2],true);resourceMap::TickUi();
     Check(Get(scroll).styles["display"]==0,"A job's list is open");
     auto expected=f.state.settings;expected.resourceMiniMapBar=false;
     f.state.settings.resourceMiniMapBar=false;resourceMap::TickUi();
-    Check(Get(drawer).styles["display"]!=0&&Get(drawer).fields["parent"]==miniRoot,"Unchecked: the bar and its open list leave the mini-map");
+    Check(Get(toggle).styles["display"]!=0&&Get(drawer).styles["display"]!=0&&Get(drawer).fields["parent"]==miniRoot,"Unchecked: the toggle and its open drawer leave the mini-map");
     Check(Get(center).styles["display"]==0&&Get(center).fields["parent"]==miniRoot,"The centering button keeps its own option");
     Check(changes==0&&f.state.settings==expected&&f.state.settings.resourceMiniMapEnabled&&f.state.settings.resourceMapItems==std::vector<int>{312},
         "The markers' option and the selection are untouched: the chosen resources stay on the mini-map");
     for(int i=0;i<5;++i)resourceMap::TickUi();
-    Check(MiniDrawer()==drawer&&Get(drawer).styles["display"]!=0&&changes==0,"Stable while unchecked: no rebuild and no saved change");
+    Check(MiniDrawer()==drawer&&Get(toggle).styles["display"]!=0&&Get(drawer).styles["display"]!=0&&changes==0,"Stable while unchecked: no rebuild and no saved change");
     f.Open();
     Check(Get(f.Tab()).styles["display"]==0,"The full map's square does not follow the mini-map bar");
     f.Click(f.Tab());resourceMap::TickUi();Check(f.Shown(),"Nor does its window");
     f.state.settings.resourceMiniMapBar=true;resourceMap::TickUi();
-    Check(Get(drawer).styles["display"]==0&&Get(scroll).styles["display"]==0&&changes==0,"Checked again: the bar returns as it was");
+    Check(Get(toggle).styles["display"]==0&&Get(drawer).styles["display"]==0&&Get(scroll).styles["display"]==0&&changes==0,"Checked again: toggle and drawer return as they were");
     f.state.settings.resourceMiniMapEnabled=false;resourceMap::TickUi();
-    Check(Get(drawer).styles["display"]!=0,"Mini-map resources off still hide the bar too");
+    Check(Get(toggle).styles["display"]!=0&&Get(drawer).styles["display"]!=0,"Mini-map resources off still hide toggle and drawer too");
     f.state.settings.resourceMiniMapBar=false;resourceMap::TickUi();
     f.state.settings.resourceMiniMapEnabled=true;resourceMap::TickUi();
-    Check(Get(drawer).styles["display"]!=0&&changes==0,"Resources back on the mini-map: the unchecked bar stays away");
+    Check(Get(toggle).styles["display"]!=0&&Get(drawer).styles["display"]!=0&&changes==0,"Resources back on the mini-map: the unchecked bar stays away");
     const auto host=miniRoot;miniRoot=nullptr;resourceMap::TickUi();miniRoot=host;resourceMap::TickUi();
-    auto rebuilt=MiniDrawer();
-    Check(rebuilt&&rebuilt!=drawer&&Get(rebuilt).styles["display"]!=0&&Get(Get(rebuilt).children.front()).children.size()==6,
+    auto rebuilt=MiniDrawer();auto rebuiltToggle=MiniToggle();
+    Check(rebuilt&&rebuilt!=drawer&&rebuiltToggle&&Get(rebuiltToggle).styles["display"]!=0&&Get(rebuilt).styles["display"]!=0&&Get(Get(rebuilt).children.front()).children.size()==6,
         "A picker built while the bar is unchecked starts hidden");
     f.state.settings.resourceMiniMapBar=true;resourceMap::TickUi();
-    Check(Get(rebuilt).styles["display"]==0&&changes==0,"And shows once checked");
+    Check(Get(rebuiltToggle).styles["display"]==0&&Get(rebuilt).styles["display"]!=0&&changes==0,"And shows the compact toggle once checked");
 }
 }
 int main(){
