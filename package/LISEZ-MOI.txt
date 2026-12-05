@@ -10,9 +10,30 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.7.14.18 — VERSION 2.17.0
+BETTER DOFUS — Dofus Unity 3.7.14.18 — VERSION 2.18.0
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.18.0 : HÔTEL DE VENTE, ZAAP EN SUIVI DE GROUPE, CARTES PLUS RAPIDES
+- Hôtel de vente : dans l’onglet Vente, le champ « Prix du lot » est pré-rempli avec
+  le prix le plus bas en vente pour la quantité choisie (1, 10, 100 ou 1000), moins
+  1 kama, et suit les changements de quantité. Si tu as déjà le lot le moins cher,
+  le prix reste le tien. Le mod ne met rien en vente : le clic reste le tien.
+  Options › Better Dofus › Hôtel de vente, activé par défaut.
+- Zaap auto en suivi de groupe : quand ton personnage suit le chef du groupe et
+  que celui-ci part loin (au moins 8 cartes ou un autre monde), le mod compare la
+  marche et tes zaaps connus, et ne prend un zaap que s’il est plus rapide. Le
+  suivi du jeu termine ensuite le trajet. Coûte les kamas du zaap. Sans effet en
+  combat, dans le Havre-Sac ou si tu es le chef. Options › Better Dofus ›
+  Déplacements, désactivé par défaut.
+- Mini-carte : les six bulles des métiers sont remplacées par un seul bouton
+  « Ressources », à côté de « Recentrer », avec le nombre de ressources suivies. Un
+  clic ouvre ou ferme le choix des ressources au-dessus des boutons.
+- Changements de carte : le préchargement garde les 20 dernières cartes et leurs
+  décors, prépare la destination d’un zaap, les trois prochaines cartes de
+  l’autopilote et les cartes voisines. Il s’arrête pendant un combat ou un
+  chargement. Le fondu des « Transitions rapides » est presque instantané.
+- Contributions de rywoox.
 
 VERSION 2.17.0 : UNE FONCTION EN PANNE N’ARRÊTE PLUS LES AUTRES
 - Chaque fonction du mod s’installe maintenant seule. Si l’une ne retrouve pas dans

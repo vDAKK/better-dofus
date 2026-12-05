@@ -1,6 +1,6 @@
 # Guide détaillé (français)
 
-Mod expérimental pour **Dofus Unity 3.7.14.18**, version **2.17.0**.
+Mod expérimental pour **Dofus Unity 3.7.14.18**, version **2.18.0**.
 
 Miniatures au choix, animations à la carte, surbrillance, curseurs dans le style
 de Dofus, jauges à la verticale, aide à la capture d’âmes, trajets rapides
@@ -528,10 +528,11 @@ les touche plus.
 
 ## Ressources sur les cartes
 
-Sur la **mini-carte**, une barre de six icônes rondes donne accès aux métiers.
-Un clic ouvre uniquement les ressources du métier choisi ; cliquer à nouveau
-sur son icône referme la liste. La bulle ouverte devient jaune, sans case à cocher.
-Les bulles mesurent 48 px, avec une image de 40 px ; les noms sont disponibles au survol.
+Sur la **mini-carte**, le bouton **Ressources**, en bas à gauche à côté de
+**Recentrer** (ou à sa place s’il est masqué), affiche le nombre de ressources
+suivies. Son clic ouvre ou ferme, au-dessus des boutons, le choix des ressources :
+six boutons de métier de 32 px, puis la liste du métier choisi ; cliquer à nouveau
+sur un métier referme sa liste. Les noms sont disponibles au survol.
 La barre conserve sa taille au zoom et au dézoom de la carte. Une main signale
 les boutons cliquables ; leur survol ne sélectionne pas la case de carte située
 derrière. La molette dans le sélecteur fait défiler les ressources sans zoomer
@@ -755,6 +756,15 @@ tant que le chat montre un archimonstre ou boss de L’éternelle moisson (aprè
 et mise à jour aussitôt après une capture synchronisée ; aucune requête par
 monstre, aucun message en cas d’échec.
 
+**Zaap auto en suivi de groupe** (Déplacements, décoché par défaut) : quand ton
+personnage suit le chef du groupe avec le suivi du jeu et que le chef part à au
+moins 8 cartes ou dans un autre monde, le mod compare la marche et tes zaaps
+connus (directs ou par le Havre-Sac). Il ne se téléporte que si un zaap est plus
+rapide, puis laisse le suivi du jeu finir le trajet ; sinon il ne fait rien. Le
+zaap coûte ses kamas habituels. Rien ne se passe en combat, dans le Havre-Sac,
+si tu es le chef ou si un trajet du mod est déjà en cours ; un même départ n’est
+tenté qu’une fois, au plus toutes les 8 secondes.
+
 ## Pierre d’âme
 
 **Options → Better Dofus → Pierre d’âme** règle l’alerte pierre d’âme et
@@ -910,6 +920,17 @@ doublé jusqu’à 15 minutes. Le serveur est celui de ta quête Ocre Dofus Unit
 Metamob (avec plusieurs quêtes, celle dont « Personnage à contacter » indique ce
 personnage). Sans clé Metamob utilisable, ni entrée ni ligne. Les calendriers du
 jeu, leurs cases et leurs couleurs ne sont pas modifiés.
+
+## Hôtel de vente
+
+Dans l’onglet **Vente** de l’hôtel de vente, le champ **Prix du lot** est
+pré-rempli avec le prix le plus bas en vente pour l’objet et la quantité choisis
+(1, 10, 100 ou 1000), moins 1 kama, jamais moins de 1. Il se met à jour à
+l’arrivée des prix et quand la quantité change. Si tu as déjà le lot le moins
+cher pour cette quantité, le prix reste le tien. La modification d’un lot déjà en
+vente n’est pas touchée, et le mod ne met rien en vente : le bouton **Mettre en
+vente** reste à cliquer. **Options → Better Dofus → Hôtel de vente → Pré-remplir
+le prix de vente (-1 kama)**, coché par défaut.
 
 ## Performances
 
