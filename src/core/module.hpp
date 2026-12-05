@@ -26,6 +26,7 @@ struct Module {
     // are unbound until the next binding; Pump waits instead of failing.
     bool accountOptionsUnbound = false;
     bool previousCombat = false;
+    int64_t preloadHintMap = -1;
     std::atomic_bool stopped{false};
     std::atomic_bool ready{false};
     unsigned pumpErrors = 0;
