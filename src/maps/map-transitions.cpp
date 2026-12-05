@@ -7,7 +7,7 @@ namespace {
 using namespace managed;
 // These are the DOColor calls in MapTransition.ugs/ugt's sprite-fade branches.
 constexpr uintptr_t FadeOutCall = 0x264FEAD, FadeInCall = 0x26502A8;
-constexpr float FastFadeSeconds = 0.01f;
+constexpr float FastFadeSeconds = 0.0001f;
 struct Color4 { float r, g, b, a; };
 static_assert(sizeof(Color4) == 16);
 // Windows x64 passes the native 16-byte Color value by address. Preserve that
@@ -48,7 +48,7 @@ float AdjustDuration(float seconds, uintptr_t caller) {
     }
     reported = false;
     Log(std::string("MAP_TRANSITION_FADE phase=") + phase + " nativeSeconds=" +
-        std::to_string(seconds) + " seconds=0.010");
+        std::to_string(seconds) + " seconds=0.0001");
     return FastFadeSeconds;
 }
 Obj DispatchColor(Obj sprite, const Color4* color, float seconds, Method method, uintptr_t caller) {

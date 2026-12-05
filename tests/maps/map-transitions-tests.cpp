@@ -65,10 +65,10 @@ int main() {
         owner.settings.fastMapTransitions=false;
         Run(0.5f,FadeOutCall,0.5f); // Explicit opt-out is respected.
         owner.settings.fastMapTransitions=true;
-        Run(0.5f,FadeOutCall,0.01f);Run(0.4f,FadeInCall,0.01f);
+        Run(0.5f,FadeOutCall,0.0001f);Run(0.4f,FadeInCall,0.0001f);
         Run(0.5f,FadeInCall+1,0.5f);Run(0.5f,0x123456,0.5f);
         installedHook(&spriteStorage,&color,0.5f,&methodStorage);Check(received==0.5f,"Other native sprite tweens remain unchanged");
-        for(float duration:{0.0f,-1.0f,0.005f,0.01f,std::numeric_limits<float>::infinity(),std::numeric_limits<float>::quiet_NaN()})Run(duration,FadeOutCall,duration);
+        for(float duration:{0.0f,-1.0f,0.00005f,0.0001f,std::numeric_limits<float>::infinity(),std::numeric_limits<float>::quiet_NaN()})Run(duration,FadeOutCall,duration);
         combat=true;Run(0.5f,FadeOutCall,0.5f);combat=false;
         owner.ready=false;Run(0.5f,FadeOutCall,0.5f);owner.ready=true;
         owner.servicesReady=false;Run(0.5f,FadeOutCall,0.5f);owner.servicesReady=true;
@@ -76,7 +76,7 @@ int main() {
         owner.stopRequested=true;Run(0.5f,FadeOutCall,0.5f);owner.stopRequested=false;
         lookupFails=true;Run(0.5f,FadeOutCall,0.5f);lookupFails=false;
         nativeFails=true;const auto before=calls;bool threw=false;
-        try{Run(0.5f,FadeOutCall,0.01f);}catch(const std::exception&){threw=true;}
+        try{Run(0.5f,FadeOutCall,0.0001f);}catch(const std::exception&){threw=true;}
         Check(threw&&calls==before+1,"Native failure must propagate without repeating the native tween");nativeFails=false;
         owner.settings.fastMapTransitions=false;Run(0.5f,FadeOutCall,0.5f);
         Run(0.2f,FadeOutCall,0.2f);

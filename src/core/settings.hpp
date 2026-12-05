@@ -31,6 +31,9 @@ struct Settings {
     // Déplacements (1.19.0) : le bouton de trajet sur la case de chaque autre
     // membre du groupe (une case d'ExtraToggles), lu à chaque tick.
     bool partyTravelButton = true;
+    // Déplacements : prise de zaap automatique quand le personnage suit un membre
+    // du groupe qui se téléporte loin ou change de monde (désactivé par défaut).
+    bool followAutoZaap = false;
     bool resourceMapEnabled = true;
     bool resourceMiniMapEnabled = true;
     bool miniMapCenterButton = true;
@@ -74,6 +77,7 @@ struct Settings {
     bool questTravel = true;
     bool itemSearchButton = true;
     bool craftListButton = true;
+    bool auctionHouseAutoPrice = true;
     bool bossAchievements = true;
     bool combatAchievements = true;
     bool monsterTooltip = true;
@@ -276,4 +280,4 @@ inline constexpr bool Settings::* ExtraToggles[] = {
     &Settings::notebookPingButton, &Settings::notebookCopyButton, &Settings::notebookTravelButton, &Settings::mapAddPosition, &Settings::perfOverlay,
     &Settings::perfOverlayGpu, &Settings::perfOverlayDisk, &Settings::perfOverlayDrag, &Settings::perfOverlayButton,
     &Settings::notebookSendButtons, &Settings::gaugeVerticalMenu, &Settings::partyTravelButton, &Settings::customCursorGame,
-    &Settings::presetModWindows, &Settings::reloginGuard, &Settings::recipeCard, &Settings::questTravel, &Settings::itemSearchButton, &Settings::craftListButton, &Settings::bossAchievements, &Settings::combatAchievements, &Settings::monsterTooltip};
+    &Settings::presetModWindows, &Settings::reloginGuard, &Settings::recipeCard, &Settings::questTravel, &Settings::itemSearchButton, &Settings::craftListButton, &Settings::bossAchievements, &Settings::combatAchievements, &Settings::monsterTooltip, &Settings::auctionHouseAutoPrice, &Settings::followAutoZaap};

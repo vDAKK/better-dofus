@@ -26,6 +26,9 @@ constexpr size_t MaxRows=128;
 // full map's btn_player in a square host; its click is observed through the
 // shared native button hook and consumed by the next UI tick.
 constexpr float CenterSize=40;
+constexpr float MiniTabSize=32;
+constexpr float MiniTabGap=4;
+constexpr float MiniPad=6;
 constexpr int PlayerIcon=228; // FigmaIcons.player
 // Big map « Ressources » mode, made as the game's own Anomalies and Conquête
 // (CartographyMapUI, fhi):
@@ -74,7 +77,7 @@ struct State {
     Ref owner,root,mapRoot,panel,scroll,content,resources,master,compositor,character,cartography;
     std::vector<Row> rows;
     std::vector<int> selection;
-    Ref toolbar,center,centerButton;
+    Ref toolbar,center,centerButton,toggle,toggleButton,badge,badgeLabel;
     std::vector<Ref> tabs,groups,cursorTargets;
     // Big map: the game's mode column and squares, our square and its game
     // tooltip, the parent of the game's mode windows, our window's close button.
@@ -82,10 +85,11 @@ struct State {
     Ref buttons,anomaly,conquest,tab,tip,host,close;
     int activeJob=-1;
     bool enabled=true,attached=false,mini=false,cleaning=false,shown=true,centerShown=true,centerRequested=false;
+    bool miniOpen=false,miniToggleRequested=false,toggleShown=true;
     // Big map: the mode selected; its square shown; the tooltip added to it;
     // a selection to apply (leaving the game's mode) at the next tick.
     bool open=false,tabShown=true,tipAdded=false,switchRequested=false;
-    float height=-1,width=-1,left=-1,top=-1,centerLeft=-1,centerTop=-1;
+    float height=-1,width=-1,left=-1,top=-1,centerLeft=-1,centerTop=-1,toggleLeft=-1,toggleTop=-1;
 };
 std::unique_ptr<State> owned,miniOwned;
 bool Session(){return installed&&module&&module->ready&&module->servicesReady&&!module->stopped&&!module->stopRequested&&module->compositor.get();}
@@ -165,6 +169,7 @@ bool Detach(std::unique_ptr<State>& target){
         }
         if(state.tab.get()&&Parent(state.tab.get()))api.Invoke(removeFromHierarchy,state.tab.get());
         if(state.center.get()&&Parent(state.center.get()))api.Call(state.center.get(),"RemoveFromHierarchy");
+        if(state.toggle.get()&&Parent(state.toggle.get()))api.Call(state.toggle.get(),"RemoveFromHierarchy");
         if(state.resources.get()&&Parent(state.resources.get()))api.Call(state.resources.get(),"RemoveFromHierarchy");
         target.reset();return true;
     }catch(const std::exception& error){Log(std::string("RESOURCE_MAP_UI_RESTORE_ERROR ")+error.what());return false;}
@@ -197,6 +202,29 @@ void HideCheckboxSquare(Obj control){
     Style(square.get(),"visibility",1);Style(square.get(),"position",1);
     Style(square.get(),"display",1);Ignore(square.get());
 }
+void UpdateMiniBadge(State& state){
+    if(!state.mini)return;
+    const auto count=state.selection.size();
+    const auto tipText=count>0
+        ?(std::string("Ressources sur la mini-carte (")+std::to_string(count)+")")
+        :std::string("Ressources sur la mini-carte");
+    if(state.toggleButton.get())Text(state.toggleButton.get(),tooltip,tipText.c_str());
+    if(state.toggle.get())Text(state.toggle.get(),tooltip,tipText.c_str());
+    if(state.badgeLabel.get())Text(state.badgeLabel.get(),labelText,std::to_string(count).c_str());
+    if(state.badge.get())Style(state.badge.get(),"display",count>0?0:1);
+}
+int DefaultMiniJob(const State& state){
+    if(state.activeJob>=0&&state.activeJob<int(std::size(Jobs)))return state.activeJob;
+    const auto catalog=Catalog();
+    for(size_t i=0;i<std::size(Jobs);++i){
+        const int jobId=Jobs[i].id;
+        for(const auto& item:catalog){
+            if(item.jobId==jobId&&std::binary_search(state.selection.begin(),state.selection.end(),item.itemId))
+                return int(i);
+        }
+    }
+    return 0;
+}
 void ShowJob(State& state,int selected){
     state.activeJob=selected;
     for(size_t i=0;i<state.tabs.size();++i){
@@ -215,27 +243,43 @@ void PollTabs(State& state){
     // Switching categories is UI state only; it never alters selected resources.
     for(size_t i=0;i<state.tabs.size();++i)
         if(int(i)!=state.activeJob&&api.Value<bool>(api.Invoke(checkboxValue,state.tabs[i].get()))){ShowJob(state,int(i));return;}
-    if(state.activeJob>=0&&!api.Value<bool>(api.Invoke(checkboxValue,state.tabs[state.activeJob].get())))ShowJob(state,-1);
+    if(state.activeJob>=0&&!api.Value<bool>(api.Invoke(checkboxValue,state.tabs[state.activeJob].get()))){
+        ShowJob(state,-1);
+        state.miniOpen=false;
+    }
 }
-// Mini-map picker geometry. The big map's window takes the game's own sizes.
+// Mini-map picker geometry: compact native toggle button beside Recentrer,
+// opening a dark drawer anchored right above the bottom button row.
 bool Layout(State& state,const MiniMapSurface& mini){
-    const float width=(std::min)(320.0f,mini.width-16.0f);
+    const float width=(std::min)(264.0f,mini.width-16.0f);
     if(!std::isfinite(width)||width<128)return false;
-    const int columns=(std::max)(1,int(width/52));
-    const float toolbarHeight=52.0f*float((std::size(Jobs)+columns-1)/columns);
-    const float height=mini.height-48.0f-toolbarHeight;
+    const float innerWidth=(std::max)(MiniTabSize,width-2.0f*MiniPad);
+    const float cell=MiniTabSize+MiniTabGap;
+    const int columns=(std::max)(1,int((innerWidth+MiniTabGap)/cell));
+    const float toolbarHeight=cell*float((std::size(Jobs)+columns-1)/columns);
+    const float availHeight=mini.height-12.0f-(CenterSize+12.0f);
+    const float height=availHeight-toolbarHeight-2.0f*MiniPad;
     if(!std::isfinite(height)||height<48)return false;
-    const float bounded=(std::min)(height,520.0f);
+    const float bounded=(std::min)(height,320.0f);
     if(state.height!=bounded){Pixels(state.scroll.get(),"height",bounded);state.height=bounded;}
     if(state.width!=width){Pixels(state.resources.get(),"width",width);state.width=width;}
-    const float left=mini.left+mini.width-width-8,top=mini.top+40;
+    const float drawerHeight=toolbarHeight+bounded+2.0f*MiniPad;
+    const float left=mini.left+8.0f;
+    const float top=mini.top+mini.height-CenterSize-12.0f-drawerHeight;
     if(state.left!=left){Pixels(state.resources.get(),"left",left);state.left=left;}
     if(state.top!=top){Pixels(state.resources.get(),"top",top);state.top=top;}
+    const float btnTop=mini.top+mini.height-CenterSize-8.0f;
     if(state.center.get()){
         // Bottom-left corner: clear of the native header, the drawer and the resize grip.
-        const float centerLeft=mini.left+8,centerTop=mini.top+mini.height-CenterSize-8;
+        const float centerLeft=mini.left+8.0f;
         if(state.centerLeft!=centerLeft){Pixels(state.center.get(),"left",centerLeft);state.centerLeft=centerLeft;}
-        if(state.centerTop!=centerTop){Pixels(state.center.get(),"top",centerTop);state.centerTop=centerTop;}
+        if(state.centerTop!=btnTop){Pixels(state.center.get(),"top",btnTop);state.centerTop=btnTop;}
+    }
+    if(state.toggle.get()){
+        // Right beside the centering button (or flush bottom-left when centering is hidden).
+        const float toggleLeft=mini.left+8.0f+(module->settings.miniMapCenterButton?(CenterSize+4.0f):0.0f);
+        if(state.toggleLeft!=toggleLeft){Pixels(state.toggle.get(),"left",toggleLeft);state.toggleLeft=toggleLeft;}
+        if(state.toggleTop!=btnTop){Pixels(state.toggle.get(),"top",btnTop);state.toggleTop=btnTop;}
     }
     return true;
 }
@@ -247,7 +291,9 @@ bool Fresh(const State& state,const MiniMapSurface* mini=nullptr){
         state.character.get()!=module->FindService("fng")||state.cartography.get()!=module->FindService("fkc")||
         api.Call(state.root.get(),"get_panel")!=state.panel.get())return false;
     if(!state.attached)return true;
-    if(state.mini)return Parent(state.resources.get())==state.root.get()&&(!state.center.get()||Parent(state.center.get())==state.root.get());
+    if(state.mini)return Parent(state.resources.get())==state.root.get()&&
+        (!state.center.get()||Parent(state.center.get())==state.root.get())&&
+        (!state.toggle.get()||Parent(state.toggle.get())==state.root.get());
     // Big map: our square still in the game's mode column and our window beside
     // the game's mode windows, both in the map's panel.
     return Parent(state.tab.get())==state.buttons.get()&&Parent(state.resources.get())==state.host.get()&&
@@ -298,13 +344,47 @@ void Attach(std::unique_ptr<State>& target,Obj owner,const MiniMapSurface* mini=
     if(mini){
         next->resources.reset(Element());
         Style(next->resources.get(),"position",1);
+        Classes(next->resources.get(),{"backgroundColor_background_medium90"});
+        Rounded(next->resources.get(),8);
+        for(auto side:{"paddingLeft","paddingRight","paddingTop","paddingBottom"})Pixels(next->resources.get(),side,MiniPad);
+        for(auto side:{"borderTopWidth","borderBottomWidth","borderLeftWidth","borderRightWidth"})Style(next->resources.get(),side,1.0f);
         Text(next->resources.get(),tooltip,"Choisir les ressources affichées sur la carte et la mini-carte.");
         next->toolbar.reset(Element());
         Style(next->toolbar.get(),"flexDirection",2);Style(next->toolbar.get(),"flexWrap",1);
         api.Call(next->resources.get(),"Add",{next->toolbar.get()});
         api.Call(next->resources.get(),"Add",{next->scroll.get()});
-        Classes(next->scroll.get(),{"backgroundColor_background_medium90"});
-        Rounded(next->scroll.get(),8);
+        Style(next->resources.get(),"display",1);next->shown=false;next->miniOpen=false;
+
+        // Compact native Resources toggle button beside Recentrer (Variant A),
+        // with the official Ankama resources icon and a non-pickable count badge.
+        next->toggle.reset(Element());
+        Style(next->toggle.get(),"position",1);
+        Pixels(next->toggle.get(),"width",CenterSize);Pixels(next->toggle.get(),"height",CenterSize);
+        for(auto side:{"paddingLeft","paddingRight","paddingTop","paddingBottom"})Pixels(next->toggle.get(),side,0);
+        Style(next->toggle.get(),"alignItems",2);Style(next->toggle.get(),"justifyContent",1);
+        Ref resBtn(api.object_new(buttonClass));api.Invoke(buttonCtor,resBtn.get());
+        bool rich=false;api.Invoke(buttonRichText,resBtn.get(),{&rich});
+        int secondary=SecondaryStyle;api.Invoke(buttonStyle,resBtn.get(),{&secondary});
+        int resIcon=ResourcesIcon;api.Invoke(buttonIcon,resBtn.get(),{&resIcon});
+        api.Call(next->toggle.get(),"Add",{resBtn.get()});next->toggleButton.reset(resBtn.get());
+
+        Ref badge(Element());Ignore(badge.get());
+        Style(badge.get(),"position",1);
+        Pixels(badge.get(),"top",-3);Pixels(badge.get(),"right",-3);
+        Pixels(badge.get(),"minWidth",16);Pixels(badge.get(),"height",16);
+        Pixels(badge.get(),"paddingLeft",4);Pixels(badge.get(),"paddingRight",4);
+        Style(badge.get(),"alignItems",2);Style(badge.get(),"justifyContent",1);
+        Classes(badge.get(),{"backgroundColor_background_medium90"});
+        Rounded(badge.get(),8);
+        for(auto side:{"borderTopWidth","borderBottomWidth","borderLeftWidth","borderRightWidth"})Style(badge.get(),side,1.0f);
+        Ref badgeLabel(api.object_new(labelClass));api.Invoke(labelCtor,badgeLabel.get());
+        Ignore(badgeLabel.get());
+        Classes(badgeLabel.get(),{"textShort_smallRegular","textColor_highlight_secondary80"});
+        api.Call(badge.get(),"Add",{badgeLabel.get()});
+        api.Call(next->toggle.get(),"Add",{badge.get()});
+        next->badge.reset(badge.get());next->badgeLabel.reset(badgeLabel.get());
+        UpdateMiniBadge(*next);
+
         next->center.reset(Element());
         Style(next->center.get(),"position",1);
         Pixels(next->center.get(),"width",CenterSize);Pixels(next->center.get(),"height",CenterSize);
@@ -391,15 +471,15 @@ void Attach(std::unique_ptr<State>& target,Obj owner,const MiniMapSurface* mini=
             // Only the checkbox square and empty caption of our button are hidden.
             HideCheckboxSquare(tab.get());
             if(auto label=api.Field(tab.get(),"m_rightLabel"))Style(label,"display",1);
-            Pixels(tab.get(),"width",48);Pixels(tab.get(),"height",48);
-            Pixels(tab.get(),"minWidth",48);Style(tab.get(),"flexShrink",0.0f);
-            Pixels(tab.get(),"marginRight",4);Pixels(tab.get(),"marginBottom",4);
+            Pixels(tab.get(),"width",MiniTabSize);Pixels(tab.get(),"height",MiniTabSize);
+            Pixels(tab.get(),"minWidth",MiniTabSize);Style(tab.get(),"flexShrink",0.0f);
+            Pixels(tab.get(),"marginRight",MiniTabGap);Pixels(tab.get(),"marginBottom",MiniTabGap);
             for(auto side:{"paddingLeft","paddingRight","paddingTop","paddingBottom"})Pixels(tab.get(),side,0);
             for(auto side:{"borderTopWidth","borderBottomWidth","borderLeftWidth","borderRightWidth"})Style(tab.get(),side,1.0f);
-            Rounded(tab.get(),24);
+            Rounded(tab.get(),6);
             Text(tab.get(),tooltip,(std::string(job.name)+" · choisir les ressources").c_str());
             Ref image(Element());Ignore(image.get());Style(image.get(),"position",1);
-            Pixels(image.get(),"left",3);Pixels(image.get(),"top",3);Pixels(image.get(),"width",40);Pixels(image.get(),"height",40);
+            Pixels(image.get(),"left",3);Pixels(image.get(),"top",3);Pixels(image.get(),"width",24);Pixels(image.get(),"height",24);
             LoadJobIcon(image.get(),job.id);api.Call(tab.get(),"Add",{image.get()});
             api.Call(next->toolbar.get(),"Add",{tab.get()});next->tabs.push_back(std::move(tab));
             next->groups.emplace_back(header.get());
@@ -433,6 +513,7 @@ void Attach(std::unique_ptr<State>& target,Obj owner,const MiniMapSurface* mini=
     }
     api.Call(root.get(),"Add",{target->resources.get()});target->attached=true;
     if(target->center.get())api.Call(root.get(),"Add",{target->center.get()});
+    if(target->toggle.get())api.Call(root.get(),"Add",{target->toggle.get()});
     // Native handlers manage enter/leave. These owned category controls stay
     // enabled; avoid AddCursorHandler, which overwrites the native enabled-state callback.
     // Register only after retaining the tree so partial failure is retryable.
@@ -450,6 +531,7 @@ void Sync(State& state){
     bool enabled=state.mini?settings.resourceMiniMapEnabled:settings.resourceMapEnabled;
     api.Invoke(checkboxSet,state.master.get(),{&enabled});
     state.selection=settings.resourceMapItems;state.enabled=enabled;
+    UpdateMiniBadge(state);
 }
 // Big map: our window hidden at once (a game square's click); the next tick
 // would hide it anyway.
@@ -489,11 +571,14 @@ void ApplyVisibility(State& state){
         Style(state.resources.get(),"display",shown?0:1);state.shown=shown;
         return;
     }
-    // The mini-map's bar of the six jobs, with the list it opens, also follows
-    // « Barre des ressources sur la mini-carte »: unchecked, it leaves while the
-    // markers of the chosen resources stay (resource-map-render follows
-    // resourceMiniMapEnabled only); the choice is then made on the big map.
-    const bool shown=state.enabled&&module->settings.resourceMiniMapBar;
+    // The mini-map's resources button and drawer follow « Barre des ressources
+    // sur la mini-carte »: unchecked, both leave while the markers of the chosen
+    // resources stay (resource-map-render follows resourceMiniMapEnabled only).
+    const bool barVisible=state.enabled&&module->settings.resourceMiniMapBar;
+    if(state.toggle.get()&&state.toggleShown!=barVisible){
+        Style(state.toggle.get(),"display",barVisible?0:1);state.toggleShown=barVisible;
+    }
+    const bool shown=barVisible&&state.miniOpen;
     if(state.shown==shown)return;
     Style(state.resources.get(),"display",shown?0:1);state.shown=shown;
 }
@@ -537,6 +622,9 @@ void DisableHook(Obj owner,Method method){
 bool Clicked(Obj button){
     if(!button)return false;
     if(miniOwned&&button==miniOwned->centerButton.get()){miniOwned->centerRequested=true;return true;}
+    if(miniOwned&&!miniOwned->cleaning&&miniOwned->attached&&button==miniOwned->toggleButton.get()){
+        miniOwned->miniToggleRequested=true;return true;
+    }
     if(!owned||owned->cleaning||!owned->attached)return false;
     auto& state=*owned;
     if(button==state.tab.get()){state.open=!state.open;state.switchRequested=state.open;return true;}
@@ -660,11 +748,19 @@ void TickUi(){
                 miniOwned->centerRequested=false;
                 if(module->settings.miniMapCenterButton)CenterMiniMap(surface);
             }
+            if(miniOwned->miniToggleRequested){
+                miniOwned->miniToggleRequested=false;
+                if(miniOwned->enabled&&module->settings.resourceMiniMapBar){
+                    miniOwned->miniOpen=!miniOwned->miniOpen;
+                    if(miniOwned->miniOpen&&miniOwned->activeJob<0)ShowJob(*miniOwned,DefaultMiniJob(*miniOwned));
+                }
+            }
             PollTabs(*miniOwned);Poll(*miniOwned);ApplyVisibility(*miniOwned);
             // Resource marker layers can be recreated after native filter
-            // refreshes. Keep the drawer and the button above those markers.
+            // refreshes. Keep the drawer and buttons above those markers.
             api.Invoke(bringToFront,miniOwned->resources.get());
             if(miniOwned->center.get())api.Invoke(bringToFront,miniOwned->center.get());
+            if(miniOwned->toggle.get())api.Invoke(bringToFront,miniOwned->toggle.get());
         }
     }catch(const std::exception& error){Log(std::string("RESOURCE_MINIMAP_UI_ERROR ")+error.what());Detach(miniOwned);}
 }

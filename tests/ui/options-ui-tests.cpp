@@ -29,7 +29,7 @@ constexpr int ModId = 0x4D4F44;
 // « Curseur » (1.17.0) follows « Surbrillance », « Jauges » (1.18.0) « Curseur »,
 // « Affichages enregistrés » (1.20.0) « Jauges ».
 enum SectionIndex : size_t { AppearanceSection, AnimationSection, GlowSection, CursorSection, GaugeSection, PresetSection, MapsSection, NotebookSection, TreasureSection,
-    TravelSection, SoulSection, ChatSection, CalendarSection, JobsSection, AchievementsSection, PerformanceSection, StatsSection, LoadingSection, AboutSection, SectionCount };
+    TravelSection, SoulSection, ChatSection, CalendarSection, JobsSection, AuctionHouseSection, AchievementsSection, PerformanceSection, StatsSection, LoadingSection, AboutSection, SectionCount };
 // « Statistiques »: the counting checkbox, « Voir mes statistiques » (an owned
 // text button opening the window: OpenStatsWindow below counts the opens) and
 // the checkbox of the window's top-bar button.
@@ -39,7 +39,7 @@ std::vector<std::filesystem::path> openedFolders;
 // Settings' ExtraToggles, by row (options-ui.cpp ExtraRow).
 enum ExtraIndex : size_t { MiniMapBarExtra, MiniMapZoneNameExtra, NotebookPingExtra, NotebookCopyExtra, NotebookTravelExtra, MapAddPositionExtra,
     PerfOverlayExtra, PerfGpuExtra, PerfDiskExtra, PerfDragExtra, PerfButtonExtra, NotebookSendExtra, GaugeVerticalExtra, PartyTravelExtra,
-    CursorGameExtra, PresetWindowsExtra, ReloginGuardExtra, RecipeCardExtra, QuestTravelExtra, ItemSearchExtra, CraftListExtra, BossAchievementsExtra, CombatAchievementsExtra, MonsterTooltipExtra };
+    CursorGameExtra, PresetWindowsExtra, ReloginGuardExtra, RecipeCardExtra, QuestTravelExtra, ItemSearchExtra, CraftListExtra, BossAchievementsExtra, CombatAchievementsExtra, MonsterTooltipExtra, AuctionHouseAutoPriceExtra, FollowAutoZaapExtra };
 constexpr int SectionId(size_t index) { return ModId + 1 + static_cast<int>(index); }
 // The Metamob rows sit in « Pierre d’âme », after the two soul rows and Capture d’âme's top-bar button.
 constexpr int DisplayId = SectionId(AppearanceSection), SoulId = SectionId(SoulSection);
@@ -635,11 +635,11 @@ std::vector<Obj> AllSources(OptionsUi& ui) {
         ui.archiZonesSource.get(), ui.archiZonesMiniSource.get(), ui.mapMenuSource.get(),
         ui.extraSources[NotebookPingExtra].get(), ui.extraSources[NotebookCopyExtra].get(), ui.extraSources[NotebookTravelExtra].get(),
         ui.extraSources[NotebookSendExtra].get(), ui.extraSources[MapAddPositionExtra].get(), ui.notebookButtonSource.get(), ui.treasureButtonSource.get(),
-        ui.transitionsSource.get(), ui.preloadSource.get(), ui.spouseSource.get(), ui.extraSources[PartyTravelExtra].get(),
+        ui.transitionsSource.get(), ui.preloadSource.get(), ui.spouseSource.get(), ui.extraSources[PartyTravelExtra].get(), ui.extraSources[FollowAutoZaapExtra].get(),
         ui.travelPlannerSource.get(), ui.templeSource.get(), ui.extraSources[QuestTravelExtra].get(),
         ui.soulSource.get(), ui.soulAutoSource.get(), ui.soulButtonSource.get(), ui.metamobSyncSource.get(),
         ui.chatTravelSource.get(), ui.chatSoulSource.get(), ui.chatOcreSource.get(), ui.chatMetamobSource.get(), ui.chatCoordsSource.get(),
-        ui.calendarKraloveSource.get(), ui.extraSources[RecipeCardExtra].get(), ui.extraSources[ItemSearchExtra].get(), ui.extraSources[CraftListExtra].get(), ui.extraSources[BossAchievementsExtra].get(), ui.extraSources[CombatAchievementsExtra].get(), ui.extraSources[MonsterTooltipExtra].get(), ui.extraSources[PerfOverlayExtra].get(), ui.extraSources[PerfGpuExtra].get(),
+        ui.calendarKraloveSource.get(), ui.extraSources[RecipeCardExtra].get(), ui.extraSources[ItemSearchExtra].get(), ui.extraSources[CraftListExtra].get(), ui.extraSources[AuctionHouseAutoPriceExtra].get(), ui.extraSources[BossAchievementsExtra].get(), ui.extraSources[CombatAchievementsExtra].get(), ui.extraSources[MonsterTooltipExtra].get(), ui.extraSources[PerfOverlayExtra].get(), ui.extraSources[PerfGpuExtra].get(),
         ui.extraSources[PerfDiskExtra].get(), ui.extraSources[PerfDragExtra].get(), ui.extraSources[PerfButtonExtra].get(),
         ui.statsSource.get(), ui.statsButtonSource.get(),
         ui.autoLoadSource.get(), ui.githubSource.get(), ui.extraSources[ReloginGuardExtra].get()};
@@ -716,6 +716,7 @@ std::vector<ExpectedSection> Layout(OptionsUi& ui) {
             CheckRow(ui.preloadOption, ui.preloadSource, "Précharger la prochaine carte (expérimental)", true),
             CheckRow(ui.spouseOption, ui.spouseSource, "Téléportation au conjoint", true),
             CheckRow(ui.extraOptions[PartyTravelExtra], ui.extraSources[PartyTravelExtra], "Bouton de trajet sur les membres du groupe", true),
+            CheckRow(ui.extraOptions[FollowAutoZaapExtra], ui.extraSources[FollowAutoZaapExtra], "Zaap auto en suivi de groupe", false),
             CheckRow(ui.travelPlannerOption, ui.travelPlannerSource, "Remplacer l’autopilote du jeu", true),
             CheckRow(ui.templeOption, ui.templeSource, "Passage secret et temple des Roublards", true),
             CheckRow(ui.extraOptions[QuestTravelExtra], ui.extraSources[QuestTravelExtra], "Trajet depuis les quêtes", true)}},
@@ -736,6 +737,7 @@ std::vector<ExpectedSection> Layout(OptionsUi& ui) {
         {"Métiers", {CheckRow(ui.extraOptions[RecipeCardExtra], ui.extraSources[RecipeCardExtra], "Fiche de recette", true),
             CheckRow(ui.extraOptions[ItemSearchExtra], ui.extraSources[ItemSearchExtra], "Recherche d’objets : bouton dans la barre du haut", true),
             CheckRow(ui.extraOptions[CraftListExtra], ui.extraSources[CraftListExtra], "Liste de crafts : bouton dans la barre du haut", true)}},
+        {"Hôtel de vente", {CheckRow(ui.extraOptions[AuctionHouseAutoPriceExtra], ui.extraSources[AuctionHouseAutoPriceExtra], "Pré-remplir le prix de vente (-1 kama)", true)}},
         {"Succès", {CheckRow(ui.extraOptions[BossAchievementsExtra], ui.extraSources[BossAchievementsExtra], "Succès au clic droit sur un monstre", true),
             CheckRow(ui.extraOptions[CombatAchievementsExtra], ui.extraSources[CombatAchievementsExtra], "Succès dans le panneau de combat", true),
             CheckRow(ui.extraOptions[MonsterTooltipExtra], ui.extraSources[MonsterTooltipExtra], "Quêtes et succès au survol des monstres", true)}},
@@ -912,8 +914,8 @@ void CheckLayout(Fixture& f) {
         "Credits must name the version, the author and the project page, without the revision");
     Check(ButtonText(credits) == "Ouvrir GitHub" && f.Ui().creditsMarker.get() == Get(credits).refs.at("description"),
         "Credits button opens the project page");
-    Check(sourceModels == 82 && optionModels == 82 + 4,
-        "The UI must create eighty-two private sources and eighty-six rows");
+    Check(sourceModels == 84 && optionModels == 84 + 4,
+        "The UI must create eighty-four private sources and eighty-eight rows");
     Check(uiHooks == 4, "Only native page callbacks, the text button action and its view Init must be hooked");
     for (const uintptr_t rva : {uintptr_t{0x2D4E950}, uintptr_t{0x1780530}, uintptr_t{0x55ACEF0}, uintptr_t{0x55AF3B0}, uintptr_t{0x559AFD0},
         uintptr_t{0x5598A50}, uintptr_t{0x1713290}, uintptr_t{0x16FF0E0}, uintptr_t{0x1585540}, uintptr_t{0x55A72B0}})
@@ -1418,6 +1420,7 @@ Settings WithSectionDefaults(Settings settings, size_t index) {
         settings.fastMapTransitions = defaults.fastMapTransitions; settings.preloadNextMap = defaults.preloadNextMap; settings.spouseTeleport = defaults.spouseTeleport;
         settings.mapTravelPlanner = defaults.mapTravelPlanner; settings.travelRoublardTemple = defaults.travelRoublardTemple;
         settings.*ExtraToggles[PartyTravelExtra] = defaults.*ExtraToggles[PartyTravelExtra];
+        settings.*ExtraToggles[FollowAutoZaapExtra] = defaults.*ExtraToggles[FollowAutoZaapExtra];
     } else if (index == SoulSection) {
         settings.soulReminder = defaults.soulReminder; settings.soulAutoEquip = defaults.soulAutoEquip;
         settings.soulButton = defaults.soulButton;
@@ -1432,6 +1435,8 @@ Settings WithSectionDefaults(Settings settings, size_t index) {
         settings.*ExtraToggles[RecipeCardExtra] = defaults.*ExtraToggles[RecipeCardExtra];
         settings.*ExtraToggles[ItemSearchExtra] = defaults.*ExtraToggles[ItemSearchExtra];
         settings.*ExtraToggles[CraftListExtra] = defaults.*ExtraToggles[CraftListExtra];
+    } else if (index == AuctionHouseSection) {
+        settings.*ExtraToggles[AuctionHouseAutoPriceExtra] = defaults.*ExtraToggles[AuctionHouseAutoPriceExtra];
     } else if (index == AchievementsSection) {
         settings.*ExtraToggles[BossAchievementsExtra] = defaults.*ExtraToggles[BossAchievementsExtra];
         settings.*ExtraToggles[CombatAchievementsExtra] = defaults.*ExtraToggles[CombatAchievementsExtra];
@@ -1887,7 +1892,7 @@ void PartyTravelRow() {
     const auto parent = f.Categories().back();
     const auto option = ui.extraOptions[PartyTravelExtra].get();
     Check(Name(Section(parent, TravelSection)) == "Déplacements" && Rows(Section(parent, TravelSection)) == std::vector<Obj>({ui.transitionsOption.get(),
-        ui.preloadOption.get(), ui.spouseOption.get(), option, ui.travelPlannerOption.get(), ui.templeOption.get(), ui.extraOptions[QuestTravelExtra].get()}),
+        ui.preloadOption.get(), ui.spouseOption.get(), option, ui.extraOptions[FollowAutoZaapExtra].get(), ui.travelPlannerOption.get(), ui.templeOption.get(), ui.extraOptions[QuestTravelExtra].get()}),
         "Déplacements: the members' travel button right under the spouse's teleport");
     const auto& source = Get(ui.extraSources[PartyTravelExtra].get());
     Check(Get(option).klass->name == "BoolOption" && Label(option) == "Bouton de trajet sur les membres du groupe" &&
@@ -1917,6 +1922,38 @@ void PartyTravelRow() {
     ui.Tick();
     expected = WithSectionDefaults(expected, TravelSection);
     Check(f.state.settings == expected && f.state.settings.partyTravelButton, "The Déplacements reset ticks it again");
+    f.NativePreferencesUnchanged();
+    f.StopAndRestore();
+}
+
+void FollowAutoZaapRow() {
+    Fixture f;
+    f.state.settings.followAutoZaap = true;
+    initHook(f.page, false, true, SectionId(TravelSection), nullptr);
+    CheckLayout(f);
+    auto& ui = f.Ui();
+    const auto option = ui.extraOptions[FollowAutoZaapExtra].get();
+    const auto& source = Get(ui.extraSources[FollowAutoZaapExtra].get());
+    Check(Get(option).klass->name == "BoolOption" && Label(option) == "Zaap auto en suivi de groupe" &&
+        Get(option).refs.at("source") == ui.extraSources[FollowAutoZaapExtra].get() && source.boolean && !source.defaultBoolean,
+        "Follow auto-zaap shows the saved choice and defaults to unticked");
+    auto expected = f.state.settings;
+    unsigned commits = 0;
+    for (bool value : {false, true, false}) {
+        Get(ui.extraSources[FollowAutoZaapExtra].get()).boolean = value;
+        ui.Tick();
+        expected.followAutoZaap = value;
+        Check(f.state.settings == expected && changes == ++commits, "A click changes only followAutoZaap, once");
+    }
+    f.state.settings.followAutoZaap = true;
+    ui.Sync();
+    Check(Get(ui.extraSources[FollowAutoZaapExtra].get()).boolean, "An outside change shows in the followAutoZaap box");
+    const auto displayedParent = Get(Get(f.page).refs.at("m_optionsDisplayed")).items.back();
+    expected = f.state.settings;
+    api.Call(Section(displayedParent, TravelSection), "Reset");
+    ui.Tick();
+    expected = WithSectionDefaults(expected, TravelSection);
+    Check(f.state.settings == expected && !f.state.settings.followAutoZaap, "The Déplacements reset unticks followAutoZaap");
     f.NativePreferencesUnchanged();
     f.StopAndRestore();
 }
@@ -3178,6 +3215,7 @@ int main() {
         run(fake::ResourceMapMasterPreservesSelection);
         run(fake::NotebookSectionRows);
         run(fake::PartyTravelRow);
+        run(fake::FollowAutoZaapRow);
         run(fake::TopBarButtonRows);
         run(fake::AutoLoadFailureIsRecoverable);
         run(fake::DeferredAndAccountGate);
