@@ -35,6 +35,7 @@
 #include "jobs/craft-list-panel.hpp"
 #include "ui/boss-achievements.hpp"
 #include "ui/auction-house-select.hpp"
+#include "ui/auction-house-price.hpp"
 #include "ui/monster-target.hpp"
 #include "travel/quest-travel.hpp"
 #include "maps/archi-zones.hpp"
@@ -604,6 +605,7 @@ static DWORD WINAPI Worker(void*) {
         InstallFeature("recipe-card", [] { InstallRecipeCard(); });
         InstallFeature("item-search", [] { InstallItemSearch(); });
         InstallFeature("auction-house-select", [] { InstallAuctionHouseSelect(); });
+        InstallFeature("auction-house-price", [] { InstallAuctionHousePrice(); });
         InstallFeature("monster-target", [] { InstallMonsterTarget(); });
         InstallFeature("craft-list", [] { InstallCraftList(); });
         InstallFeature("boss-achievements", [] { InstallBossAchievements(); });

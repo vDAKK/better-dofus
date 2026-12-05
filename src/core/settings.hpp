@@ -74,6 +74,7 @@ struct Settings {
     bool questTravel = true;
     bool itemSearchButton = true;
     bool craftListButton = true;
+    bool auctionHouseAutoPrice = true;
     bool bossAchievements = true;
     bool combatAchievements = true;
     bool monsterTooltip = true;
@@ -276,4 +277,4 @@ inline constexpr bool Settings::* ExtraToggles[] = {
     &Settings::notebookPingButton, &Settings::notebookCopyButton, &Settings::notebookTravelButton, &Settings::mapAddPosition, &Settings::perfOverlay,
     &Settings::perfOverlayGpu, &Settings::perfOverlayDisk, &Settings::perfOverlayDrag, &Settings::perfOverlayButton,
     &Settings::notebookSendButtons, &Settings::gaugeVerticalMenu, &Settings::partyTravelButton, &Settings::customCursorGame,
-    &Settings::presetModWindows, &Settings::reloginGuard, &Settings::recipeCard, &Settings::questTravel, &Settings::itemSearchButton, &Settings::craftListButton, &Settings::bossAchievements, &Settings::combatAchievements, &Settings::monsterTooltip};
+    &Settings::presetModWindows, &Settings::reloginGuard, &Settings::recipeCard, &Settings::questTravel, &Settings::itemSearchButton, &Settings::craftListButton, &Settings::bossAchievements, &Settings::combatAchievements, &Settings::monsterTooltip, &Settings::auctionHouseAutoPrice};

@@ -29,7 +29,7 @@ constexpr int ModId = 0x4D4F44;
 // « Curseur » (1.17.0) follows « Surbrillance », « Jauges » (1.18.0) « Curseur »,
 // « Affichages enregistrés » (1.20.0) « Jauges ».
 enum SectionIndex : size_t { AppearanceSection, AnimationSection, GlowSection, CursorSection, GaugeSection, PresetSection, MapsSection, NotebookSection, TreasureSection,
-    TravelSection, SoulSection, ChatSection, CalendarSection, JobsSection, AchievementsSection, PerformanceSection, StatsSection, LoadingSection, AboutSection, SectionCount };
+    TravelSection, SoulSection, ChatSection, CalendarSection, JobsSection, AuctionHouseSection, AchievementsSection, PerformanceSection, StatsSection, LoadingSection, AboutSection, SectionCount };
 // « Statistiques »: the counting checkbox, « Voir mes statistiques » (an owned
 // text button opening the window: OpenStatsWindow below counts the opens) and
 // the checkbox of the window's top-bar button.
@@ -39,7 +39,7 @@ std::vector<std::filesystem::path> openedFolders;
 // Settings' ExtraToggles, by row (options-ui.cpp ExtraRow).
 enum ExtraIndex : size_t { MiniMapBarExtra, MiniMapZoneNameExtra, NotebookPingExtra, NotebookCopyExtra, NotebookTravelExtra, MapAddPositionExtra,
     PerfOverlayExtra, PerfGpuExtra, PerfDiskExtra, PerfDragExtra, PerfButtonExtra, NotebookSendExtra, GaugeVerticalExtra, PartyTravelExtra,
-    CursorGameExtra, PresetWindowsExtra, ReloginGuardExtra, RecipeCardExtra, QuestTravelExtra, ItemSearchExtra, CraftListExtra, BossAchievementsExtra, CombatAchievementsExtra, MonsterTooltipExtra };
+    CursorGameExtra, PresetWindowsExtra, ReloginGuardExtra, RecipeCardExtra, QuestTravelExtra, ItemSearchExtra, CraftListExtra, BossAchievementsExtra, CombatAchievementsExtra, MonsterTooltipExtra, AuctionHouseAutoPriceExtra };
 constexpr int SectionId(size_t index) { return ModId + 1 + static_cast<int>(index); }
 // The Metamob rows sit in « Pierre d’âme », after the two soul rows and Capture d’âme's top-bar button.
 constexpr int DisplayId = SectionId(AppearanceSection), SoulId = SectionId(SoulSection);
@@ -639,7 +639,7 @@ std::vector<Obj> AllSources(OptionsUi& ui) {
         ui.travelPlannerSource.get(), ui.templeSource.get(), ui.extraSources[QuestTravelExtra].get(),
         ui.soulSource.get(), ui.soulAutoSource.get(), ui.soulButtonSource.get(), ui.metamobSyncSource.get(),
         ui.chatTravelSource.get(), ui.chatSoulSource.get(), ui.chatOcreSource.get(), ui.chatMetamobSource.get(), ui.chatCoordsSource.get(),
-        ui.calendarKraloveSource.get(), ui.extraSources[RecipeCardExtra].get(), ui.extraSources[ItemSearchExtra].get(), ui.extraSources[CraftListExtra].get(), ui.extraSources[BossAchievementsExtra].get(), ui.extraSources[CombatAchievementsExtra].get(), ui.extraSources[MonsterTooltipExtra].get(), ui.extraSources[PerfOverlayExtra].get(), ui.extraSources[PerfGpuExtra].get(),
+        ui.calendarKraloveSource.get(), ui.extraSources[RecipeCardExtra].get(), ui.extraSources[ItemSearchExtra].get(), ui.extraSources[CraftListExtra].get(), ui.extraSources[AuctionHouseAutoPriceExtra].get(), ui.extraSources[BossAchievementsExtra].get(), ui.extraSources[CombatAchievementsExtra].get(), ui.extraSources[MonsterTooltipExtra].get(), ui.extraSources[PerfOverlayExtra].get(), ui.extraSources[PerfGpuExtra].get(),
         ui.extraSources[PerfDiskExtra].get(), ui.extraSources[PerfDragExtra].get(), ui.extraSources[PerfButtonExtra].get(),
         ui.statsSource.get(), ui.statsButtonSource.get(),
         ui.autoLoadSource.get(), ui.githubSource.get(), ui.extraSources[ReloginGuardExtra].get()};
@@ -736,6 +736,7 @@ std::vector<ExpectedSection> Layout(OptionsUi& ui) {
         {"Métiers", {CheckRow(ui.extraOptions[RecipeCardExtra], ui.extraSources[RecipeCardExtra], "Fiche de recette", true),
             CheckRow(ui.extraOptions[ItemSearchExtra], ui.extraSources[ItemSearchExtra], "Recherche d’objets : bouton dans la barre du haut", true),
             CheckRow(ui.extraOptions[CraftListExtra], ui.extraSources[CraftListExtra], "Liste de crafts : bouton dans la barre du haut", true)}},
+        {"Hôtel de vente", {CheckRow(ui.extraOptions[AuctionHouseAutoPriceExtra], ui.extraSources[AuctionHouseAutoPriceExtra], "Pré-remplir le prix de vente (-1 kama)", true)}},
         {"Succès", {CheckRow(ui.extraOptions[BossAchievementsExtra], ui.extraSources[BossAchievementsExtra], "Succès au clic droit sur un monstre", true),
             CheckRow(ui.extraOptions[CombatAchievementsExtra], ui.extraSources[CombatAchievementsExtra], "Succès dans le panneau de combat", true),
             CheckRow(ui.extraOptions[MonsterTooltipExtra], ui.extraSources[MonsterTooltipExtra], "Quêtes et succès au survol des monstres", true)}},
@@ -912,8 +913,8 @@ void CheckLayout(Fixture& f) {
         "Credits must name the version, the author and the project page, without the revision");
     Check(ButtonText(credits) == "Ouvrir GitHub" && f.Ui().creditsMarker.get() == Get(credits).refs.at("description"),
         "Credits button opens the project page");
-    Check(sourceModels == 82 && optionModels == 82 + 4,
-        "The UI must create eighty-two private sources and eighty-six rows");
+    Check(sourceModels == 83 && optionModels == 83 + 4,
+        "The UI must create eighty-three private sources and eighty-seven rows");
     Check(uiHooks == 4, "Only native page callbacks, the text button action and its view Init must be hooked");
     for (const uintptr_t rva : {uintptr_t{0x2D4E950}, uintptr_t{0x1780530}, uintptr_t{0x55ACEF0}, uintptr_t{0x55AF3B0}, uintptr_t{0x559AFD0},
         uintptr_t{0x5598A50}, uintptr_t{0x1713290}, uintptr_t{0x16FF0E0}, uintptr_t{0x1585540}, uintptr_t{0x55A72B0}})
@@ -1432,6 +1433,8 @@ Settings WithSectionDefaults(Settings settings, size_t index) {
         settings.*ExtraToggles[RecipeCardExtra] = defaults.*ExtraToggles[RecipeCardExtra];
         settings.*ExtraToggles[ItemSearchExtra] = defaults.*ExtraToggles[ItemSearchExtra];
         settings.*ExtraToggles[CraftListExtra] = defaults.*ExtraToggles[CraftListExtra];
+    } else if (index == AuctionHouseSection) {
+        settings.*ExtraToggles[AuctionHouseAutoPriceExtra] = defaults.*ExtraToggles[AuctionHouseAutoPriceExtra];
     } else if (index == AchievementsSection) {
         settings.*ExtraToggles[BossAchievementsExtra] = defaults.*ExtraToggles[BossAchievementsExtra];
         settings.*ExtraToggles[CombatAchievementsExtra] = defaults.*ExtraToggles[CombatAchievementsExtra];
