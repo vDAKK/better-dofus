@@ -51,7 +51,7 @@ constexpr const char* AnimationDescriptions[] = {
 // The checkboxes added in 1.13.0, 1.14.0, 1.16.0, 1.17.1, 1.18.0, 1.19.0, 1.20.0 and 1.20.2, in the order of Settings' ExtraToggles.
 enum ExtraRow : size_t { MiniMapBarRow, MiniMapZoneNameRow, NotebookPingRow, NotebookCopyRow, NotebookTravelRow, MapAddPositionRow,
     PerfOverlayRow, PerfGpuRow, PerfDiskRow, PerfDragRow, PerfButtonRow, NotebookSendRow, GaugeVerticalRow, PartyTravelRow, CursorGameRow,
-    PresetWindowsRow, ReloginGuardRow, RecipeCardRow, QuestTravelRow, ItemSearchRow, CraftListRow, BossAchievementsRow, CombatAchievementsRow, MonsterTooltipRow, AuctionHouseAutoPriceRow };
+    PresetWindowsRow, ReloginGuardRow, RecipeCardRow, QuestTravelRow, ItemSearchRow, CraftListRow, BossAchievementsRow, CombatAchievementsRow, MonsterTooltipRow, AuctionHouseAutoPriceRow, FollowAutoZaapRow };
 constexpr CheckRow ExtraRows[] = {
     {"Barre des ressources sur la mini-carte", "Affiche sur la mini-carte la barre des six métiers qui ouvre le choix des ressources. Décochée, la barre et sa liste disparaissent, mais les repères des ressources choisies restent affichés si « Ressources sur la mini-carte » est cochée ; le choix se fait alors depuis la grande carte. Activé par défaut."},
     {"Nom de la zone au survol de la mini-carte", "Sur la mini-carte, l’infobulle de la case survolée affiche le nom de sa zone au-dessus de ses coordonnées. Activé par défaut."},
@@ -94,7 +94,9 @@ constexpr CheckRow ExtraRows[] = {
     // 2.11.0: boss-achievements.cpp, the game's tooltip of a group.
     {"Quêtes et succès au survol des monstres", "Au survol d’un groupe de monstres, son infobulle montre les quêtes actives qui le concernent et le succès qu’il fait avancer, et marque les monstres encore à vaincre. Pour les succès, le mod demande au serveur leur avancement, au plus une fois en dix minutes par succès."},
     // Auction house sell tab: auto-fill lowest active listing price minus 1 kama.
-    {"Pré-remplir le prix de vente (-1 kama)", "Dans l’onglet Vente de l’hôtel de vente, pré-remplit automatiquement le champ Prix du lot avec le prix le plus bas actuellement en vente pour la quantité choisie, moins 1 kama (ou à l’identique si tu détiens déjà le lot le moins cher). Se met à jour dès que tu changes la quantité du lot. Activé par défaut."}};
+    {"Pré-remplir le prix de vente (-1 kama)", "Dans l’onglet Vente de l’hôtel de vente, pré-remplit automatiquement le champ Prix du lot avec le prix le plus bas actuellement en vente pour la quantité choisie, moins 1 kama (ou à l’identique si tu détiens déjà le lot le moins cher). Se met à jour dès que tu changes la quantité du lot. Activé par défaut."},
+    // follow-zaap.cpp: auto-zaap when following a party member who teleports far away.
+    {"Zaap auto en suivi de groupe", "Quand ton personnage suit un membre du groupe et que celui-ci s’éloigne fortement (au moins 8 cartes ou autre monde, par exemple après un zaap), le mod compare automatiquement la marche et tes zaaps connus. Si un zaap est plus rapide, il te téléporte au meilleur zaap puis laisse le suivi du jeu terminer le trajet. Sans effet en combat ou dans le Havre-Sac. Désactivé par défaut."}};
 // « Dimension avec les coordonnées » on the big map, the mini-map and in the
 // chat: the same three choices, each id the saved mode (Settings'
 // coordsWorld*Mode), « Oui, sauf dans le Monde des Douze » by default.
@@ -1209,7 +1211,7 @@ bool OptionsUi::Attach(Obj page) {
             notebookButtonOption.get()}},
         // « Chasse au trésor » (1.16.1): its panel's top-bar button, its only option.
         {"Chasse au trésor", {treasureButtonOption.get()}},
-        {"Déplacements", {transitionsOption.get(), preloadOption.get(), spouseOption.get(), extra(PartyTravelRow), travelPlannerOption.get(),
+        {"Déplacements", {transitionsOption.get(), preloadOption.get(), spouseOption.get(), extra(PartyTravelRow), extra(FollowAutoZaapRow), travelPlannerOption.get(),
             templeOption.get(), extra(QuestTravelRow)}},
         {"Pierre d’âme", {soulOption.get(), soulAutoOption.get(), soulButtonOption.get(), metamobSyncOption.get(), metamobKeyOption.get()}},
         {"Chat", {chatTravelOption.get(), chatSoulOption.get(), chatOcreOption.get(), chatMetamobOption.get(), chatCoordsOption.get()}},

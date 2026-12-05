@@ -16,6 +16,7 @@
 #include "glow/monster-glow.hpp"
 #include "travel/chat-tp-links.hpp"
 #include "travel/chat-travel.hpp"
+#include "travel/follow-zaap.hpp"
 #include "travel/map-travel.hpp"
 #include "maps/resource-map-ui.hpp"
 #include "maps/resource-map-render.hpp"
@@ -354,6 +355,7 @@ void Module::Pump(Obj source) {
     startupStage("party-travel-widget", [] { TickPartyTravelWidget(); });
     startupStage("chat-links", [] { TickChatTpLinks(); });
     startupStage("chat-travel", [] { TickChatTravel(); });
+    startupStage("follow-zaap", [] { TickFollowZaap(); });
     startupStage("capture-detect", [] { TickCaptureDetect(); });
     startupStage("metamob-sync", [&] { metamob::TickSync(settings.metamobSync); });
     startupStage("map-travel", [] { TickMapTravel(); });
@@ -396,6 +398,7 @@ void Module::Stop() {
     RestoreMapPreload();
     RestoreMapTravel();
     RestoreChatTravel();
+    RestoreFollowZaap();
     RestoreCaptureDetect();
     metamob::RestoreSync();
     RestoreChatTpLinks();
@@ -620,6 +623,7 @@ static DWORD WINAPI Worker(void*) {
         InstallFeature("spouse-party-widget", [] { InstallSpousePartyWidget(); });
         InstallFeature("party-travel-widget", [] { InstallPartyTravelWidget(); });
         InstallFeature("chat-travel", [] { InstallChatTravel(); });
+        InstallFeature("follow-zaap", [] { InstallFollowZaap(); });
         // The quests' travel row starts the mod's trip.
         InstallFeature("quest-travel", [] { InstallQuestTravel(); });
         // Metamob capture sync: its chat part reads monsters and the character

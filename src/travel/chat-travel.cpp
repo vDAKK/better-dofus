@@ -34,7 +34,9 @@ bool quoteReceived=false;
 int freshSource=-1;
 bool installed=false, dispatching=false;
 bool directPlan=false;
-bool teleportOnly=false, havenbagDeparture=false;
+bool teleportOnly=false, havenbagDeparture=false, zaapOnly=false;
+bool followZaapRetried=false;
+uint64_t teleportSentAt=0;
 uint64_t nextPlanningSlice=0;
 uint64_t nextFrameStep=0, settleGap=chat_travel::SettleGapMs;
 // The game's own destination: the last map esg.zid gives for the coordinates
@@ -49,7 +51,7 @@ int64_t passageMap=0;
 bool passageOff=false;
 std::vector<int> plannedLinks;
 uint64_t nextObservation=0;
-Method resolve{}, currentMap{}, inBag{}, eligible{}, travel{}, interactives{}, interact{}, interactCtor{};
+Method resolve{}, currentMap{}, inBag{}, eligible{}, travel{}, stopRoute{}, interactives{}, interact{}, interactCtor{};
 Method teleport{}, teleportCtor{}, funds{}, mapInfo{}, subarea{}, world{};
 Method isKnown{}, quote{}, quoteCtor{};
 Klass skillMakerClass{}, teleportClass{}, quoteClass{};
@@ -160,7 +162,16 @@ bool Locate(chat_travel::Destination& value) {
     value.x=Read<int16_t>(info.get(),0x18); value.y=Read<int16_t>(info.get(),0x1A);
     return true;
 }
+void StopNativeWalk() {
+    if (!stopRoute || !routeService.get()) return;
+    if (!api.Value<bool>(api.Invoke(routeActive, routeService.get())) &&
+        !api.Value<bool>(api.Field(routeService.get(), "dsjd"))) return;
+    bool notify = false;
+    api.Invoke(stopRoute, routeService.get(), {&notify});
+    Log("FOLLOW_ZAAP stopped native walk autopilot");
+}
 void RequestTeleport(int source,int64_t map,int price) {
+    if (zaapOnly) StopNativeWalk();
     Ref request(api.object_new(teleportClass));
     int destination=0; unsigned cost=static_cast<unsigned>(price);
     api.Invoke(teleportCtor,request.get(),{&source,&destination,&map,&cost});
@@ -168,7 +179,9 @@ void RequestTeleport(int source,int64_t map,int price) {
         (havenbagDeparture && !api.Value<bool>(api.Invoke(inBag,character.get())))) {
         Cancel("session changed before teleport"); return;
     }
-    journey.Teleport(map,GetTickCount64()); freshList.reset(); freshSource=-1;
+    const auto now = GetTickCount64();
+    teleportSentAt = now;
+    journey.Teleport(map,now); freshList.reset(); freshSource=-1;
     api.Invoke(teleport,teleports.get(),{request.get()});
     Log("CHAT_TRAVEL teleport requested; awaiting confirmed arrival");
     Notice(teleportOnly ? "téléportation demandée vers le zaap choisi." : "téléportation demandée ; le trajet continuera après l'arrivée.");
@@ -228,7 +241,7 @@ void Plan(std::vector<chat_travel::Destination> choices,bool direct) {
     chat_route::Begin(std::move(choices),targetMap,journey.sourceMap,zone,module->settings.travelRoublardTemple);
     journey.phase=Phase::Planning;
     Log("CHAT_TRAVEL comparing native traversable routes (map changes, teleport penalty 1)");
-    Notice("recherche d'un trajet accessible...");
+    if(!zaapOnly)Notice("recherche d'un trajet accessible...");
     CompletePlan();
 }
 void BeginDirect() {
@@ -342,11 +355,22 @@ void CompletePlan() {
     if(result.status==chat_route::Status::Pending)return;
     chat_route::Clear();
     if(result.status!=chat_route::Status::Found){
+        if(zaapOnly){Log("FOLLOW_ZAAP no route found; keeping native follow");EndJourney();return;}
         Cancel("no verified native route; no coordinate-distance fallback",
             journey.target.world==14 ? "aucun trajet accessible vers Srambad depuis ta position ou tes zaaps connus. Un accès à la dimension est nécessaire." :
             "aucun trajet accessible depuis ta position ou tes zaaps connus. Vérifie l'accès à cette zone.");return;
     }
     Log("CHAT_TRAVEL selected departure map="+std::to_string(result.departure.map)+" routeScore="+std::to_string(result.steps));
+    if(zaapOnly&&result.departure.map==journey.sourceMap){
+        Log("FOLLOW_ZAAP walk is already optimal; keeping native follow");
+        EndJourney();
+        return;
+    }
+    if(zaapOnly){
+        Log("FOLLOW_ZAAP_TELEPORT departure="+std::to_string(result.departure.map)+" target="+std::to_string(targetMap));
+        StopNativeWalk();
+        Notice("suivi de groupe : zaap plus rapide, téléportation en cours…");
+    }
     passageLink=-1;passageMap=0;
     if(result.shortcut>=0){
         // Only a shortcut this comparison was given: Bad Aboum's map becomes the
@@ -406,9 +430,11 @@ void ContinueOnward() {
     }
     if (active && nativeTarget==goal) {
         const bool follows=Following();
+        const bool fromFollowZaap=zaapOnly;
         Log("CHAT_TRAVEL_ONWARD_ACTIVE target="+std::to_string(targetMap)+" following="+std::to_string(follows));
         StartWatch(); EndJourney(); StatsModTrip();
-        Notice(follows?"autopilote lancé. Ton personnage suit un membre du groupe : le jeu relancera son propre trajet vers ce membre après une annulation ou un changement de carte. Arrête le suivi dans le groupe pour voyager seul.":"autopilote lancé.");
+        if (fromFollowZaap) Notice("suivi de groupe : zaap pris, reprise vers le chef.");
+        else Notice(follows?"autopilote lancé. Ton personnage suit un membre du groupe : le jeu relancera son propre trajet vers ce membre après une annulation ou un changement de carte. Arrête le suivi dans le groupe pour voyager seul.":"autopilote lancé.");
         return;
     }
     if (Map()==targetMap) { StatsModTrip(); RestoreChatTravel(); Notice("destination atteinte."); return; }
@@ -520,6 +546,13 @@ void ObservePassage() {
 }
 }
 bool ChatTravelAvailable() { return installed; }
+bool ChatTravelActive() { return installed && journey.phase != Phase::Idle; }
+void StartFollowZaapTravel(ChatTpTarget target) {
+    if (!installed || dispatching || !Available() || journey.phase != Phase::Idle) return;
+    zaapOnly = true;
+    StartChatTravel(target);
+    if (journey.phase == Phase::Idle) zaapOnly = false;
+}
 void StartChatTravel(ChatTpTarget target) {
     if (!installed) throw std::runtime_error("Trajet du mod indisponible avec cette version du jeu.");
     if (dispatching || !Available()) return;
@@ -532,7 +565,10 @@ void StartChatTravel(ChatTpTarget target) {
         character.reset(module->FindService("fng")); teleports.reset(module->FindService("fpf"));
         routeService.reset(module->FindService("fjs"));
         cached.reset(module->cached.get()); compositor.reset(module->compositor.get());
-        if (!character.get() || !teleports.get() || !routeService.get() || api.object_get_class(routeService.get())!=routeClass || !api.Value<bool>(api.Invoke(eligible,character.get()))) { Cancel("native automatic travel unavailable","voyage automatique indisponible dans l'état actuel du personnage."); return; }
+        if (!character.get() || !teleports.get() || !routeService.get() || api.object_get_class(routeService.get())!=routeClass || !api.Value<bool>(api.Invoke(eligible,character.get()))) {
+            if (zaapOnly) { Log("FOLLOW_ZAAP character not eligible; keeping native follow"); EndJourney(); return; }
+            Cancel("native automatic travel unavailable","voyage automatique indisponible dans l'état actuel du personnage."); return;
+        }
         const auto map=Map(); if (!map || target.world<0) { Cancel("destination context unavailable"); return; }
         Ref candidates(api.Invoke(resolve,character.get(),{&target.x,&target.y,&target.world}));
         const int count=Count(candidates.get());
@@ -549,6 +585,7 @@ void StartChatTravel(ChatTpTarget target) {
         // Already on the game's destination map. A Havre-Sac start always goes
         // through its zaap, even at the Havre-Sac's own coordinates.
         if (!bag && map==targetMap) {
+            if (zaapOnly) { EndJourney(); return; }
             Log("CHAT_TRAVEL_ALREADY_THERE map="+std::to_string(map)+" x="+std::to_string(target.x)+" y="+std::to_string(target.y)+" world="+std::to_string(target.world));
             EndJourney(); Notice("tu es déjà sur ["+std::to_string(target.x)+","+std::to_string(target.y)+"]."); return;
         }
@@ -599,6 +636,12 @@ void TickChatTravel() {
     dispatching=true; struct Guard { ~Guard(){dispatching=false;} } guard;
     try {
         if (!SameSession()) { Cancel("cancelled: session or combat","trajet annulé : le contexte du personnage a changé.");return; }
+        if (zaapOnly && journey.phase!=Phase::Arrival && journey.phase!=Phase::Onward &&
+            journey.phase!=Phase::PassageWalk && journey.phase!=Phase::Passage && !Following()) {
+            Log("FOLLOW_ZAAP follow stopped before teleport; aborting");
+            EndJourney();
+            return;
+        }
         if (journey.Expired(GetTickCount64())) { Cancel("cancelled: timeout","délai dépassé pendant la préparation du trajet."); return; }
         if (havenbagDeparture && journey.phase!=Phase::Arrival && journey.phase!=Phase::Onward &&
             journey.phase!=Phase::PassageWalk && journey.phase!=Phase::Passage &&
@@ -610,7 +653,20 @@ void TickChatTravel() {
         } else if (journey.phase==Phase::Planning) {
             CompletePlan();
         } else if (journey.phase==Phase::DirectQuote) {
-            if (Map()!=journey.sourceMap) { Cancel("left direct departure map"); return; }
+            const auto curMap = Map();
+            if (curMap != journey.sourceMap) {
+                if (zaapOnly && !followZaapRetried && quotedMap > 0) {
+                    if (curMap > 0 && SceneReady(curMap)) {
+                        StopNativeWalk();
+                        Log("FOLLOW_ZAAP crossed map during quote -> map=" + std::to_string(curMap) + "; re-quoting stationary");
+                        journey.sourceMap = curMap;
+                        followZaapRetried = true;
+                        QuoteDirect({quotedMap, 0, 0, 0, 0, true, 0});
+                    }
+                    return;
+                }
+                Cancel("left direct departure map"); return;
+            }
             CompleteDirect();
         } else if (journey.phase==Phase::Destinations) {
             if (Map()!=journey.sourceMap) { Cancel("left interaction map"); return; }
@@ -622,6 +678,26 @@ void TickChatTravel() {
                     StatsModTrip(); RestoreChatTravel(); Notice("arrivée au zaap choisi.");
                 }
                 return;
+            }
+            if (zaapOnly && Map() != journey.arrivalMap) {
+                StopNativeWalk();
+                if (!followZaapRetried && quotedMap > 0) {
+                    const auto curMap = Map();
+                    const auto now = GetTickCount64();
+                    if (curMap > 0 && curMap != journey.sourceMap && SceneReady(curMap)) {
+                        Log("FOLLOW_ZAAP landed on intermediate map=" + std::to_string(curMap) + "; retrying teleport stationary");
+                        journey.sourceMap = curMap;
+                        followZaapRetried = true;
+                        QuoteDirect({quotedMap, 0, 0, 0, 0, true, 0});
+                        return;
+                    }
+                    if (curMap == journey.sourceMap && teleportSentAt > 0 && now - teleportSentAt >= 2000 && SceneReady(curMap)) {
+                        Log("FOLLOW_ZAAP teleport ignored while walking; retrying once stationary");
+                        followZaapRetried = true;
+                        QuoteDirect({quotedMap, 0, 0, 0, 0, true, 0});
+                        return;
+                    }
+                }
             }
             if (journey.CanWalk(Map()) && Map()==targetMap) { StatsModTrip(); RestoreChatTravel(); Notice("destination atteinte."); return; }
             // Departure on Bad Aboum's own map: no autopilot before the passage.
@@ -650,7 +726,7 @@ void TickChatTravelFrame() {
     TickChatTravel();
 }
 void SetChatTravelSettleGap(uint64_t milliseconds) { settleGap=milliseconds; }
-void EndJourney() { chat_route::Clear(); journey.Clear(); freshList.reset(); freshSource=-1; character.reset(); teleports.reset(); cached.reset(); compositor.reset(); cartography.reset(); routeService.reset(); quotedMap=targetMap=0; quotedCost=-1; quoteReceived=false;directPlan=false;teleportOnly=havenbagDeparture=false;nextPlanningSlice=nextFrameStep=0;
+void EndJourney() { chat_route::Clear(); journey.Clear(); freshList.reset(); freshSource=-1; character.reset(); teleports.reset(); cached.reset(); compositor.reset(); cartography.reset(); routeService.reset(); quotedMap=targetMap=0; quotedCost=-1; quoteReceived=false;directPlan=false;teleportOnly=havenbagDeparture=zaapOnly=followZaapRetried=false;teleportSentAt=nextPlanningSlice=nextFrameStep=0;
     roublard_passage::Stop(); passageLink=-1; passageMap=0; passageOff=false; plannedLinks.clear(); }
 void RestoreChatTravel() { EndJourney(); watch=Watch{}; roublard_passage::Restore(); }
 void PostChatNotice(const std::string& text) { PostNotice(text); }
@@ -673,6 +749,7 @@ void InstallChatTravel() {
     // The game's autopilot request handler (faw.bcdl and faw.bcdm call it):
     // travel to an exact map. esg.zhy is zhx, then zid's last map to this call.
     travel=verify("faw","bcdq",2,0x1A202C0);
+    try { stopRoute=verify("faw","bcea",1,0x1A21F90); } catch (...) { stopRoute=nullptr; }
     // Party follow state of the character (esg <dpzc>, set by the game's
     // follow messages): the only native source of trips after a cancel.
     following=verify("esg","zcl",0,0x18B0510);

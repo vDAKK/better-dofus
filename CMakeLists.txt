@@ -37,7 +37,7 @@ add_library(BetterDofus SHARED
   src/appearance/appearance-refresh.cpp
   src/glow/monster-glow.cpp src/glow/monster-glow-entities.cpp src/glow/monster-glow-ui.cpp
   src/glow/monster-glow-render.cpp src/glow/monster-glow-world.cpp src/glow/monster-glow-interactives.cpp
-  src/travel/chat-tp-links.cpp src/travel/chat-travel.cpp src/souls/soul-group-menu.cpp
+  src/travel/chat-tp-links.cpp src/travel/chat-travel.cpp src/travel/follow-zaap.cpp src/souls/soul-group-menu.cpp
   src/travel/chat-route.cpp src/travel/map-travel.cpp
   src/social/spouse-party-menu.cpp src/social/spouse-party-widget.cpp src/social/party-travel-widget.cpp
   src/metamob/metamob-data.cpp src/metamob/metamob-secret.cpp src/metamob/metamob-http.cpp
@@ -255,3 +255,4 @@ dofus_test(CraftListTests tests/jobs/craft-list-tests.cpp src/jobs/craft-list.cp
 dofus_test(SpousePartyMenuTests tests/social/spouse-party-menu-tests.cpp src/social/spouse-party-menu.cpp)
 # Travel button on the other party members (1.19.0).
 dofus_test(PartyTravelWidgetTests tests/social/party-travel-widget-tests.cpp)
+dofus_test(FollowZaapTests tests/travel/follow-zaap-tests.cpp)
