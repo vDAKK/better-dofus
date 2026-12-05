@@ -1,0 +1,62 @@
+name: Build
+
+# Clean build, offline tests and release-format archive on Windows.
+# Publishing a GitHub release stays a manual step (tools/publish-release.py).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Fetch the WebView2 SDK (pinned and hash-checked, see third_party/webview2/ORIGIN.txt)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4258.31/microsoft.web.webview2.1.0.4258.31.nupkg'
+          $expected = '56f7f4b8bf9aee4b8efefbbdd4f67d5f74ebd1b100ed0806da71bf76af481aa9'
+          $nupkg = Join-Path $env:RUNNER_TEMP 'webview2.zip'
+          Invoke-WebRequest -Uri $url -OutFile $nupkg
+          $actual = (Get-FileHash -Algorithm SHA256 $nupkg).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "WebView2 SDK hash mismatch: $actual" }
+          $extract = Join-Path $env:RUNNER_TEMP 'webview2'
+          Expand-Archive -Path $nupkg -DestinationPath $extract
+          New-Item -ItemType Directory -Force third_party/webview2/include, third_party/webview2/lib/x64 | Out-Null
+          Copy-Item (Join-Path $extract 'build/native/include/WebView2.h') third_party/webview2/include/
+          Copy-Item (Join-Path $extract 'build/native/x64/WebView2LoaderStatic.lib') third_party/webview2/lib/x64/
+
+      - name: Build (clean)
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Offline tests
+        shell: pwsh
+        run: ctest --test-dir build --output-on-failure --output-junit test-results.xml
+
+      - name: Package
+        shell: pwsh
+        run: python tools/package-release.py --output "$env:RUNNER_TEMP/package"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: build/test-results.xml
+          if-no-files-found: ignore
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: BetterDofus-package
+          path: ${{ runner.temp }}/package/
