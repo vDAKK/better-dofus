@@ -66,7 +66,7 @@ Obj MakeEdge(int64_t toMapId) {
     return e;
 }
 void Complete() { for (auto o : operations) Get(o).done = true; }
-void Destination(int64_t id) { Get(input).fields["dsvp"] = Box(id); }
+void Destination(int64_t id) { Get(input).fields["durt"] = Box(id); }
 void SetPack(int p) { expectedPack = p; Get(textureSetting).fields["value"] = Box(p); }
 void Setup() {
     api.gchandle_new = [](Obj o, bool) -> GCHandle { ++liveRoots; return reinterpret_cast<GCHandle>(o); };
@@ -79,12 +79,12 @@ void Setup() {
     api.class_get_type = [](Klass c) -> const void* { return c; };
     api.type_get_object = [](const void* c) -> Obj { return const_cast<void*>(c); };
     api.string_new = [](const char* s) -> Obj { auto o = Make("String"); Get(o).text = s; return o; };
-    input = Make("fce"); container = Make("Container"); cached = Make("Cached");
+    input = Make("fek"); container = Make("Container"); cached = Make("Cached");
     implementation = Make("AddressablesImpl"); rm = Make("ResourceManager");
     textureSetting = Make("Setting"); SetPack(2);
     Get(container).fields["currentTexturePack"] = textureSetting;
-    sceneService = Make("epf"); routeService = Make("faw");
-    Get(routeService).fields["dsjt"] = List(); Get(routeService).fields["dsju"] = Box(0);
+    sceneService = Make("erf"); routeService = Make("fdc");
+    Get(routeService).fields["dufv"] = List(); Get(routeService).fields["dufw"] = Box(0);
     Destination(-1);
 }
 }
@@ -107,9 +107,9 @@ Obj Api::Invoke(Method m, Obj self, std::initializer_list<void*> args) const {
     using namespace fake;
     auto n = methods.at(reinterpret_cast<uintptr_t>(m));
     auto a = args.begin();
-    if (n == "xkj") return Box(sceneReady ? 1 : 0);
-    if (n == "xkd") return currentMapObj;
-    if (n == "bcdi") return Box(autopilotOn ? 1 : 0);
+    if (n == "xzx") return Box(sceneReady ? 1 : 0);
+    if (n == "xzr") return currentMapObj;
+    if (n == "bcto") return Box(autopilotOn ? 1 : 0);
     if (n == "GetResourceLocations") {
         Check(self == implementation && args.size() == 3, "Location ABI");
         auto key = Get(a[0]).text; auto location = Make("Location"); Get(location).text = key;
@@ -149,9 +149,9 @@ bool Module::InCombat() const { return fake::combat; }
 bool MapTransitionLoading() { return fake::transitionLoading; }
 managed::Obj Module::FindService(const char* n) const {
     const std::string name = n;
-    if (name == "fnv") return fake::input;
-    if (name == "fpm") return fake::sceneService;
-    if (name == "fjs") return fake::routeService;
+    if (name == "fqa") return fake::input;
+    if (name == "frq") return fake::sceneService;
+    if (name == "flx") return fake::routeService;
     fake::Check(false, "Unexpected service lookup");
     return nullptr;
 }
@@ -190,8 +190,8 @@ int main() {
         // 4. Autopilot lookahead: preloads next 3 upcoming maps even with dsvp == -1, without log spam or neighbor churn.
         Destination(-1);
         customMapSprites[201] = {101}; customMapSprites[202] = {102}; customMapSprites[203] = {103};
-        Get(routeService).fields["dsjt"] = List({MakeEdge(200), MakeEdge(201), MakeEdge(202), MakeEdge(203), MakeEdge(204)});
-        Get(routeService).fields["dsju"] = Box(1);
+        Get(routeService).fields["dufv"] = List({MakeEdge(200), MakeEdge(201), MakeEdge(202), MakeEdge(203), MakeEdge(204)});
+        Get(routeService).fields["dufw"] = Box(1);
         autopilotOn = true;
         const size_t logsBeforeAuto = logs.size();
         for (ULONGLONG t = 800; t < 1200; t += 20) { Complete(); TickAt(t); }
@@ -210,7 +210,7 @@ int main() {
         Check(keys.size() == keysDuringTransition, "Active map transition pauses preload work");
         transitionLoading = false; Destination(-1);
 
-        // 5. Current map + 4 adjacent neighbors preload in background via epf.xkd().
+        // 5. Current map + 4 adjacent neighbors preload in background via erf.xzr().
         customMapSprites[300] = {300}; customMapSprites[301] = {301}; customMapSprites[302] = {302};
         customMapSprites[303] = {303}; customMapSprites[304] = {304};
         currentMapObj = Map(300, 0, 301, 302, 303, 304);

@@ -39,7 +39,7 @@ std::vector<std::filesystem::path> openedFolders;
 // Settings' ExtraToggles, by row (options-ui.cpp ExtraRow).
 enum ExtraIndex : size_t { MiniMapBarExtra, MiniMapZoneNameExtra, NotebookPingExtra, NotebookCopyExtra, NotebookTravelExtra, MapAddPositionExtra,
     PerfOverlayExtra, PerfGpuExtra, PerfDiskExtra, PerfDragExtra, PerfButtonExtra, NotebookSendExtra, GaugeVerticalExtra, PartyTravelExtra,
-    CursorGameExtra, PresetWindowsExtra, ReloginGuardExtra, RecipeCardExtra, QuestTravelExtra, ItemSearchExtra, CraftListExtra, BossAchievementsExtra, CombatAchievementsExtra, MonsterTooltipExtra, AuctionHouseAutoPriceExtra, FollowAutoZaapExtra };
+    CursorGameExtra, PresetWindowsExtra, ReloginGuardExtra, RecipeCardExtra, QuestTravelExtra, ItemSearchExtra, CraftListExtra, BossAchievementsExtra, CombatAchievementsExtra, MonsterTooltipExtra, AuctionHouseAutoPriceExtra };
 constexpr int SectionId(size_t index) { return ModId + 1 + static_cast<int>(index); }
 // The Metamob rows sit in « Pierre d’âme », after the two soul rows and Capture d’âme's top-bar button.
 constexpr int DisplayId = SectionId(AppearanceSection), SoulId = SectionId(SoulSection);
@@ -205,7 +205,7 @@ void NativeInit(Obj page, bool rebuild, bool connected, int category, Method) {
     for (const auto source : Get(value.refs.at("m_options")).items)
         Get(displayed).items.push_back(CloneCategory(source));
     value.refs["m_optionsDisplayed"] = displayed;
-    const auto grid = Get(value.refs.at("dzyi")).refs.at("grid");
+    const auto grid = Get(value.refs.at("ebxm")).refs.at("grid");
     Get(grid).refs["itemsSource"] = displayed;
     Select(page, category);
 }
@@ -315,10 +315,10 @@ struct Fixture {
         value.refs["root"] = Make("Root");
         Get(value.refs.at("root")).refs["panel"] = Make("Panel");
         value.refs["tooltip"] = Make("Tooltip");
-        value.refs["dzyi"] = Make("OptionTabBinding");
+        value.refs["ebxm"] = Make("OptionTabBinding");
         auto grid = Make("Grid");
         Get(grid).refs["itemsSource"] = value.refs.at("m_optionsDisplayed");
-        Get(value.refs.at("dzyi")).refs["grid"] = grid;
+        Get(value.refs.at("ebxm")).refs["grid"] = grid;
         value.booleans["isPlayerConnected"] = true;
         Select(page, 12);
     }
@@ -341,28 +341,28 @@ Method Api::FindVerified(Klass klass, const char* name, int argc, uintptr_t rva)
     // Exact contracts of the pinned snapshot verified by the options UI.
     struct Contract { uintptr_t rva; const char* owner; const char* method; int argc; };
     static const Contract contracts[] = {
-        {0x2D4ECE0, "TextButtonOptionElement", "get_m_textButtonOption", 0}, {0x5374230, "Application", "OpenURL", 1},
-        {0x2D4E950, "TextButtonOptionElement", "Init", 1},
-        {0x177F8D0, "TextInput", ".ctor", 0}, {0x177F9E0, "TextInput", "get_text", 0}, {0x1780890, "TextInput", "set_text", 1},
-        {0x17806E0, "TextInput", "set_placeholderText", 1}, {0x17805F0, "TextInput", "set_maxLength", 1},
-        {0x1780530, "TextInput", "set_isPassword", 1},
-        {0x55BE960, "VisualElement", "get_parent", 0}, {0x55ACD90, "VisualElement", "IndexOf", 1},
-        {0x55ACEF0, "VisualElement", "Insert", 2}, {0x55AF3B0, "VisualElement", "RemoveFromHierarchy", 0},
-        {0x55BEC80, "VisualElement", "get_style", 0}, {0x55BC890, "VisualElement", ".ctor", 0}, {0x55A72B0, "VisualElement", "Add", 1},
-        {0x1713290, "DofusVisualElement", "SetEnabled", 1},
-        {0x5598A50, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_display", 0}, {0x559AFD0, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_display", 1},
-        {0x5598BA0, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_flexDirection", 0}, {0x559B260, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_flexDirection", 1},
-        {0x5598440, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_alignItems", 0}, {0x559A050, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_alignItems", 1},
-        {0x5599E90, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_whiteSpace", 0}, {0x559DB50, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_whiteSpace", 1},
-        {0x16FF0E0, "DofusButtonCustom", ".ctor", 0}, {0x16FFD20, "DofusButtonCustom", "set_size", 1}, {0x16FFC00, "DofusButtonCustom", "set_mainStyle", 1},
-        {0x16FFDF0, "DofusButtonCustom", "set_status", 1}, {0x16FF9D0, "DofusButtonCustom", "set_icon", 1}, {0x16FFFE0, "DofusButtonCustom", "set_text", 1},
-        {0x1585540, "DofusLabel", ".ctor", 0}, {0x1586170, "DofusLabel", "set_text", 1},
-        {0x2D69DB0, "MultipleChoiceOption", "set_needRebuild", 1}};
+        {0x2E422D0, "TextButtonOptionElement", "get_m_textButtonOption", 0}, {0x4ED3DE0, "Application", "OpenURL", 1},
+        {0x2E41F40, "TextButtonOptionElement", "Init", 1},
+        {0x17DEA60, "TextInput", ".ctor", 0}, {0x17DEB70, "TextInput", "get_text", 0}, {0x17DFA20, "TextInput", "set_text", 1},
+        {0x17DF870, "TextInput", "set_placeholderText", 1}, {0x17DF780, "TextInput", "set_maxLength", 1},
+        {0x17DF6C0, "TextInput", "set_isPassword", 1},
+        {0x5117590, "VisualElement", "get_parent", 0}, {0x51059C0, "VisualElement", "IndexOf", 1},
+        {0x5105B20, "VisualElement", "Insert", 2}, {0x5107FE0, "VisualElement", "RemoveFromHierarchy", 0},
+        {0x51178B0, "VisualElement", "get_style", 0}, {0x51154C0, "VisualElement", ".ctor", 0}, {0x50FFEE0, "VisualElement", "Add", 1},
+        {0x17A0350, "DofusVisualElement", "SetEnabled", 1},
+        {0x50F1680, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_display", 0}, {0x50F3C00, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_display", 1},
+        {0x50F17D0, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_flexDirection", 0}, {0x50F3E90, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_flexDirection", 1},
+        {0x50F1070, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_alignItems", 0}, {0x50F2C80, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_alignItems", 1},
+        {0x50F2AC0, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_whiteSpace", 0}, {0x50F6780, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_whiteSpace", 1},
+        {0x1793D60, "DofusButtonCustom", ".ctor", 0}, {0x1794A50, "DofusButtonCustom", "set_size", 1}, {0x1794930, "DofusButtonCustom", "set_mainStyle", 1},
+        {0x1794B20, "DofusButtonCustom", "set_status", 1}, {0x1794700, "DofusButtonCustom", "set_icon", 1}, {0x1794D10, "DofusButtonCustom", "set_text", 1},
+        {0x15F4AE0, "DofusLabel", ".ctor", 0}, {0x15F5710, "DofusLabel", "set_text", 1},
+        {0x2E5EDC0, "MultipleChoiceOption", "set_needRebuild", 1}};
     const auto& owner = static_cast<fake::Class*>(klass)->name;
     fake::Check(std::any_of(std::begin(contracts), std::end(contracts), [&](const Contract& contract) {
         return contract.rva == rva && owner == contract.owner && std::string(name) == contract.method && argc == contract.argc;
     }), "Wrong verified options contract");
-    if (rva == 0x2D69DB0 && fake::failRebuildContract) throw std::runtime_error("Synthetic missing contract: set_needRebuild");
+    if (rva == 0x2E5EDC0 && fake::failRebuildContract) throw std::runtime_error("Synthetic missing contract: set_needRebuild");
     fake::verifiedRvas.push_back(rva);
     return Find(klass, name, argc);
 }
@@ -441,8 +441,8 @@ Obj Api::Call(Obj self, const char* methodName, std::initializer_list<void*> arg
     }
     if (name == "get_description") return api.Field(self, "description");
     if (name == "get_m_textButtonOption") return value.refs.at("option");
-    if (name == "blrl") return value.refs.at("tooltip");
-    if (name == "blqu") return value.refs.at("root");
+    if (name == "bmlx") return value.refs.at("tooltip");
+    if (name == "bmlg") return value.refs.at("root");
     if (name == "get_panel") { const auto found = value.refs.find("panel"); return found != value.refs.end() ? found->second : nullptr; }
     if (name == "get_gd_category") return value.refs.at("grid");
     if (name == "get_itemsSource") return value.refs.at("itemsSource");
@@ -568,7 +568,7 @@ void* Api::FieldAddress(Obj self, const char* fieldName) const {
     const std::string name = fieldName;
     if (name == "categoryId" || name == "icon") return &value.integers[name];
     if (name == "isSubCategory" || name == "isPlayerConnected") return &value.booleans[name];
-    if (name == "dzyi" || name == "m_binding") return value.refs.at(name); // Inline binding is its own fake object.
+    if (name == "ebxm" || name == "m_binding") return value.refs.at(name); // Inline binding is its own fake object.
     return &value.refs[name];
 }
 std::string Api::String(Obj self) const {
@@ -602,16 +602,16 @@ void OpenStatsWindow() { ++fake::statsOpens; }
 void OpenModFolder(const std::filesystem::path& folder) { fake::openedFolders.push_back(folder); }
 void AddHook(managed::Method, uintptr_t rva, void* replacement, void** original) {
     ++fake::uiHooks;
-    if (rva == 0x2D46820) {
+    if (rva == 0x2E38F40) {
         fake::enableHook = reinterpret_cast<fake::EnableFn>(replacement);
         *original = reinterpret_cast<void*>(fake::NativeEnable);
-    } else if (rva == 0x2D4B270) {
+    } else if (rva == 0x2E3D990) {
         fake::initHook = reinterpret_cast<fake::InitFn>(replacement);
         *original = reinterpret_cast<void*>(fake::NativeInit);
-    } else if (rva == 0x2D4EBB0) {
+    } else if (rva == 0x2E421A0) {
         fake::textButtonHook = reinterpret_cast<fake::TextButtonFn>(replacement);
         *original = reinterpret_cast<void*>(fake::NativeTextButton);
-    } else if (rva == 0x2D4E950) {
+    } else if (rva == 0x2E41F40) {
         fake::textInitHook = reinterpret_cast<fake::TextButtonFn>(replacement);
         *original = reinterpret_cast<void*>(fake::NativeTextInit);
     } else throw std::runtime_error("Unexpected hook in options test");
@@ -635,8 +635,7 @@ std::vector<Obj> AllSources(OptionsUi& ui) {
         ui.archiZonesSource.get(), ui.archiZonesMiniSource.get(), ui.mapMenuSource.get(),
         ui.extraSources[NotebookPingExtra].get(), ui.extraSources[NotebookCopyExtra].get(), ui.extraSources[NotebookTravelExtra].get(),
         ui.extraSources[NotebookSendExtra].get(), ui.extraSources[MapAddPositionExtra].get(), ui.notebookButtonSource.get(), ui.treasureButtonSource.get(),
-        ui.transitionsSource.get(), ui.preloadSource.get(), ui.spouseSource.get(), ui.extraSources[PartyTravelExtra].get(), ui.extraSources[FollowAutoZaapExtra].get(),
-        ui.travelPlannerSource.get(), ui.templeSource.get(), ui.extraSources[QuestTravelExtra].get(),
+        ui.transitionsSource.get(), ui.preloadSource.get(), ui.spouseSource.get(), ui.extraSources[PartyTravelExtra].get(), ui.extraSources[QuestTravelExtra].get(),
         ui.soulSource.get(), ui.soulAutoSource.get(), ui.soulButtonSource.get(), ui.metamobSyncSource.get(),
         ui.chatTravelSource.get(), ui.chatSoulSource.get(), ui.chatOcreSource.get(), ui.chatMetamobSource.get(), ui.chatCoordsSource.get(),
         ui.calendarKraloveSource.get(), ui.extraSources[RecipeCardExtra].get(), ui.extraSources[ItemSearchExtra].get(), ui.extraSources[CraftListExtra].get(), ui.extraSources[AuctionHouseAutoPriceExtra].get(), ui.extraSources[BossAchievementsExtra].get(), ui.extraSources[CombatAchievementsExtra].get(), ui.extraSources[MonsterTooltipExtra].get(), ui.extraSources[PerfOverlayExtra].get(), ui.extraSources[PerfGpuExtra].get(),
@@ -716,9 +715,6 @@ std::vector<ExpectedSection> Layout(OptionsUi& ui) {
             CheckRow(ui.preloadOption, ui.preloadSource, "Précharger la prochaine carte (expérimental)", true),
             CheckRow(ui.spouseOption, ui.spouseSource, "Téléportation au conjoint", true),
             CheckRow(ui.extraOptions[PartyTravelExtra], ui.extraSources[PartyTravelExtra], "Bouton de trajet sur les membres du groupe", true),
-            CheckRow(ui.extraOptions[FollowAutoZaapExtra], ui.extraSources[FollowAutoZaapExtra], "Zaap auto en suivi de groupe", false),
-            CheckRow(ui.travelPlannerOption, ui.travelPlannerSource, "Remplacer l’autopilote du jeu", true),
-            CheckRow(ui.templeOption, ui.templeSource, "Passage secret et temple des Roublards", true),
             CheckRow(ui.extraOptions[QuestTravelExtra], ui.extraSources[QuestTravelExtra], "Trajet depuis les quêtes", true)}},
         {"Pierre d’âme", {CheckRow(ui.soulOption, ui.soulSource, "Alerte pierre d’âme", true),
             CheckRow(ui.soulAutoOption, ui.soulAutoSource, "Équiper automatiquement la pierre d’âme", true),
@@ -751,7 +747,7 @@ std::vector<ExpectedSection> Layout(OptionsUi& ui) {
             CheckRow(ui.githubOption, ui.githubSource, "Mises à jour GitHub", true),
             // 1.20.2: the relogin after an inactivity disconnection, on by default.
             CheckRow(ui.extraOptions[ReloginGuardExtra], ui.extraSources[ReloginGuardExtra], "Reconnexion après une déconnexion", true)}},
-        {"À propos", {ButtonRow(ui.creditsOption, "Better Dofus 2.18.0 — par DAKK"), ButtonRow(ui.modFolderOption, "Dossier du mod")}}};
+        {"À propos", {ButtonRow(ui.creditsOption, "Better Dofus 2.19.0 — par DAKK"), ButtonRow(ui.modFolderOption, "Dossier du mod")}}};
 }
 std::vector<Obj> Models(const ExpectedSection& section) {
     std::vector<Obj> models;
@@ -858,8 +854,8 @@ void Refresh(Fixture& f) { f.Ui().nextKeyFieldRefresh = 0; f.Ui().Tick(); }
 void CheckLayout(Fixture& f) {
     const auto parent = f.Categories().back();
     Check(Name(parent) == ModCategoryTitle, "Loaded revision missing from category");
-    Check(std::string(ModCategoryTitle) == "Better Dofus" && std::string(ModSemanticVersion) == "2.18.0" && std::string(ModVersion) == "2.18.0" &&
-        ModRevision == 2018000,
+    Check(std::string(ModCategoryTitle) == "Better Dofus" && std::string(ModSemanticVersion) == "2.19.0" && std::string(ModVersion) == "2.19.0" &&
+        ModRevision == 2019000,
         "Tab name carries no revision; version is x.y.z");
     const auto layout = Layout(f.Ui());
     Check(!Get(parent).booleans["isSubCategory"] && Rows(parent).empty() && Sections(parent).size() == SectionCount && layout.size() == SectionCount,
@@ -906,19 +902,19 @@ void CheckLayout(Fixture& f) {
     // « À propos »: the credits row alone, named after the x.y.z version.
     const auto credits = Rows(Section(parent, AboutSection)).at(0);
     const auto description = Description(credits);
-    Check(Label(credits).find("2.18.0") != std::string::npos && Label(credits).find("par DAKK") != std::string::npos &&
+    Check(Label(credits).find("2.19.0") != std::string::npos && Label(credits).find("par DAKK") != std::string::npos &&
         description.find("DAKK") != std::string::npos && description.find("Altansar") != std::string::npos &&
-        description.find("3.7.14.18") != std::string::npos && description.find("3.7.13.17") == std::string::npos &&
+        description.find("3.8.2.5") != std::string::npos && description.find("3.7.14.18") == std::string::npos &&
         description.find("https://github.com/vDAKK/better-dofus") != std::string::npos &&
         description.find("révision") == std::string::npos,
         "Credits must name the version, the author and the project page, without the revision");
     Check(ButtonText(credits) == "Ouvrir GitHub" && f.Ui().creditsMarker.get() == Get(credits).refs.at("description"),
         "Credits button opens the project page");
-    Check(sourceModels == 84 && optionModels == 84 + 4,
-        "The UI must create eighty-four private sources and eighty-eight rows");
+    Check(sourceModels == 81 && optionModels == 81 + 4,
+        "The UI must create eighty-one private sources and eighty-five rows");
     Check(uiHooks == 4, "Only native page callbacks, the text button action and its view Init must be hooked");
-    for (const uintptr_t rva : {uintptr_t{0x2D4E950}, uintptr_t{0x1780530}, uintptr_t{0x55ACEF0}, uintptr_t{0x55AF3B0}, uintptr_t{0x559AFD0},
-        uintptr_t{0x5598A50}, uintptr_t{0x1713290}, uintptr_t{0x16FF0E0}, uintptr_t{0x1585540}, uintptr_t{0x55A72B0}})
+    for (const uintptr_t rva : {uintptr_t{0x2E41F40}, uintptr_t{0x17DF6C0}, uintptr_t{0x5105B20}, uintptr_t{0x5107FE0}, uintptr_t{0x50F3C00},
+        uintptr_t{0x50F1680}, uintptr_t{0x17A0350}, uintptr_t{0x1793D60}, uintptr_t{0x15F4AE0}, uintptr_t{0x50FFEE0}})
         Check(std::find(verifiedRvas.begin(), verifiedRvas.end(), rva) != verifiedRvas.end(), "The view Init and the key row's calls must be exact verified contracts");
     Check(clickHandler != nullptr, "The key row's buttons are handled through the game's click");
     const auto& displayed = Get(Get(f.page).refs.at("m_optionsDisplayed")).items;
@@ -1362,8 +1358,6 @@ Settings AwayFromDefaults() {
     settings.soulReminder = settings.soulAutoEquip = false;
     settings.autoLoad = settings.githubUpdates = false;
     settings.metamobSync = true;
-    settings.mapTravelPlanner = false;
-    settings.travelRoublardTemple = false;
     settings.chatTravelLinks = settings.chatSoulInventory = settings.chatOcreStatus = settings.chatMetamobStatus = false;
     for (auto field : ExtraToggles) settings.*field = !(Settings{}.*field);
     // Not rows (no row resets them, the pump never changes them): the corner an
@@ -1418,9 +1412,7 @@ Settings WithSectionDefaults(Settings settings, size_t index) {
     } else if (index == TravelSection) {
         settings.*ExtraToggles[QuestTravelExtra] = defaults.*ExtraToggles[QuestTravelExtra];
         settings.fastMapTransitions = defaults.fastMapTransitions; settings.preloadNextMap = defaults.preloadNextMap; settings.spouseTeleport = defaults.spouseTeleport;
-        settings.mapTravelPlanner = defaults.mapTravelPlanner; settings.travelRoublardTemple = defaults.travelRoublardTemple;
         settings.*ExtraToggles[PartyTravelExtra] = defaults.*ExtraToggles[PartyTravelExtra];
-        settings.*ExtraToggles[FollowAutoZaapExtra] = defaults.*ExtraToggles[FollowAutoZaapExtra];
     } else if (index == SoulSection) {
         settings.soulReminder = defaults.soulReminder; settings.soulAutoEquip = defaults.soulAutoEquip;
         settings.soulButton = defaults.soulButton;
@@ -1846,7 +1838,7 @@ void NotebookSectionRows() {
     Check(Description(ui.extraOptions[NotebookCopyExtra].get()).find("clic droit") == std::string::npos,
         "The copy row promises no right-click copy: a position's menu has no « Copier »");
     Check(Description(ui.extraOptions[NotebookTravelExtra].get()).find(
-        "un petit bouton zaap à droite de chaque nom lance le trajet du mod vers cette position : zaaps, bateaux puis /travel (indisponible en combat).") !=
+        "un petit bouton zaap à droite de chaque nom lance l’autopilote du jeu vers cette position (indisponible en combat).") !=
         std::string::npos, "The travel row says where it goes, how, and when it cannot");
     Check(Description(ui.extraOptions[NotebookSendExtra].get()).find(
         "le premier envoie ce message dans le chat, sur le canal enregistré avec lui (« actuel » : le canal en cours du chat) ; le second le place dans le "
@@ -1892,7 +1884,7 @@ void PartyTravelRow() {
     const auto parent = f.Categories().back();
     const auto option = ui.extraOptions[PartyTravelExtra].get();
     Check(Name(Section(parent, TravelSection)) == "Déplacements" && Rows(Section(parent, TravelSection)) == std::vector<Obj>({ui.transitionsOption.get(),
-        ui.preloadOption.get(), ui.spouseOption.get(), option, ui.extraOptions[FollowAutoZaapExtra].get(), ui.travelPlannerOption.get(), ui.templeOption.get(), ui.extraOptions[QuestTravelExtra].get()}),
+        ui.preloadOption.get(), ui.spouseOption.get(), option, ui.extraOptions[QuestTravelExtra].get()}),
         "Déplacements: the members' travel button right under the spouse's teleport");
     const auto& source = Get(ui.extraSources[PartyTravelExtra].get());
     Check(Get(option).klass->name == "BoolOption" && Label(option) == "Bouton de trajet sur les membres du groupe" &&
@@ -1900,11 +1892,13 @@ void PartyTravelRow() {
         "A native checkbox showing the saved choice, ticked as its reset default");
     const auto description = Description(option);
     for (const char* term : {"un petit bouton zaap en haut de la case de chaque autre membre du groupe", "ni ton personnage ni les compagnons",
-            "« Téléportation au conjoint »", "ses coordonnées et sa zone", "« Remplacer l’autopilote du jeu » cochée, par le trajet du mod",
-            "décochée, par l’autopilote du jeu, comme « Voyager jusqu’à cette position »", "grisé pendant un combat", "position du membre est inconnue",
+            "« Téléportation au conjoint »", "ses coordonnées et sa zone",
+            "Un clic t’y emmène par l’autopilote du jeu, comme « Voyager jusqu’à cette position »", "grisé pendant un combat", "position du membre est inconnue",
             "Rien ne part sans ton clic."})
         Check(description.find(term) != std::string::npos, std::string("The travel row says: ") + term);
     Check(description.ends_with(" Activé par défaut.") && description.find('\'') == std::string::npos, "Its default last, typographic apostrophes");
+    for (const char* gone : {"Remplacer l’autopilote", "trajet du mod", "Havre-Sac"})
+        Check(description.find(gone) == std::string::npos, std::string("The travel row no longer says: ") + gone);
     auto expected = f.state.settings;
     unsigned commits = 0;
     for (bool value : {true, false, true}) {
@@ -1922,38 +1916,6 @@ void PartyTravelRow() {
     ui.Tick();
     expected = WithSectionDefaults(expected, TravelSection);
     Check(f.state.settings == expected && f.state.settings.partyTravelButton, "The Déplacements reset ticks it again");
-    f.NativePreferencesUnchanged();
-    f.StopAndRestore();
-}
-
-void FollowAutoZaapRow() {
-    Fixture f;
-    f.state.settings.followAutoZaap = true;
-    initHook(f.page, false, true, SectionId(TravelSection), nullptr);
-    CheckLayout(f);
-    auto& ui = f.Ui();
-    const auto option = ui.extraOptions[FollowAutoZaapExtra].get();
-    const auto& source = Get(ui.extraSources[FollowAutoZaapExtra].get());
-    Check(Get(option).klass->name == "BoolOption" && Label(option) == "Zaap auto en suivi de groupe" &&
-        Get(option).refs.at("source") == ui.extraSources[FollowAutoZaapExtra].get() && source.boolean && !source.defaultBoolean,
-        "Follow auto-zaap shows the saved choice and defaults to unticked");
-    auto expected = f.state.settings;
-    unsigned commits = 0;
-    for (bool value : {false, true, false}) {
-        Get(ui.extraSources[FollowAutoZaapExtra].get()).boolean = value;
-        ui.Tick();
-        expected.followAutoZaap = value;
-        Check(f.state.settings == expected && changes == ++commits, "A click changes only followAutoZaap, once");
-    }
-    f.state.settings.followAutoZaap = true;
-    ui.Sync();
-    Check(Get(ui.extraSources[FollowAutoZaapExtra].get()).boolean, "An outside change shows in the followAutoZaap box");
-    const auto displayedParent = Get(Get(f.page).refs.at("m_optionsDisplayed")).items.back();
-    expected = f.state.settings;
-    api.Call(Section(displayedParent, TravelSection), "Reset");
-    ui.Tick();
-    expected = WithSectionDefaults(expected, TravelSection);
-    Check(f.state.settings == expected && !f.state.settings.followAutoZaap, "The Déplacements reset unticks followAutoZaap");
     f.NativePreferencesUnchanged();
     f.StopAndRestore();
 }
@@ -2903,7 +2865,7 @@ void ModFolderRow() {
         ui.modFolderMarker.get() != ui.metamobKeyMarker.get(), "« Dossier du mod » is an owned text button known by its own description reference");
     Check(Label(row) == "Dossier du mod" && ButtonText(row) == "Ouvrir", "Its button: « Ouvrir »");
     const auto text = Description(row);
-    for (const char* term : {"Ouvre dans l’Explorateur de Windows le dossier de cette version du mod", "BetterDofus-2.18.0",
+    for (const char* term : {"Ouvre dans l’Explorateur de Windows le dossier de cette version du mod", "BetterDofus-2.19.0",
             "BetterDofus.dll", "module.log", "BetterDofus-settings.ini", "dans le dossier au-dessus",
             "ne modifie ni ne supprime aucun fichier"})
         Check(text.find(term) != std::string::npos, std::string("« Dossier du mod » says: ") + term);
@@ -3215,7 +3177,6 @@ int main() {
         run(fake::ResourceMapMasterPreservesSelection);
         run(fake::NotebookSectionRows);
         run(fake::PartyTravelRow);
-        run(fake::FollowAutoZaapRow);
         run(fake::TopBarButtonRows);
         run(fake::AutoLoadFailureIsRecoverable);
         run(fake::DeferredAndAccountGate);

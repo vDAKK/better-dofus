@@ -19,10 +19,10 @@ constexpr const char* PriceLineName = "better_dofus_craft_price";
 constexpr int LocationCenter = 4, SlotXSmall = 0, PickingIgnore = 1;
 using MessageFn = void (*)(Obj, Obj, Method);
 using BuilderFn = void (*)(Obj, Method);
-// ggm's two copies of the recipe message's handler: the build's obfuscation keeps
+// gji's three copies of the recipe message's handler (bgm): the build's obfuscation keeps
 // them apart, and which one the game subscribes is not visible in the files.
-constexpr std::array<uintptr_t, 2> MessageRvas{0x1F7D9B0, 0x1F7DDC0};
-std::array<MessageFn, 2> originalMessage{};
+constexpr std::array<uintptr_t, 3> MessageRvas{0x20135F0, 0x2013E40, 0x2014040};
+std::array<MessageFn, MessageRvas.size()> originalMessage{};
 BuilderFn originalSetup = nullptr, originalPrices = nullptr;
 Method tooltipFactory = nullptr, createItem = nullptr;
 Klass tooltipServiceClass = nullptr;
@@ -70,7 +70,7 @@ Obj Element(Obj parent) {
     return element.get();
 }
 int ItemId(Obj wrapper) {
-    Ref data(api.Call(wrapper, "myx"));
+    Ref data(api.Call(wrapper, "nfq"));
     return data.get() ? api.Value<int>(api.Field(data.get(), "id")) : 0;
 }
 // The item's image, as in the recipes' own lines; a line without it stays readable.
@@ -205,11 +205,11 @@ template <size_t Index> void MessageHook(Obj self, Obj message, Method method);
 bool OpenCard(Obj message) {
     if (!Enabled()) return false;
     try {
-        Ref item(api.Call(message, "rwq"));
+        Ref item(api.Call(message, "sgx"));
         if (!item.get()) return false;
         const int id = ItemId(item.get());
         if (!id || !recipeNative::Find(id)) return false;
-        Ref tooltips(module->FindService("fou")), dependencies(module->FindService("fqm")), criteria(module->FindService("fkq"));
+        Ref tooltips(module->FindService("fqy")), dependencies(module->FindService("fsp")), criteria(module->FindService("fmu"));
         Ref root(soul::GetUiRoot());
         if (!tooltips.get() || !dependencies.get() || !criteria.get() || !root.get() ||
             !api.class_is_assignable_from(tooltipServiceClass, api.object_get_class(tooltips.get()))) return false;
@@ -227,7 +227,7 @@ bool OpenCard(Obj message) {
         api.Call(position.get(), "set_tooltipPlacementOrigin", {&center});
         Ref builder(api.Invoke(tooltipFactory, nullptr, {dependencies.get(), criteria.get(), info.get(), position.get()}));
         if (!builder.get()) return false;
-        Ref registered(api.Call(tooltips.get(), "bfpo", {builder.get()}));
+        Ref registered(api.Call(tooltips.get(), "bggf", {builder.get()}));
         if (!registered.get()) return false;
         Log("RECIPE_CARD_OPEN item=" + std::to_string(id));
         return true;
@@ -279,8 +279,8 @@ void PricesHook(Obj builder, Method method) {
     } catch (const std::exception& error) { Report("price", error); }
 }
 template <size_t... I> void HookMessages(std::index_sequence<I...>) {
-    const auto handler = api.Class("Core.dll", "", "ggm");
-    constexpr std::array<const char*, 2> names{"bkmd", "dod"};
+    const auto handler = api.Class("Core.dll", "", "gji");
+    constexpr std::array<const char*, MessageRvas.size()> names{"blgm", "mjd", "mtk"};
     (AddHook(api.FindVerified(handler, names[I], 1, MessageRvas[I]), MessageRvas[I], reinterpret_cast<void*>(&MessageHook<I>), reinterpret_cast<void**>(&originalMessage[I])), ...);
 }
 }
@@ -291,31 +291,31 @@ void InstallRecipeCard() {
         if (!nativeClick::Available()) throw std::runtime_error("Native click unavailable");
         recipeNative::Install();
         const auto builder = api.Class("Core.dll", Builders, "ItemTooltipBuilder");
-        tooltipFactory = api.FindVerified(builder, "CreateItemTooltip", 4, 0x1601F40);
-        api.FindVerified(builder, "get_itemWrapper", 0, 0x1609B90);
+        tooltipFactory = api.FindVerified(builder, "CreateItemTooltip", 4, 0x16931A0);
+        api.FindVerified(builder, "get_itemWrapper", 0, 0x169AF20);
         const auto info = api.Class("Core.dll", "Core.UILogic.Components.Tooltips.Builder.Infos", "ItemTooltipInformation");
-        api.FindVerified(info, ".ctor", 1, 0x1644A90);
-        api.FindVerified(info, "set_pinned", 1, 0xBE8120);
-        api.FindVerified(info, "set_pinnable", 1, 0x83F370);
+        api.FindVerified(info, ".ctor", 1, 0x16AB2D0);
+        api.FindVerified(info, "set_pinned", 1, 0x956FD0);
+        api.FindVerified(info, "set_pinnable", 1, 0x8479A0);
         const auto effects = api.class_get_field_from_name(info, "effects");
         if (!effects || api.field_get_offset(effects) != 24) throw std::runtime_error("Tooltip information layout");
         const auto binding = api.Class("Core.dll", "Core.UILogic.Bindings", "ItemTooltipBinding");
-        api.FindVerified(binding, "get_ctr_tooltipBlocks", 0, 0x2F16E00);
-        api.FindVerified(binding, "get_dataSection_weight", 0, 0x2F17C40);
-        api.FindVerified(binding, "get_ctr_tooltipDescription", 0, 0x2F16EC0);
-        api.FindVerified(binding, "get_dataSection_price", 0, 0x2F17A00);
-        const auto item = api.Class("Core.dll", "", "mc");
-        createItem = api.FindVerified(item, "ohc", 5, 0x2935200);
-        api.FindVerified(item, "myx", 0, 0x29330F0);
-        api.FindVerified(api.Class(Ui, UiSpace, "VisualElement"), "AddToClassList", 1, 0x55A7000);
-        api.FindVerified(api.Class(Ui, UiSpace, "VisualElement"), "EnableInClassList", 2, 0x55AA5D0);
-        tooltipServiceClass = api.Class("Core.dll", "", "gbr");
-        api.FindVerified(tooltipServiceClass, "bfpo", 1, 0x1EDA940);
-        const auto message = api.Class("Core.dll", "", "bfz");
-        api.FindVerified(message, "rwq", 0, 0x68E2B0);
-        HookMessages(std::make_index_sequence<2>{});
-        AddHook(api.FindVerified(builder, "SetupViewWithContent", 0, 0x1608A20), 0x1608A20, reinterpret_cast<void*>(&SetupHook), reinterpret_cast<void**>(&originalSetup));
-        AddHook(api.FindVerified(builder, "SetItemPrices", 0, 0x1605510), 0x1605510, reinterpret_cast<void*>(&PricesHook), reinterpret_cast<void**>(&originalPrices));
+        api.FindVerified(binding, "get_ctr_tooltipBlocks", 0, 0x300F450);
+        api.FindVerified(binding, "get_dataSection_weight", 0, 0x3010290);
+        api.FindVerified(binding, "get_ctr_tooltipDescription", 0, 0x300F510);
+        api.FindVerified(binding, "get_dataSection_price", 0, 0x3010050);
+        const auto item = api.Class("Core.dll", "", "me");
+        createItem = api.FindVerified(item, "ony", 5, 0x2B0C110);
+        api.FindVerified(item, "nfq", 0, 0x2B09B80);
+        api.FindVerified(api.Class(Ui, UiSpace, "VisualElement"), "AddToClassList", 1, 0x50FFC30);
+        api.FindVerified(api.Class(Ui, UiSpace, "VisualElement"), "EnableInClassList", 2, 0x5103200);
+        tooltipServiceClass = api.Class("Core.dll", "", "gej");
+        api.FindVerified(tooltipServiceClass, "bggf", 1, 0x1F6B560);
+        const auto message = api.Class("Core.dll", "", "bgm");
+        api.FindVerified(message, "sgx", 0, 0x6702A0);
+        HookMessages(std::make_index_sequence<MessageRvas.size()>{});
+        AddHook(api.FindVerified(builder, "SetupViewWithContent", 0, 0x1699DF0), 0x1699DF0, reinterpret_cast<void*>(&SetupHook), reinterpret_cast<void**>(&originalSetup));
+        AddHook(api.FindVerified(builder, "SetItemPrices", 0, 0x16967F0), 0x16967F0, reinterpret_cast<void*>(&PricesHook), reinterpret_cast<void**>(&originalPrices));
         nativeClick::AddHandler(CardAction);
         Log("RECIPE_CARD_READY");
     } catch (const std::exception& error) {

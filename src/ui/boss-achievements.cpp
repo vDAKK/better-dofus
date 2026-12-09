@@ -46,9 +46,8 @@ struct MenuRow { Ref item, callback; Target target; bool armed = false; } row;
 Method achievementsRoot = nullptr, monstersRoot = nullptr, dungeonsRoot = nullptr, achievementById = nullptr, monsterById = nullptr, dungeonByMap = nullptr;
 Method isBoss = nullptr, monsterName = nullptr, achievementName = nullptr, achievementDescription = nullptr, finishedAccount = nullptr, finishedCharacter = nullptr;
 Method currentMap = nullptr, append = nullptr, unsubscribe = nullptr;
-Method categoryOf = nullptr, categoryVisible = nullptr, settingsOf = nullptr, cardAsset = nullptr, cloneTree = nullptr, doneClassOf = nullptr, loadIcon = nullptr;
+Method categoryOf = nullptr, categoryVisible = nullptr, settingsOf = nullptr, cardAsset = nullptr, cloneTree = nullptr, loadIcon = nullptr;
 void* iconTypeField = nullptr;
-std::string doneClass;
 std::set<int> hiddenLogged;
 // The window as opened from a fight: only what is left at first, closed with the fight.
 bool fightWindow = false;
@@ -104,11 +103,11 @@ bool ctrlHeld = false, altHeld = false;
 constexpr int AlignLeft = 3, AlignStart = 1; // TextAnchor.MiddleLeft, Align.FlexStart.
 constexpr int IconTick = 307, IconTrophy = 300, IconExclamation = 130; // FigmaIcons: tick, success, exclamationMark.
 using AnswerFn = void (*)(Obj, Obj, Method);
-// fcv's four copies of the achievement details' handler (mdv): the build's obfuscation
+// ffb's five copies of the achievement details' handler (miv): the build's obfuscation
 // keeps them apart, and which ones the game subscribes is not visible in the files.
-constexpr std::array<std::pair<const char*, uintptr_t>, 4> AnswerHandlers{{
-    {"bcvi", 0x1A8EF60}, {"xm", 0x1A9D2A0}, {"omk", 0x1A9CC00}, {"ldu", 0x1A9B790}}};
-std::array<AnswerFn, 4> originalAnswer{};
+constexpr std::array<std::pair<const char*, uintptr_t>, 5> AnswerHandlers{{
+    {"bdmi", 0x1B15670}, {"kbe", 0x1B1DD60}, {"qk", 0x1B22F20}, {"etz", 0x1B1B300}, {"ogj", 0x1B22C40}}};
+std::array<AnswerFn, AnswerHandlers.size()> originalAnswer{};
 // fcv's handler of a finished achievement always adds it to the account's set, and to
 // the character's set only when it was achieved by the character in play.
 Klass serviceClass = nullptr;
@@ -141,7 +140,7 @@ std::vector<int> Numbers(Obj list) {
 struct Finished { Ref character; bool known = false; };
 Finished ReadFinished() {
     Finished finished;
-    Obj service = module->FindService("fja");
+    Obj service = module->FindService("flf");
     if (!service || api.object_get_class(service) != serviceClass) return finished;
     Ref account(api.Invoke(finishedAccount, service));
     finished.character.reset(api.Invoke(finishedCharacter, service));
@@ -155,7 +154,7 @@ bool Visible(Obj data, int id) {
     try {
         int category = api.Value<int>(api.Field(data, "categoryId"));
         Ref wrapper(api.Invoke(categoryOf, nullptr, {&category}));
-        Ref provider(module->FindService("fkq"));
+        Ref provider(module->FindService("fmu"));
         if (!wrapper.get() || !provider.get()) return true;
         const bool visible = api.Value<bool>(api.Invoke(categoryVisible, wrapper.get(), {provider.get()}));
         if (!visible && hiddenLogged.insert(id).second) Log("BOSS_ACHIEVEMENTS_HIDDEN id=" + std::to_string(id) + " category=" + std::to_string(category));
@@ -227,7 +226,7 @@ void PumpQuestions() {
     const int id = toAsk.front();
     toAsk.erase(toAsk.begin());
     asked[id] = now;
-    Ref connection(module->FindService("fkm")), bus(module->FindService("fmz")), service(module->FindService("fja"));
+    Ref connection(module->FindService("fmr")), bus(module->FindService("fpd")), service(module->FindService("flf"));
     if (!connection.get() || !bus.get() || !service.get() || api.object_get_class(service.get()) != serviceClass) {
         answersUnavailable = true; toAsk.clear(); panel.dirty = true;
         Log("BOSS_ACHIEVEMENTS_DETAILS_UNAVAILABLE");
@@ -244,17 +243,17 @@ void PumpQuestions() {
 template <size_t Index> void AnswerHook(Obj self, Obj message, Method method) {
     originalAnswer[Index](self, message, method);
     try {
-        Ref achievement(api.Field(message, "fgtm"));
+        Ref achievement(api.Field(message, "fjde"));
         Ref details(achievement.get() ? api.Invoke(answerOf, nullptr, {achievement.get()}) : nullptr);
         if (!details.get()) return;
-        const int id = api.Value<int>(api.Field(details.get(), "dcmb"));
+        const int id = api.Value<int>(api.Field(details.get(), "debm"));
         Answer answer;
         answer.at = GetTickCount64();
-        Ref finished(api.Field(details.get(), "dcmc"));
+        Ref finished(api.Field(details.get(), "debn"));
         const int count = finished.get() ? api.Value<int>(api.Call(finished.get(), "get_Count")) : 0;
         for (int i = 0; i < count && i < 512; ++i) {
             Ref objective(api.Call(finished.get(), "get_Item", {&i}));
-            if (objective.get()) answer.finished.insert(api.Value<int>(api.Field(objective.get(), "dcly")));
+            if (objective.get()) answer.finished.insert(api.Value<int>(api.Field(objective.get(), "debj")));
         }
         Log("BOSS_ACHIEVEMENTS_DETAILS id=" + std::to_string(id) + " finished=" + std::to_string(answer.finished.size()));
         answers[id] = std::move(answer);
@@ -267,24 +266,24 @@ template <size_t... I> void HookAnswers(Klass handler, std::index_sequence<I...>
 }
 // The menu.
 int HereMap() {
-    Ref character(module->FindService("fng"));
-    if (!character.get() || api.object_get_class(character.get()) != api.Class("Core.dll", "", "esg")) return 0;
+    Ref character(module->FindService("fpk"));
+    if (!character.get() || api.object_get_class(character.get()) != api.Class("Core.dll", "", "eue")) return 0;
     Ref location(api.Invoke(currentMap, character.get()));
-    if (!location.get() || api.object_get_class(location.get()) != api.Class("Core.dll", "", "tk")) return 0;
+    if (!location.get() || api.object_get_class(location.get()) != api.Class("Core.dll", "", "tq")) return 0;
     const int64_t map = *static_cast<int64_t*>(api.FieldAddress(location.get(), "m_mapId"));
     return map > 0 && map <= INT32_MAX ? static_cast<int>(map) : 0;
 }
 // The group's monsters.
 std::vector<int> GroupMonsters(Obj group) {
     std::vector<Ref> monsters;
-    monsters.emplace_back(api.Field(group, "dqyq"));
-    Ref others(api.Field(group, "dqyr"));
+    monsters.emplace_back(api.Field(group, "dsuq"));
+    Ref others(api.Field(group, "dsur"));
     const int count = others.get() ? api.Value<int>(api.Call(others.get(), "get_Count")) : 0;
     if (count < 0 || count > 64) throw std::runtime_error("Boss achievements group bounds");
     for (int i = 0; i < count; ++i) monsters.emplace_back(api.Call(others.get(), "get_Item", {&i}));
     std::vector<int> ids;
     for (const auto& monster : monsters)
-        if (monster.get()) ids.push_back(*static_cast<int*>(api.FieldAddress(monster.get(), "dcgq")));
+        if (monster.get()) ids.push_back(*static_cast<int*>(api.FieldAddress(monster.get(), "ddvr")));
     return ids;
 }
 // The monsters' achievements, then the dungeon's when this map is in the dungeon of a
@@ -476,7 +475,7 @@ void Fill(std::vector<RowView>& rows, Obj box, const std::vector<Item>& items, b
         if (view.card.get()) {
             Text(view.points.get(), std::to_string(items[i].points));
             Text(view.description.get(), items[i].description, "set_tooltip");
-            if (!doneClass.empty()) nativeStyle::Toggle(view.card.get(), doneClass.c_str(), done);
+            // In this build, a finished achievement is told by its section's title only.
             if (view.icon.get() && iconTypeField && items[i].icon > 0 && view.shownIcon != items[i].icon) {
                 view.shownIcon = items[i].icon;
                 Ref address(resourceMap::IconAddress(iconTypeField, items[i].icon));
@@ -541,7 +540,7 @@ void SyncShowDone() {
 }
 // Through the game's own link: it opens its achievements window on that achievement.
 void OpenInGameWindow(int id) {
-    Ref bus(module->FindService("fmz")), tooltips(module->FindService("fou")), theme(module->FindService("fri"));
+    Ref bus(module->FindService("fpd")), tooltips(module->FindService("fqy")), theme(module->FindService("ftm"));
     if (!bus.get() || !tooltips.get() || !theme.get()) throw std::runtime_error("Achievement link services unavailable");
     int count = 1, index = 0;
     Ref parameters(api.Invoke(createArray, nullptr, {stringType.get(), &count}));
@@ -590,7 +589,7 @@ Obj Root() {
 }
 bool Current() {
     return Session() && state.window.get() && !state.cleanup && state.cached.get() == module->cached.get() &&
-        state.compositor.get() == module->compositor.get() && state.dependencies.get() == module->FindService("fpt") &&
+        state.compositor.get() == module->compositor.get() && state.dependencies.get() == module->FindService("frw") &&
         api.Call(state.window.get(), "get_parent") == state.root.get() && api.Call(state.window.get(), "get_panel");
 }
 void Retain(const char* field) {
@@ -600,12 +599,12 @@ void Retain(const char* field) {
     for (int i = 0; i < count; ++i) state.manipulators.emplace_back(api.Call(items.get(), "get_Item", {&i}));
 }
 void Create(Obj root) {
-    state.root.reset(root); state.dependencies.reset(module->FindService("fpt"));
-    if (!state.dependencies.get() || api.object_get_class(state.dependencies.get()) != api.Class("Core.dll", "", "goc"))
+    state.root.reset(root); state.dependencies.reset(module->FindService("frw"));
+    if (!state.dependencies.get() || api.object_get_class(state.dependencies.get()) != api.Class("Core.dll", "", "gqy"))
         throw std::runtime_error("Boss achievements native dependencies unavailable");
-    state.cached.reset(api.Call(state.dependencies.get(), "bfri")); state.compositor.reset(module->compositor.get());
-    Ref input(api.Call(state.dependencies.get(), "bfre"));
-    if (state.cached.get() != module->cached.get() || !input.get() || api.object_get_class(input.get()) != api.Class("Core.dll", "", "eqo"))
+    state.cached.reset(api.Call(state.dependencies.get(), "bghz")); state.compositor.reset(module->compositor.get());
+    Ref input(api.Call(state.dependencies.get(), "bghv"));
+    if (state.cached.get() != module->cached.get() || !input.get() || api.object_get_class(input.get()) != api.Class("Core.dll", "", "esm"))
         throw std::runtime_error("Boss achievements native session mismatch");
     state.window.reset(api.New(api.Class("Core.dll", "Core.UILogic.Components", "MagneticDragWindow")));
     Text(state.window.get(), "", "set_name"); Text(state.window.get(), "Succès", "set_headerTitle");
@@ -626,7 +625,7 @@ void Create(Obj root) {
     Ref draggers(api.Field(state.window.get(), "m_registeredElementDraggers"));
     state.dragger.reset(api.Call(draggers.get(), "get_Item", {state.header.get()}));
     Retain("m_elementDraggers"); Retain("m_resizerList");
-    const char* getters[] = {"ydf", "ydh", "ydj", "ydl"};
+    const char* getters[] = {"yta", "ytc", "yte", "ytg"};
     for (size_t i = 0; i < 4; ++i) state.inputEvents[i].reset(api.Call(input.get(), getters[i]));
     api.Call(state.window.get(), "Init", {state.dependencies.get()});
     Ref content(toolsUi::ScrollBody(state.window.get(), root, true));
@@ -661,7 +660,7 @@ void AddPanelIcon(Obj list, const Item& item) {
         Ref address(resourceMap::IconAddress(iconTypeField, item.icon));
         api.Invoke(updateIcon, icon.get(), {api.object_unbox(address.get())});
     }
-    Ref service(module->FindService("fou"));
+    Ref service(module->FindService("fqy"));
     if (service.get()) {
         std::vector<std::string> lines;
         const auto answer = answers.find(item.id);
@@ -924,15 +923,15 @@ void DecorateTooltip(Obj builder) {
     // The active quests: what the game holds of them, per objective, without asking. Each
     // part has its own failure: the achievements stay if the quests cannot be read.
     try {
-        Ref service(module->FindService("fnp"));
+        Ref service(module->FindService("fpu"));
         if (service.get() && api.object_get_class(service.get()) == questServiceClass) {
-            Ref details(api.Field(service.get(), "<dtdc>k__BackingField"));
+            Ref details(api.Field(service.get(), "<duzk>k__BackingField"));
             const auto quests = ShortKeys(details.get());
             size_t shown = 0, objectives = 0;
             for (int questKey : quests) {
                 short key = static_cast<short>(questKey);
                 Ref quest(api.Call(details.get(), "get_Item", {&key}));
-                Ref statuses(quest.get() ? api.Field(quest.get(), "dtbt") : nullptr);
+                Ref statuses(quest.get() ? api.Field(quest.get(), "duyb") : nullptr);
                 for (const int id : ShortKeys(statuses.get())) {
                     short objectiveKey = static_cast<short>(id);
                     Ref status(api.Call(statuses.get(), "get_Item", {&objectiveKey}));
@@ -943,15 +942,15 @@ void DecorateTooltip(Obj builder) {
                     bool concerned = false;
                     for (const auto& [monster, name] : monsterNames)
                         if (ObjectiveOnMonster(objective->parameters, monster, objective->folded, itemSearch::Fold(name))) { questMonsters.insert(monster); concerned = true; }
-                    // The quest's own counter, as the game's quest list reads it (fcz.dtbu); an
+                    // The quest's own counter, as the game's quest list reads it (fff.duyc); an
                     // item to bring without one counts what the bag holds, what it gives back.
                     int64_t gathered = 0, needed = 0;
-                    Ref completions(api.Field(quest.get(), "dtbu"));
+                    Ref completions(api.Field(quest.get(), "duyc"));
                     if (completions.get() && api.Value<bool>(api.Call(completions.get(), "ContainsKey", {&objectiveKey}))) {
                         Ref completion(api.Call(completions.get(), "get_Item", {&objectiveKey}));
                         if (completion.get()) {
                             gathered = api.Value<short>(api.Field(completion.get(), "current"));
-                            needed = api.Value<short>(api.Field(completion.get(), "dtbw"));
+                            needed = api.Value<short>(api.Field(completion.get(), "duye"));
                         }
                     }
                     if (objective->item) {
@@ -1210,131 +1209,126 @@ void InstallBossAchievements() {
         // Its menu row is clicked through context-display's dispatch.
         if (!ContextMenuCallbacksAvailable()) throw std::runtime_error("Context menu callbacks unavailable");
         const auto data = api.Class(DataImage, "Core.DataCenter", "DataCenterModule");
-        achievementsRoot = api.FindVerified(data, "get_achievementsDataRoot", 0, 0x7ABBA0);
-        monstersRoot = api.FindVerified(data, "get_monstersDataRoot", 0, 0x7B0BA0);
-        dungeonsRoot = api.FindVerified(data, "get_dungeonsDataRoot", 0, 0x7ADF40);
-        achievementById = api.FindVerified(api.Class(DataImage, QuestSpace, "AchievementsDataRoot"), "GetAchievementById", 1, 0x7A9860);
+        achievementsRoot = api.FindVerified(data, "get_achievementsDataRoot", 0, 0x7A2D30);
+        monstersRoot = api.FindVerified(data, "get_monstersDataRoot", 0, 0x7A7F10);
+        dungeonsRoot = api.FindVerified(data, "get_dungeonsDataRoot", 0, 0x7A5170);
+        achievementById = api.FindVerified(api.Class(DataImage, QuestSpace, "AchievementsDataRoot"), "GetAchievementById", 1, 0x7A0AC0);
         const auto achievement = api.Class(DataImage, QuestSpace, "AchievementData");
         Field(achievement, "points", 36); Field(achievement, "level", 40); Field(achievement, "categoryId", 24); Field(achievement, "iconId", 32);
-        const auto category = api.Class("Core.dll", "", "nz");
-        categoryOf = api.FindVerified(category, "ova", 1, 0x2D0DBD0);
-        categoryVisible = api.FindVerified(category, "ovb", 1, 0x2D0DCF0);
+        const auto category = api.Class("Core.dll", "", "ob");
+        categoryOf = api.FindVerified(category, "pbt", 1, 0x2DB4470);
+        categoryVisible = api.FindVerified(category, "pbu", 1, 0x2DB4590);
         const auto settings = api.Class("Core.dll", "Core.UILogic.Components", "DofusUISettings");
-        settingsOf = api.FindVerified(settings, "GetSettings", 0, 0x1589BD0);
-        cardAsset = api.FindVerified(settings, "get_achievementItem", 0, 0x158AFB0);
-        cloneTree = api.FindVerified(api.Class(Ui, UiSpace, "VisualTreeAsset"), "CloneTree", 1, 0x5645C20);
-        loadIcon = api.FindVerified(api.Class("Core.dll", "", "pq"), "paw", 7, 0x2E57A00);
+        settingsOf = api.FindVerified(settings, "GetSettings", 0, 0x15F91D0);
+        cardAsset = api.FindVerified(settings, "get_achievementItem", 0, 0x15FA5B0);
+        cloneTree = api.FindVerified(api.Class(Ui, UiSpace, "VisualTreeAsset"), "CloneTree", 1, 0x519E7F0);
+        loadIcon = api.FindVerified(api.Class("Core.dll", "", "pv"), "phz", 7, 0x2EFBDA0);
         resourceMap::InstallIcons();
-        iconTypeField = api.class_get_field_from_name(api.Class("Core.dll", "", "rz"), "deuy");
+        iconTypeField = api.class_get_field_from_name(api.Class("Core.dll", "", "sf"), "dgkc");
         if (!iconTypeField || api.field_get_offset(iconTypeField) != 800) throw std::runtime_error("Achievement icon catalog layout");
         const auto display = api.Class("Core.dll", "Core.UILogic.Fight", "UIChallengeSelectionDisplay");
         Field(display, "m_successList", 312);
         Field(api.Class("Core.dll", "Core.UILogic.Bindings", "ChallengeSelectionDisplayBinding"), "_success_list", 72);
         iconClass = api.Class("Core.dll", "Core.UILogic.Components.Figma", "ChallengeIcon");
-        api.FindVerified(iconClass, ".ctor", 0, 0x16F4CA0);
-        api.FindVerified(iconClass, "get_clickable", 0, 0x1583A90);
-        updateIcon = api.FindVerified(iconClass, "UpdateChallengeIcon", 1, 0x16F48C0);
-        addManipulator = api.FindVerified(api.Class(Ui, UiSpace, "VisualElementExtensions"), "AddManipulator", 2, 0x563CDD0);
+        api.FindVerified(iconClass, ".ctor", 0, 0x177A960);
+        api.FindVerified(iconClass, "get_clickable", 0, 0x15F3030);
+        updateIcon = api.FindVerified(iconClass, "UpdateChallengeIcon", 1, 0x177A580);
+        addManipulator = api.FindVerified(api.Class(Ui, UiSpace, "VisualElementExtensions"), "AddManipulator", 2, 0x51959A0);
         clickableClass = api.Class("Core.dll", "Core.UILogic.Components.Figma", "ExtendedClickable");
-        clickableCtor = api.FindVerified(clickableClass, ".ctor", 1, 0x171D260);
+        clickableCtor = api.FindVerified(clickableClass, ".ctor", 1, 0x17B1B40);
         tooltipClass = api.Class("Core.dll", "Core.UILogic.Components.Tooltips", "TooltipManipulator");
-        tooltipCtor = api.FindVerified(tooltipClass, ".ctor", 6, 0x15D16E0);
+        tooltipCtor = api.FindVerified(tooltipClass, ".ctor", 6, 0x164C3F0);
         Field(achievement, "objectiveIds", 56);
-        objectivesRoot = api.FindVerified(data, "get_achievementObjectivesDataRoot", 0, 0x7ABA60);
+        objectivesRoot = api.FindVerified(data, "get_achievementObjectivesDataRoot", 0, 0x7A2BF0);
         const auto objective = api.Class(DataImage, QuestSpace, "AchievementObjectiveData");
         Field(objective, "criterion", 32);
-        objectiveName = api.FindVerified(objective, "get_name", 0, 0x7A9470);
+        objectiveName = api.FindVerified(objective, "get_name", 0, 0x7A06D0);
         const auto checkbox = api.Class("Core.dll", "Core.UILogic.Components.Figma", "CheckboxCustom");
-        api.FindVerified(checkbox, ".ctor", 0, 0x16F66C0); api.FindVerified(checkbox, "get_value", 0, 0x16F6A40);
-        api.FindVerified(checkbox, "set_value", 1, 0x16F7060); api.FindVerified(checkbox, "set_rightText", 1, 0x16F6F80);
+        api.FindVerified(checkbox, ".ctor", 0, 0x177C380); api.FindVerified(checkbox, "get_value", 0, 0x177C6C0);
+        api.FindVerified(checkbox, "set_value", 1, 0x177CCE0); api.FindVerified(checkbox, "set_rightText", 1, 0x177CC00);
         // As AchievementsUI.OnAchievementSelected: cvo, handled by fcr, which sends mdk. Many
         // one-short messages share this constructor's address: the class is named here by
         // what the window allocates, and checked on the handler's own parameter.
-        senderClass = api.Class("Core.dll", "", "fcr");
-        api.FindVerified(senderClass, ".ctor", 3, 0xDD7FF0);
-        sendDetails = api.FindVerified(senderClass, "bcus", 1, 0x1A8C870);
-        requestClass = api.Class("Core.dll", "", "cvo");
-        api.FindVerified(requestClass, ".ctor", 1, 0x263A520);
+        senderClass = api.Class("Core.dll", "", "fex");
+        api.FindVerified(senderClass, ".ctor", 3, 0xDF5CC0);
+        sendDetails = api.FindVerified(senderClass, "bdls", 1, 0x1B11B50);
+        requestClass = api.Class("Core.dll", "", "cwx");
+        api.FindVerified(requestClass, ".ctor", 1, 0x26E5B60);
         if (api.class_from_type(api.method_get_param(sendDetails, 0)) != requestClass) throw std::runtime_error("Achievement details request class");
         const auto links = "Core.UILogic.Components.Hyperlink";
         linkClass = api.Class("Core.dll", links, "HyperlinkShowAchievement");
-        linkCtor = api.FindVerified(linkClass, ".ctor", 7, 0x16903B0);
-        linkOpen = api.FindVerified(linkClass, "OnHyperlinkLeftClick", 1, 0x1690300);
+        linkCtor = api.FindVerified(linkClass, ".ctor", 7, 0x1709EC0);
+        linkOpen = api.FindVerified(linkClass, "OnHyperlinkLeftClick", 1, 0x1709E10);
         const auto array = api.Class("mscorlib.dll", "System", "Array");
-        createArray = api.FindVerified(array, "CreateInstance", 2, 0x42C7D70);
-        setArray = api.FindVerified(array, "SetValue", 2, 0x42CA760);
+        createArray = api.FindVerified(array, "CreateInstance", 2, 0x3E11CB0);
+        setArray = api.FindVerified(array, "SetValue", 2, 0x3E145F0);
         stringType.reset(api.type_get_object(api.class_get_type(api.Class("mscorlib.dll", "System", "String"))));
-        const auto details = api.Class("Core.dll", "", "gw");
-        answerOf = api.FindVerified(details, "mxn", 1, 0x25ABFB0);
-        Field(details, "dcmb", 16); Field(details, "dcmc", 24);
-        Field(api.Class("Core.dll", "", "gv"), "dcly", 16);
-        Field(api.Class("Ankama.Dofus.Protocol.Game.dll", "", "mdv"), "fgtm", 24);
+        const auto details = api.Class("Core.dll", "", "gy");
+        answerOf = api.FindVerified(details, "nef", 1, 0x264D3F0);
+        Field(details, "debm", 16); Field(details, "debn", 24);
+        Field(api.Class("Core.dll", "", "gx"), "debj", 16);
+        Field(api.Class("Ankama.Dofus.Protocol.Game.dll", "", "miv"), "fjde", 24);
         const auto questSpace = "Core.DataCenter.Metadata.Quest";
-        questObjectivesRoot = api.FindVerified(data, "get_questObjectivesDataRoot", 0, 0X7B1960);
-        questObjectiveById = api.FindVerified(api.Class(DataImage, "Core.DataCenter.Metadata.Quest", "QuestObjectivesDataRoot"), "GetQuestObjectiveById", 1, 0X7BCB50);
-        questsRoot = api.FindVerified(data, "get_questsDataRoot", 0, 0X7B1B40);
-        questById = api.FindVerified(api.Class(DataImage, "Core.DataCenter.Metadata.Quest", "QuestsDataRoot"), "GetQuestById", 1, 0X7BD100);
+        questObjectivesRoot = api.FindVerified(data, "get_questObjectivesDataRoot", 0, 0X7A8CD0);
+        questObjectiveById = api.FindVerified(api.Class(DataImage, "Core.DataCenter.Metadata.Quest", "QuestObjectivesDataRoot"), "GetQuestObjectiveById", 1, 0X7B3960);
+        questsRoot = api.FindVerified(data, "get_questsDataRoot", 0, 0X7A8EB0);
+        questById = api.FindVerified(api.Class(DataImage, "Core.DataCenter.Metadata.Quest", "QuestsDataRoot"), "GetQuestById", 1, 0X7B3F10);
         const auto questData = api.Class(DataImage, questSpace, "QuestData");
-        questName = api.FindVerified(questData, "get_name", 0, 0x7BA4C0);
+        questName = api.FindVerified(questData, "get_name", 0, 0x7B12D0);
         const auto questObjective = api.Class(DataImage, questSpace, "QuestObjectiveData");
         Field(questObjective, "parameters", 32);
-        objectiveText = api.FindVerified(questObjective, "get_text", 0, 0x7BB740);
-        objectiveStep = api.FindVerified(questObjective, "get_questStep", 0, 0x7BB6B0);
+        objectiveText = api.FindVerified(questObjective, "get_text", 0, 0x7B2550);
+        objectiveStep = api.FindVerified(questObjective, "get_questStep", 0, 0x7B24C0);
         Field(api.Class(DataImage, questSpace, "QuestStepData"), "questId", 20);
-        keyHeld = api.FindVerified(api.Class("UnityEngine.InputLegacyModule.dll", "UnityEngine", "Input"), "GetKey", 1, 0x5498850);
+        keyHeld = api.FindVerified(api.Class("UnityEngine.InputLegacyModule.dll", "UnityEngine", "Input"), "GetKey", 1, 0x4FF3200);
         bringItemClass = api.Class(DataImage, "Core.DataCenter.Metadata.Quest.Objective", "QuestObjectiveBringItemToNpcData");
-        bringItemId = api.FindVerified(bringItemClass, "get_itemId", 0, 0x7BA860);
-        bringQuantity = api.FindVerified(bringItemClass, "get_quantity", 0, 0x7BA9A0);
-        bringItem = api.FindVerified(bringItemClass, "get_item", 0, 0x7BA870);
+        bringItemId = api.FindVerified(bringItemClass, "get_itemId", 0, 0x7B1670);
+        bringQuantity = api.FindVerified(bringItemClass, "get_quantity", 0, 0x7B17B0);
+        bringItem = api.FindVerified(bringItemClass, "get_item", 0, 0x7B1680);
         Field(api.Class(DataImage, "Core.DataCenter.Metadata.Monster", "MonsterData"), "drops", 56);
         Field(api.Class(DataImage, "Core.DataCenter.Metadata.Monster", "MonsterDropData"), "objectId", 24);
         Field(api.Class(DataImage, "Core.DataCenter.Metadata.Item", "ItemData"), "iconId", 36);
         const auto questParameters = api.Class(DataImage, "Core.DataCenter.Metadata.Quest.Objective", "QuestObjectiveParametersData");
         Field(questParameters, "parameter0", 20); Field(questParameters, "parameter4", 36);
-        questServiceClass = api.Class("Core.dll", "", "fdi");
-        Field(questServiceClass, "<dtdc>k__BackingField", 88); // Its quests' details, by quest (fdi.bdal).
-        Field(api.Class("Core.dll", "", "fcz"), "dtbt", 24); // By objective, its status (fde.bcyw).
-        Field(api.Class("Core.dll", "", "fcz"), "dtbu", 32); // By objective, its counter (QuestList.BindQuest).
-        Field(api.Class("Core.dll", "", "fda"), "current", 16); Field(api.Class("Core.dll", "", "fda"), "dtbw", 18);
-        arrayGetValue = api.FindVerified(array, "GetValue", 1, 0X42C8B10);
+        questServiceClass = api.Class("Core.dll", "", "ffo");
+        Field(questServiceClass, "<duzk>k__BackingField", 88); // Its quests' details, by quest (ffo.bdrn).
+        Field(api.Class("Core.dll", "", "fff"), "duyb", 24); // By objective, its status (ffk.bdpw).
+        Field(api.Class("Core.dll", "", "fff"), "duyc", 32); // By objective, its counter (QuestList.BindQuest).
+        Field(api.Class("Core.dll", "", "ffg"), "current", 16); Field(api.Class("Core.dll", "", "ffg"), "duye", 18);
+        arrayGetValue = api.FindVerified(array, "GetValue", 1, 0X3E12990);
         shortType.reset(api.type_get_object(api.class_get_type(api.Class("mscorlib.dll", "System", "Int16"))));
         statusIconClass = api.Class("Core.dll", "Core.UILogic.Components.Figma", "DofusIcon");
-        iconCtor = api.FindVerified(statusIconClass, ".ctor", 0, 0x17005C0);
-        iconSet = api.FindVerified(statusIconClass, "set_icon", 1, 0x1700E70);
-        iconColor = api.FindVerified(statusIconClass, "set_color", 1, 0x1700C20);
-        api.FindVerified(statusIconClass, "get_icon", 0, 0x1589A60);
+        iconCtor = api.FindVerified(statusIconClass, ".ctor", 0, 0x1795310);
+        iconSet = api.FindVerified(statusIconClass, "set_icon", 1, 0x1795BC0);
+        iconColor = api.FindVerified(statusIconClass, "set_color", 1, 0x1795970);
+        api.FindVerified(statusIconClass, "get_icon", 0, 0x15F9060);
         const auto visual = api.Class(Ui, UiSpace, "VisualElement");
-        api.FindVerified(visual, "Insert", 2, 0x55ACEF0); api.FindVerified(visual, "IndexOf", 1, 0x55ACD90);
+        api.FindVerified(visual, "Insert", 2, 0x5105B20); api.FindVerified(visual, "IndexOf", 1, 0x51059C0);
         const auto tooltipBinding = api.Class("Core.dll", "Core.UI.Bindings", "WorldRpMonstersGroupTooltipBinding");
-        api.FindVerified(tooltipBinding, "get_ctr_content", 0, 0x1882A70); api.FindVerified(tooltipBinding, "get_ctr_monsterList", 0, 0x1882DF0);
-        api.FindVerified(tooltipBinding, "get_tooltipHeader", 0, 0x1883670); api.FindVerified(tooltipBinding, "get_ctr_rewards", 0, 0x1882EB0);
+        api.FindVerified(tooltipBinding, "get_ctr_content", 0, 0x18A4F50); api.FindVerified(tooltipBinding, "get_ctr_monsterList", 0, 0x18A52D0);
+        api.FindVerified(tooltipBinding, "get_tooltipHeader", 0, 0x18A5B50); api.FindVerified(tooltipBinding, "get_ctr_rewards", 0, 0x18A5390);
         const auto groupTooltip = api.Class("Core.dll", "Core.UILogic.Components.Tooltips.Builder", "WorldRpMonstersGroupTooltipBuilder");
         Field(groupTooltip, "m_monstersInfo", 320);
-        AddHook(api.FindVerified(groupTooltip, "SetupViewWithContent", 0, 0x165E560), 0x165E560, reinterpret_cast<void*>(&TooltipSetupHook), reinterpret_cast<void**>(&originalTooltipSetup));
-        const auto handler = api.Class("Core.dll", "", "fcv");
+        AddHook(api.FindVerified(groupTooltip, "SetupViewWithContent", 0, 0x16C3E70), 0x16C3E70, reinterpret_cast<void*>(&TooltipSetupHook), reinterpret_cast<void**>(&originalTooltipSetup));
+        const auto handler = api.Class("Core.dll", "", "ffb");
         HookAnswers(handler, std::make_index_sequence<AnswerHandlers.size()>{});
-        AddHook(api.FindVerified(display, "DisplayChallenges", 0, 0x2CA7B10), 0x2CA7B10, reinterpret_cast<void*>(&DisplayHook), reinterpret_cast<void**>(&originalDisplay));
-        // The card's class of a finished achievement (AchievementItem.Init). Without it,
-        // the section's title still says so.
-        try {
-            doneClassOf = api.FindVerified(api.Class("Core.dll", "<PrivateImplementationDetails>{D665CA48-B117-4A7E-BBD5-26D86C9BB54D}", "a"), "mks", 0, 0x2426020);
-        } catch (const std::exception& error) { Log(std::string("BOSS_ACHIEVEMENTS_DONE_CLASS ") + error.what()); }
-        achievementName = api.FindVerified(achievement, "get_name", 0, 0x7A9020);
-        achievementDescription = api.FindVerified(achievement, "get_description", 0, 0x7A90A0);
-        monsterById = api.FindVerified(api.Class(DataImage, "Core.DataCenter.Metadata.Monster", "MonstersDataRoot"), "GetMonsterById", 1, 0x7D9F20);
+        AddHook(api.FindVerified(display, "DisplayChallenges", 0, 0x2D98EC0), 0x2D98EC0, reinterpret_cast<void*>(&DisplayHook), reinterpret_cast<void**>(&originalDisplay));
+        achievementName = api.FindVerified(achievement, "get_name", 0, 0x7A0280);
+        achievementDescription = api.FindVerified(achievement, "get_description", 0, 0x7A0300);
+        monsterById = api.FindVerified(api.Class(DataImage, "Core.DataCenter.Metadata.Monster", "MonstersDataRoot"), "GetMonsterById", 1, 0x7D0D50);
         const auto monster = api.Class(DataImage, "Core.DataCenter.Metadata.Monster", "MonsterData");
         Field(monster, "achievements", 176);
-        isBoss = api.FindVerified(monster, "get_isBoss", 0, 0x7B5B40);
-        monsterName = api.FindVerified(monster, "get_name", 0, 0x7D91B0);
-        dungeonByMap = api.FindVerified(api.Class(DataImage, "Core.DataCenter.Metadata.World", "DungeonsDataRoot"), "GetDungeonByMapId", 1, 0x7B3E30);
+        isBoss = api.FindVerified(monster, "get_isBoss", 0, 0x7ACF90);
+        monsterName = api.FindVerified(monster, "get_name", 0, 0x7CFFE0);
+        dungeonByMap = api.FindVerified(api.Class(DataImage, "Core.DataCenter.Metadata.World", "DungeonsDataRoot"), "GetDungeonByMapId", 1, 0x7AB240);
         const auto dungeon = api.Class(DataImage, "Core.DataCenter.Metadata.World", "DungeonData");
         Field(dungeon, "achievements", 72); Field(dungeon, "bosses", 80);
-        serviceClass = api.Class("Core.dll", "", "fcx");
-        finishedAccount = api.FindVerified(serviceClass, "bcwx", 0, 0x69B650);
-        finishedCharacter = api.FindVerified(serviceClass, "bcxd", 0, 0x737440);
-        currentMap = api.FindVerified(api.Class("Core.dll", "", "esg"), "zeo", 0, 0x18516B0);
-        append = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.ContextMenu", "DofusContextualMenu"), "AppendDefaultItem", 13, 0x16C8650);
-        unsubscribe = api.FindVerified(api.Class("Core.dll", "Core.Engine.Inputs.Events", "InputCustomEvent"), "UnSubscribe", 1, 0x20E65D0);
+        serviceClass = api.Class("Core.dll", "", "ffd");
+        finishedAccount = api.FindVerified(serviceClass, "bdnx", 0, 0x67D820);
+        finishedCharacter = api.FindVerified(serviceClass, "bdod", 0, 0x719F90);
+        currentMap = api.FindVerified(api.Class("Core.dll", "", "eue"), "zux", 0, 0x75B4F0);
+        append = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.ContextMenu", "DofusContextualMenu"), "AppendDefaultItem", 13, 0x1744C70);
+        unsubscribe = api.FindVerified(api.Class("Core.dll", "Core.Engine.Inputs.Events", "InputCustomEvent"), "UnSubscribe", 1, 0x2180C60);
         soul::SetAuxiliaryPanelMenus(NoPopulate, Clicked);
         soul::SetAuxiliaryPanelAction(Action); nativeClick::AddHandler(Action);
         toolsUi::Register(Key, "Succès du monstre", IconFlag, [] { return wanted; }, [] { wanted = !wanted && !shown.ids.empty(); return true; }, {},
@@ -1361,7 +1355,7 @@ void RestoreBossAchievements() {
         if (state.header.get() && api.Value<bool>(api.Invoke(api.Find(mouse, "HasMouseCapture", 1), nullptr, {state.header.get()}))) {
             *static_cast<bool*>(api.FieldAddress(state.dragger.get(), "m_active")) = false;
             api.Invoke(api.Find(mouse, "ReleaseMouse", 1), nullptr, {state.header.get()});
-            reinterpret_cast<void (*)(bool, Method)>(api.NativeAt(0x165F920))(false, nullptr);
+            reinterpret_cast<void (*)(bool, Method)>(api.NativeAt(0x16C52A0))(false, nullptr);
         }
         if (state.dragger.get()) api.Call(state.dragger.get(), "RemoveSnapPreview");
         bool locked = true; int none = 0;
@@ -1390,10 +1384,7 @@ void CloseBossAchievementsOffWorld() { if (installed && (wanted || state.window.
 void TickBossAchievements() {
     if (!installed) return;
     if (Enabled()) {
-        try {
-            if (doneClass.empty() && doneClassOf) { Ref name(api.Invoke(doneClassOf, nullptr)); doneClassOf = nullptr; if (name.get()) doneClass = api.String(name.get()); }
-            WatchFight();
-        }
+        try { WatchFight(); }
         catch (const std::exception& error) { Log(std::string("BOSS_ACHIEVEMENTS_FIGHT_ERROR ") + error.what()); }
     }
     if (Session()) {

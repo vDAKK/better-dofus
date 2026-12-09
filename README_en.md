@@ -1,7 +1,7 @@
 [Français](README.md) | English
 
 # 🐉 **Better Dofus**
-![License](https://img.shields.io/badge/License-UNLICENSE-red) [![Version](https://img.shields.io/github/v/release/vDAKK/better-dofus?label=Version&color=blue)](../../releases/latest) ![Dofus Unity](https://img.shields.io/badge/Dofus%20Unity-3.7.14.18-orange) ![OS](https://img.shields.io/badge/OS-Windows-green)
+![License](https://img.shields.io/badge/License-UNLICENSE-red) [![Version](https://img.shields.io/github/v/release/vDAKK/better-dofus?label=Version&color=blue)](../../releases/latest) ![Dofus Unity](https://img.shields.io/badge/Dofus%20Unity-3.8.2.5-orange) ![OS](https://img.shields.io/badge/OS-Windows-green)
 
 > [!WARNING]
 > **Unofficial project: please read before using it**
@@ -11,7 +11,7 @@
 > - **I don’t know whether using this mod is allowed** by the terms of use of Dofus and Ankama: **a ban cannot be completely ruled out**.
 > - Use it **at your own risk**. The software is provided **“as is”, without any warranty**.
 
-**Better Dofus** brings a good dose of quality of life to **Dofus Unity**, right inside the game’s interface: miniatures your way, combat animations à la carte, resources on the maps, missing archmonsters zone by zone, one-click travel (zaaps, Havenbag and the Roublards’ secret passage included), soul capture helper with Metamob sync, Kralamoure openings in the calendar, treasure hunt, notebook, profession XP, on-screen FPS, per-character statistics, Dofus-style cursors and vertical gauges.
+**Better Dofus** brings a good dose of quality of life to **Dofus Unity**, right inside the game’s interface: miniatures your way, combat animations à la carte, resources on the maps, missing archmonsters zone by zone, one-click travel with the game’s own autopilot, soul capture helper with Metamob sync, Kralamoure openings in the calendar, treasure hunt, notebook, profession XP, on-screen FPS, per-character statistics, Dofus-style cursors and vertical gauges.
 
 Everything is set up in the game’s options, the mod’s panels are built from the game’s own components, and the mod updates itself when the game starts. Free and open source.
 
@@ -52,12 +52,10 @@ Everything is set up in the game’s options, the mod’s panels are built from 
 - **Right-click settings**: right-clicking the minimap offers its own settings (resources, resource bar, recenter button, zone name on hover, missing archmonsters, dimension with the coordinates), and right-clicking the world map its own (resources, missing archmonsters, dimension with the coordinates); a click applies at once without closing the menu.
 
 ### Travel
-- **Smarter travel**: the chat **TP** button, double-clicking the world map or the minimap, or the right-click « Voyager jusqu’à cette position » (travel to this position) entry. Within milliseconds, the mod compares walking with your known zaaps (directly or from the Havenbag), then lets the game’s autopilot finish the trip. Zaap prices apply.
-- Prefer the original autopilot? Untick **Remplacer l’autopilote du jeu** (replace the game’s autopilot); Ctrl + double-click and `/travel` always keep it.
-- **Roublards’ secret passage**: when it is shorter, the trip goes through Bad Aboum, in the crypt of the Cité d’Astrub [5,-15], to the Roublard temple [10,16] or Amakna village, and back. No need to be a Roublard, only to have access; the mod talks to him for you and never pays anything. Can be turned off with **Passage secret et temple des Roublards** (Roublards’ secret passage and temple).
+- **One-click travel**: the chat **TP** button and written `[x,y]` coordinates, the notebook’s zaap button, the treasure hunt’s **Chemin** (path) button, quest objectives and the party members’ button start the game’s own autopilot to the position, like « Voyager jusqu’à cette position » (travel to this position). Since Dofus 3.8 that autopilot takes zaaps by itself: the mod no longer plans a route and no longer replaces the game’s.
 - **Fast map transitions** (shorter fades) and **next-map preloading** (experimental). Loading and the server are still needed.
 - **Spouse teleport**: a button at the top of your spouse’s portrait in the party and a heart at the bottom left, next to the life bar (recognised by name, never mistaken for a companion), plus a right-click entry. Only on click, under the game’s own conditions.
-- **Travel to a party member**: a small zaap button at the top of each other member’s portrait; its tooltip gives the last position the game knows, and a click starts the mod’s trip (or the game’s autopilot if you kept it).
+- **Travel to a party member**: a small zaap button at the top of each other member’s portrait; its tooltip gives the last position the game knows, and a click starts the game’s autopilot to that position.
 
 ### Soul stones and Metamob
 - **Soul stone alert**: during the placement phase of a fight against a capturable archmonster or boss, the required soul stone tier, your stock and the equipped stone. In combat, **Capture d’âme** (soul capture) turns green when the Chercheur d’âmes (soul seeker) state is on you, red otherwise. Green alone does not guarantee the capture.
@@ -107,7 +105,7 @@ If Dofus is not where the Ankama launcher puts it, the program asks for the path
 ## ❓ FAQ and notes
 
 - **Windows only** (64-bit).
-- **One Dofus version per mod version**: currently **Dofus Unity 3.7.14.18**. The mod checks the game’s exact fingerprints before loading.
+- **One Dofus version per mod version**: currently **Dofus Unity 3.8.2.5**. The mod checks the game’s exact fingerprints before loading.
 - **Ankama updated Dofus?** The mod may need an update: until a compatible version is published, it does not load and the game is left untouched. As soon as it is out, the automatic update installs it.
 - **Coming from Dofus Enhanced or Dofus Miniatures (before 2.0.0)?** Its automatic update no longer finds new versions. Extract the latest archive **into the folder that already holds your old versions** and double-click `BetterDofusLoader.exe`. Your settings, statistics, notebook, layouts and Metamob key are picked up at the first launch, and the old automatic loading is removed. Once everything works, you can delete the old `DofusMiniatures-…` folders and files.
 - **Logs**: `module.log` in the folder of the loaded version (`BetterDofus-X.Y.Z`), `autoload.log` in the folder of the automatic loading helper. **Options → Better Dofus → À propos → Dossier du mod** (mod folder, **Ouvrir** button) opens the loaded version’s folder in Windows Explorer; the shared settings and the statistics are in the folder above.

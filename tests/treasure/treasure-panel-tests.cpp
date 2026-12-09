@@ -5,7 +5,7 @@
 #include "treasure/treasure-data.hpp"
 #include "treasure/treasure-hunt.hpp"
 #include "notebook/notebook-native.hpp"
-#include "travel/chat-travel.hpp"
+#include "travel/game-travel.hpp"
 #include <atomic>
 #include <thread>
 
@@ -26,7 +26,7 @@ bool positionAvailable=false; int travels=0; ChatTpTarget lastTravel; treasure::
 namespace notebook {
 Entry CurrentPosition() { if(!positionAvailable) throw std::runtime_error("Position actuelle indisponible."); Entry here; here.map=123; here.x=-25; here.y=-36; here.world=1; return here; }
 }
-void StartChatTravel(ChatTpTarget target) { ++travels; lastTravel=target; }
+void StartGameTravel(ChatTpTarget target) { ++travels; lastTravel=target; }
 namespace treasure { Step CurrentStep() { return fakeStep; } }
 namespace soul {
 managed::Obj CreateSpellView(managed::Obj parent) { auto slot=fake::Element("SpellSlot");fake::Add(parent,slot);return slot; }
@@ -77,17 +77,17 @@ int main() {
         Initialize();treasureFixture=true;
         Module owner{std::filesystem::path{}};module=&owner;
         owner.ready=owner.servicesReady=true;owner.cached.reset(Make("Cache"));owner.compositor.reset(Make("Compositor"));
-        contextService=Make("ContextService");dependencies=Make("goc");input=Make("eqo");Get(dependencies).fields["cached"]=owner.cached.get();
-        for(const auto* key:{"ydf","ydh","ydj","ydl"}) {
+        contextService=Make("ContextService");dependencies=Make("gqy");input=Make("esm");Get(dependencies).fields["cached"]=owner.cached.get();
+        for(const auto* key:{"yta","ytc","yte","ytg"}) {
             auto event=Make("InputCustomEvent"),list=Make("List"),foreign=Make("Action");
             Get(foreign).fields["target"]=Make("ForeignDragger");Get(list).children={foreign};
             Get(event).fields["m_input"]=list;Get(input).fields[key]=event;
         }
         nativeRoot=Element("Document");Get(nativeRoot).fields["panel"]=Make("Panel");
-        auto layers=Element("gmy"),service=Make("gmo"),hud=Element("Root"),middle=Element("Root");
+        auto layers=Element("VisualElement"),service=Make("gpm"),hud=Element("Root"),middle=Element("Root");
         Get(hud).name="RootLow";Get(middle).name="RootMedium";
         Add(nativeRoot,layers);Add(layers,hud);Add(layers,middle);
-        Get(nativeRoot).fields["layersService"]=service;Get(service).fields["dzrv"]=layers;
+        Get(nativeRoot).fields["layersService"]=service;Get(service).fields["ebrh"]=layers;
         soul::Panel{}.Install(Equip,Save,HideModule);
         nativeClick::Install();toolsUi::Install();InstallTreasurePanel();TickTreasurePanel();
         Check(Get(middle).children.empty()&&fetches==0,"Opening settings must not start a panel or query");
@@ -119,7 +119,7 @@ int main() {
         Click(CloseButton(window));TickTreasurePanel();
         Check(!Panel(window)&&!TreasurePanelCleanupPending(),"The native close button detaches the window");
         owner.settings.treasureButton=true;
-        for(const auto* key:{"ydf","ydh","ydj","ydl"})
+        for(const auto* key:{"yta","ytc","yte","ytg"})
             Check(Get(Get(Get(input).fields[key]).fields["m_input"]).children.size()==1,"Only foreign input delegate remains");
         // Running hunt: the panel starts from the player's map and the game's own step.
         positionAvailable=true;fakeStep={true,3,1,4,2,0,0,"Crâne décoré"};

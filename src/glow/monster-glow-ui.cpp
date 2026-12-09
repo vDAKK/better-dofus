@@ -120,16 +120,16 @@ bool Current(const UiFrame& frame) {
         state.compositor.get() == module->compositor.get() && frame.camera.get() == state.camera.get() &&
         frame.panel.get() == state.panel.get() && frame.root.get() == state.root.get() &&
         api.Call(frame.root.get(),"get_panel") == frame.panel.get() &&
-        module->FindService("fqp") == state.layerService.get() &&
-        api.Field(state.layerService.get(),"dzrv") == state.layers.get() &&
+        module->FindService("fss") == state.layerService.get() &&
+        api.Field(state.layerService.get(),"ebrh") == state.layers.get() &&
         api.Call(frame.root.get(),"get_parent") == state.layers.get() &&
         api.Call(state.layers.get(),"get_parent") == state.document.get() &&
-        module->FindService("fpk") == state.cameraService.get() &&
+        module->FindService("fro") == state.cameraService.get() &&
         api.Invoke(state.cameraGetter,state.cameraService.get()) == frame.camera.get() &&
         api.Invoke(state.rootGetter,nullptr) == state.document.get();
 }
 Obj HudRoot(Obj layers) {
-    // gmo creates the named native layers in draw order. Never fall back to the
+    // gpm creates the named native layers in draw order. Never fall back to the
     // global panel root: that would lift the glow over windows and tooltips.
     Ref hierarchy(api.Call(layers,"get_hierarchy")); RequireValue(hierarchy.get());
     const int count = api.Value<int>(api.Call(hierarchy.get(),"get_childCount"));
@@ -144,7 +144,7 @@ Obj HudRoot(Obj layers) {
     return found;
 }
 Vec2 ScreenToPanel(const UiFrame& frame, Vec2 point) {
-    // pq.pcf applies the one required Y flip and native ScreenToPanel scale.
+    // pv.pjk applies the one required Y flip and native ScreenToPanel scale.
     return api.Value<Vec2>(api.Invoke(state.toPanel,nullptr,{&point,frame.panel.get()}));
 }
 UiRect PanelRect(const UiFrame& frame, ScreenRect rect) {
@@ -265,45 +265,48 @@ void InstallGlowUi() {
     if (state.installed) return;
     auto ui = api.Class(UiAssembly,UiSpace,"VisualElement");
     const std::tuple<const char*,int,uintptr_t> uiMethods[] = {
-        {".ctor",0,0x55BC890},{"get_hierarchy",0,0x1851970},{"get_resolvedStyle",0,0x55BEAC0},
-        {"get_worldBound",0,0x55BF4A0},{"get_worldBoundingBox",0,0x55BF5F0},{"get_worldClip",0,0x55BF6C0},
-        {"get_visible",0,0x55BF3A0},{"get_panel",0,0x55BE950},{"get_parent",0,0x55BE960},
-        {"get_name",0,0x31206D0},{"Add",1,0x55A72B0},
-        {"BringToFront",0,0x55A80C0},{"RemoveFromHierarchy",0,0x55AF3B0},{"set_pickingMode",1,0x55C0F90}};
+        {".ctor",0,0x51154C0},{"get_hierarchy",0,0x18E9D90},{"get_resolvedStyle",0,0x51176F0},
+        {"get_worldBound",0,0x51180D0},{"get_worldBoundingBox",0,0x5118220},{"get_worldClip",0,0x51182F0},
+        {"get_visible",0,0x5117FD0},{"get_panel",0,0x5117580},{"get_parent",0,0x5117590},
+        {"get_name",0,0x4E9F260},{"Add",1,0x50FFEE0},
+        {"BringToFront",0,0x5100CF0},{"RemoveFromHierarchy",0,0x5107FE0},{"set_pickingMode",1,0x5119BC0}};
     for (const auto& [name,count,rva] : uiMethods) Guard(ui,name,count,rva);
-    Guard(api.Class(UiAssembly,UiSpace,"Focusable"),"set_focusable",1,0x573F6D0);
+    Guard(api.Class(UiAssembly,UiSpace,"Focusable"),"set_focusable",1,0x5298320);
     auto hierarchy = api.NestedClass(ui,"Hierarchy");
-    Guard(hierarchy,"get_childCount",0,0x55C7260); Guard(hierarchy,"get_Item",1,0x55C5E50);
-    Guard(api.Class(UiAssembly,UiSpace,"Panel"),"get_visualTree",0,0x57771E0);
+    Guard(hierarchy,"get_childCount",0,0x511FE90); Guard(hierarchy,"get_Item",1,0x511EA80);
+    Guard(api.Class(UiAssembly,UiSpace,"Panel"),"get_visualTree",0,0x52CFE40);
     auto resolved = api.Class(UiAssembly,UiSpace,"ResolvedStyleAccess");
     const std::pair<const char*,uintptr_t> styleMethods[] = {
-        {"get_display",0x55A1070},{"get_opacity",0x55A14B0},{"get_backgroundColor",0x55A0B90},
-        {"get_backgroundImage",0x55A0BD0},{"get_unityBackgroundImageTintColor",0x55A1830},
-        {"get_borderLeftColor",0x55A0E30},{"get_borderLeftWidth",0x55A0E70},
-        {"get_borderRightColor",0x55A0EA0},{"get_borderRightWidth",0x55A0EE0},
-        {"get_borderTopColor",0x55A0F10},{"get_borderTopWidth",0x55A0FD0},
-        {"get_borderBottomColor",0x55A0D40},{"get_borderBottomWidth",0x55A0E00}};
+        {"get_display",0x50F9CA0},{"get_opacity",0x50FA0E0},{"get_backgroundColor",0x50F97C0},
+        {"get_backgroundImage",0x50F9800},{"get_unityBackgroundImageTintColor",0x50FA460},
+        {"get_borderLeftColor",0x50F9A60},{"get_borderLeftWidth",0x50F9AA0},
+        {"get_borderRightColor",0x50F9AD0},{"get_borderRightWidth",0x50F9B10},
+        {"get_borderTopColor",0x50F9B40},{"get_borderTopWidth",0x50F9C00},
+        {"get_borderBottomColor",0x50F9970},{"get_borderBottomWidth",0x50F9A30}};
     for (auto [name,rva] : styleMethods) Guard(resolved,name,0,rva);
     state.imageClass = api.Class(UiAssembly,UiSpace,"Image");
     const std::tuple<const char*,int,uintptr_t> imageMethods[] = {
-        {".ctor",0,0x569AF30},{"set_image",1,0x569B250},{"set_scaleMode",1,0x569B360},{"set_tintColor",1,0x569B860},
-        {"get_image",0,0x569B0F0},{"get_sprite",0,0x569B1B0},{"get_vectorImage",0,0x569B200},{"get_tintColor",0,0x1573650}};
+        {".ctor",0,0x51F3B20},{"set_image",1,0x51F3E40},{"set_scaleMode",1,0x51F3F50},{"set_tintColor",1,0x51F4450},
+        {"get_image",0,0x51F3CE0},{"get_sprite",0,0x51F3DA0},{"get_vectorImage",0,0x51F3DF0},{"get_tintColor",0,0x15E85A0}};
     for (const auto& [name,count,rva] : imageMethods) Guard(state.imageClass,name,count,rva);
-    auto utility = api.Class("Core.dll","","pq");
-    state.rootGetter = api.FindVerified(utility,"pbs",0,0x2E5A350);
-    state.toPanel = api.FindVerified(utility,"pcf",2,0x2E5B2A0);
-    state.cameraServiceClass = api.Class("Core.dll","","eow");
-    state.cameraGetter = api.FindVerified(state.cameraServiceClass,"xhs",0,0x68E2C0);
+    auto utility = api.Class("Core.dll","","pv");
+    state.rootGetter = api.FindVerified(utility,"piw",0,0x2EFE6F0);
+    state.toPanel = api.FindVerified(utility,"pjk",2,0x2EFF930);
+    state.cameraServiceClass = api.Class("Core.dll","","eqw");
+    state.cameraGetter = api.FindVerified(state.cameraServiceClass,"xxf",0,0x6702B0);
     auto camera = api.Class(EngineAssembly,"UnityEngine","Camera");
-    state.toScreen = api.FindVerified(camera,"WorldToScreenPoint",1,0x537DD90);
-    Guard(camera,"get_pixelRect",0,0x5380280); Guard(camera,"get_targetTexture",0,0x5381330);
-    Guard(api.Class(EngineAssembly,"UnityEngine","Renderer"),"get_bounds",0,0x53B9A00);
-    state.toLocal = api.FindVerified(api.Class(UiAssembly,UiSpace,"VisualElementExtensions"),"WorldToLocal",2,0x563EE80);
+    state.toScreen = api.FindVerified(camera,"WorldToScreenPoint",1,0x4EDD5C0);
+    Guard(camera,"get_pixelRect",0,0x4EDFAB0); Guard(camera,"get_targetTexture",0,0x4EE0B60);
+    Guard(api.Class(EngineAssembly,"UnityEngine","Renderer"),"get_bounds",0,0x4F18AD0);
+    state.toLocal = api.FindVerified(api.Class(UiAssembly,UiSpace,"VisualElementExtensions"),"WorldToLocal",2,0x5197A50);
     auto screen = api.Class(EngineAssembly,"UnityEngine","Screen");
-    state.screenWidth = api.FindVerified(screen,"get_width",0,0x53BB840);
-    state.screenHeight = api.FindVerified(screen,"get_height",0,0x53BB5D0);
-    state.layerServiceClass = api.Class("Core.dll","","gmo");
-    state.layerRootClass = api.Class("Core.dll","","gmy");
+    state.screenWidth = api.FindVerified(screen,"get_width",0,0x4F1A910);
+    state.screenHeight = api.FindVerified(screen,"get_height",0,0x4F1A6A0);
+    state.layerServiceClass = api.Class("Core.dll","","gpm");
+    // gpm.ebrh is declared as a plain VisualElement (no dedicated class any more):
+    // the host is recognized by being an element, the service's field and the
+    // document's child.
+    state.layerRootClass = ui;
     state.widgetClass = api.Class("Core.dll","Core.UILogic.Components","MagneticDragWindow");
     state.installed = true;
 }
@@ -316,16 +319,16 @@ UiFrame BeginGlowUi(uint64_t nowMs) {
         Ref document(api.Invoke(state.rootGetter,nullptr));
         Ref panel(document.get() ? api.Call(document.get(),"get_panel") : nullptr);
         Ref panelRoot(panel.get() ? api.Call(panel.get(),"get_visualTree") : nullptr);
-        Ref cameraService(module->FindService("fpk"));
+        Ref cameraService(module->FindService("fro"));
         frame.reason = "document-or-camera-service";
         if (!panelRoot.get() || !cameraService.get() || !api.class_is_assignable_from(state.cameraServiceClass,api.object_get_class(cameraService.get()))) {
             ResetGlowUi(); return frame;
         }
         frame.reason = "hud-layer-unavailable";
-        Ref layerService(module->FindService("fqp"));
+        Ref layerService(module->FindService("fss"));
         if (!layerService.get() || api.object_get_class(layerService.get()) != state.layerServiceClass) { ResetGlowUi(); return frame; }
-        Ref layers(api.Field(layerService.get(),"dzrv"));
-        if (!layers.get() || api.object_get_class(layers.get()) != state.layerRootClass ||
+        Ref layers(api.Field(layerService.get(),"ebrh"));
+        if (!layers.get() || !api.class_is_assignable_from(state.layerRootClass,api.object_get_class(layers.get())) ||
             api.Call(layers.get(),"get_parent") != document.get() || api.Call(layers.get(),"get_panel") != panel.get()) {
             ResetGlowUi(); return frame;
         }

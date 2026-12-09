@@ -20,7 +20,7 @@ void Check(bool value, const char* text) { if (!value) throw std::runtime_error(
 struct Class { std::string name; };
 struct MethodInfo { std::string name; int argc; };
 struct Object {
-    alignas(16) std::array<unsigned char, 0x400> bytes{};
+    alignas(16) std::array<unsigned char, 0x500> bytes{};
     Class* klass{};
     int64_t value=0;
     int flags=9, countOverride=-1, cursor=0, npcId=0, flagTests=0;
@@ -73,10 +73,10 @@ Api api{};
 Klass Api::Class(const char*,const char*,const char* name) const { return fake::Type(name); }
 Method Api::FindVerified(Klass,const char* name,int argc,uintptr_t rva) const {
     static const std::map<std::string,uintptr_t> expected={
-        {"baml",0x19508F0},{"bamm",0x1950980},{"bajh",0x193DFF0},{"bajs",0x193E4A0},
-        {"baks",0x193EEE0},{"bakd",0x193E900},{"bajy",0x193E710},{"vkq",0x2723DF0},{"zzm",0x19208B0},
-        {"qfv",0x25D6060},{"rgq",0x25DDB50},{"dayr",0x77C3D0},{"op_Implicit",0x5400970},
-        {"get_enabled",0x53B9AE0},{"get_gameObject",0x53F14E0},{"get_activeInHierarchy",0x53F9860}};
+        {"bbcp",0x19C0EE0},{"bbcq",0x19C0F70},{"bazl",0x19BB800},{"bazw",0x19BBCB0},
+        {"bbaw",0x19BC6F0},{"bbah",0x19BC110},{"bbac",0x19BBF20},{"vxf",0x27D7360},{"bapz",0x197B940},
+        {"qnz",0x16BFAC0},{"rqk",0x2694790},{"dcku",0x75B4A0},{"op_Implicit",0x4F5F560},
+        {"get_enabled",0x4F18BB0},{"get_gameObject",0x4F500B0},{"get_activeInHierarchy",0x4F58540}};
     fake::Check(expected.at(name)==rva,"Unexpected glow method RVA");
     auto value=std::make_unique<fake::MethodInfo>(fake::MethodInfo{name,argc});
     auto result=value.get(); fake::methods.push_back(std::move(value)); return result;
@@ -105,30 +105,30 @@ Obj Api::Invoke(Method method,Obj self,std::initializer_list<void*> args) const 
     fake::Check(static_cast<int>(p.size())==m.argc,"Glow method arity mismatch");
     if(m.name=="op_Implicit") return fake::Box(p[0] && fake::Get(p[0]).exists);
     auto& object=fake::Get(self);
-    if(m.name=="baml") { if(fake::failList) throw std::runtime_error("Roster failed"); return self; }
-    if(m.name=="bajh") return fake::Box(object.value);
-    if(m.name=="bajs") { int flag=*static_cast<int*>(p[0]); ++object.flagTests; return fake::Box((object.flags&flag)==flag); }
-    if(m.name=="bakd") {
+    if(m.name=="bbcp") { if(fake::failList) throw std::runtime_error("Roster failed"); return self; }
+    if(m.name=="bazl") return fake::Box(object.value);
+    if(m.name=="bazw") { int flag=*static_cast<int*>(p[0]); ++object.flagTests; return fake::Box((object.flags&flag)==flag); }
+    if(m.name=="bbah") {
         fake::Check(*static_cast<int*>(p[0])==3,"Unexpected alive key");
         *static_cast<bool*>(p[1])=object.alive; return fake::Box(object.aliveKnown);
     }
-    if(m.name=="bajy") {
+    if(m.name=="bbac") {
         fake::Check(*static_cast<int*>(p[0])==2,"Unexpected visibility key");
         *static_cast<int8_t*>(p[1])=object.visibility; return fake::Box(object.visibilityKnown);
     }
-    if(m.name=="baks") {
+    if(m.name=="bbaw") {
         fake::Check(*static_cast<int*>(p[0])==15,"NPC identification must use native NPC data key");
         *static_cast<int*>(p[1])=object.npcId; return fake::Box(object.npcId!=0);
     }
-    if(m.name=="bamm" || m.name=="zzm" || m.name=="vkq") {
+    if(m.name=="bbcq" || m.name=="bapz" || m.name=="vxf") {
         auto found=object.byId.find(*static_cast<int64_t*>(p[0]));
         Obj result=found==object.byId.end()?nullptr:found->second;
-        if(m.name=="vkq") return result;
+        if(m.name=="vxf") return result;
         *static_cast<Obj*>(p[1])=result; return fake::Box(result!=nullptr);
     }
-    if(m.name=="qfv") return fake::Box(Read<bool>(self,0x382));
-    if(m.name=="rgq") return fake::Box(Read<float>(self,0x384));
-    if(m.name=="dayr") return self;
+    if(m.name=="qnz") return fake::Box(Read<bool>(self,0x382));
+    if(m.name=="rqk") return fake::Box(Read<float>(self,0x384));
+    if(m.name=="dcku") return self;
     if(m.name=="get_enabled") return fake::Box(object.enabled);
     if(m.name=="get_activeInHierarchy") return fake::Box(object.active);
     if(m.name=="get_gameObject") return object.gameObject;
@@ -145,7 +145,7 @@ Features::RoleplayIdentity Features::ReadRoleplayIdentity() const {
 }
 bool Module::InCombat() const { return servicesReady && fight.get() && managed::Read<bool>(fight.get(),0xB0); }
 managed::Obj Module::FindService(const char* name) const {
-    return std::string(name)=="fso"?fake::currentInfo:fake::currentWorld;
+    return std::string(name)=="fus"?fake::currentInfo:fake::currentWorld;
 }
 void Log(const std::string& text) { fake::logs.push_back(text); }
 
@@ -157,8 +157,8 @@ struct Fixture {
     explicit Fixture(bool combat=true) {
         module=&state; state.servicesReady=true; onItem={}; failList=false; logs.clear(); enumerators=disposed=0;
         state.features=std::make_unique<Features>(); identity={}; identityThrows=false; identityReads=0;
-        state.compositor.reset(Make("Compositor")); state.creatures.reset(Make("exf")); state.fight.reset(Make("fxc"));
-        services=Make("fsm"); context=Make("fyb"); rendered=Make("fxw"); info=Make("evv"); world=Make(combat?"ebm":"eun");
+        state.compositor.reset(Make("Compositor")); state.creatures.reset(Make("eze")); state.fight.reset(Make("fzl"));
+        services=Make("fuq"); context=Make("gal"); rendered=Make("gaf"); info=Make("exu"); world=Make(combat?"edh":"ewm");
         Put(state.creatures.get(),0x10,services); Put(state.fight.get(),0xB0,combat); Put(state.fight.get(),0x18,context);
         Put(context,0x58,info); Put(context,0x68,rendered); Put(rendered,0x150,world); Put(rendered,0x20,services);
         Put(world,0x20,services); currentInfo=info; currentWorld=world;
@@ -170,17 +170,17 @@ struct Fixture {
     }
     Obj Part(Obj root=nullptr) {
         auto entity=Make("AnimatedEntity"), animator=Make("Animator2D"), renderer=Make("MeshRenderer");
-        Put(entity,0x1A8,root?root:entity); Put(entity,0x398,services); Put(entity,0xA8,animator); Put(entity,0x1E8,renderer);
+        Put(entity,0x1B8,root?root:entity); Put(entity,0x408,services); Put(entity,0xA8,animator); Put(entity,0x230,renderer);
         Put(entity,0x382,true); Put(entity,0x384,1.0f); Put(animator,0x40,1.0f);
         Get(renderer).gameObject=Make("GameObject"); return entity;
     }
     Obj Add(int64_t id) {
         auto data=Make("EntityInfo"); Get(data).value=id; Get(data).flags=state.InCombat()?9:10;
         Get(info).items.push_back(data); Get(info).byId[id]=data;
-        auto entity=Part(); Put(entity,0x1C8,id); Get(world).byId[id]=entity; return entity;
+        auto entity=Part(); Put(entity,0x210,id); Get(world).byId[id]=entity; return entity;
     }
     Object& Data(int64_t id) { return Get(Get(info).byId.at(id)); }
-    // A roleplay player character: 2 | 4 (gwr.bmni), 0x40 (gwr.bmot) and the player flag 0x80 (gwo.bmni).
+    // A roleplay player character: 2 | 4 (gzq.bnim), 0x40 (gzq.bnjx) and the player flag 0x80 (gzn.bnim).
     Obj AddPlayer(int64_t id, int flags=0xC6) { auto entity=Add(id); Data(id).flags=flags; return entity; }
 };
 using monsterGlow::GlowCategory;
@@ -352,11 +352,11 @@ void ActualRendering() {
     auto hidden=f.Add(2); Put(hidden,0x382,false);
     auto faded=f.Add(3); Put(faded,0x384,0.5f);
     auto alpha=f.Add(4); Put(Read<Obj>(alpha,0xA8),0x40,0.0f);
-    auto disabled=f.Add(5); Get(Read<Obj>(disabled,0x1E8)).enabled=false;
-    auto inactive=f.Add(6); Get(Get(Read<Obj>(inactive,0x1E8)).gameObject).active=false;
+    auto disabled=f.Add(5); Get(Read<Obj>(disabled,0x230)).enabled=false;
+    auto inactive=f.Add(6); Get(Get(Read<Obj>(inactive,0x230)).gameObject).active=false;
     auto destroyed=f.Add(7); Get(Read<Obj>(destroyed,0xA8)).exists=false;
-    auto foreign=f.Add(8); Put(foreign,0x398,Make("OtherServices"));
-    auto mismatch=f.Add(9); Put(mismatch,0x1C8,int64_t{10});
+    auto foreign=f.Add(8); Put(foreign,0x408,Make("OtherServices"));
+    auto mismatch=f.Add(9); Put(mismatch,0x210,int64_t{10});
     auto invalidAlpha=f.Add(10); Put(Read<Obj>(invalidAlpha,0xA8),0x40,std::numeric_limits<float>::quiet_NaN());
     auto result=monsterGlow::ReadEntities();
     Check(result.valid && result.targets.size()==2 && result.targets[0].id==1 && result.targets[1].id==3,
@@ -415,16 +415,16 @@ void MountedParts() {
     auto visible=f.Part(entity), hidden=f.Part(entity), faded=f.Part(entity), tinted=f.Part(entity);
     auto hiddenDescendant=f.Part(entity), foreign=f.Part(entity), wrongRoot=f.Part();
     Put(hidden,0x382,false); Put(faded,0x384,0.4f); Put(Read<Obj>(tinted,0xA8),0x40,0.4f);
-    Put(foreign,0x398,Make("OtherServices"));
+    Put(foreign,0x408,Make("OtherServices"));
     Get(hidden).items.push_back(hiddenDescendant);
     Get(entity).items={visible,hidden,faded,tinted,foreign,wrongRoot,Make("UnknownAnimatedSubclass"),nullptr};
     auto result=monsterGlow::ReadEntities();
     Check(result.valid && result.targets.size()==1 && result.targets[0].renderers.size()==4,
         "Visible translucent parts must pass; hidden mounted parts and descendants must stay excluded");
-    Check(result.targets[0].renderers[0].get()==Read<Obj>(entity,0x1E8) &&
-        result.targets[0].renderers[1].get()==Read<Obj>(visible,0x1E8) &&
-        result.targets[0].renderers[2].get()==Read<Obj>(faded,0x1E8) &&
-        result.targets[0].renderers[3].get()==Read<Obj>(tinted,0x1E8),"Wrong composite source renderer identity");
+    Check(result.targets[0].renderers[0].get()==Read<Obj>(entity,0x230) &&
+        result.targets[0].renderers[1].get()==Read<Obj>(visible,0x230) &&
+        result.targets[0].renderers[2].get()==Read<Obj>(faded,0x230) &&
+        result.targets[0].renderers[3].get()==Read<Obj>(tinted,0x230),"Wrong composite source renderer identity");
 }
 void MalformedChildren() {
     {

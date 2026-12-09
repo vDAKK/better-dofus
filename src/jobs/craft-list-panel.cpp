@@ -352,7 +352,7 @@ Obj Root() {
 }
 bool Current() {
     return Session() && state.window.get() && !state.cleanup && state.cached.get() == module->cached.get() &&
-        state.compositor.get() == module->compositor.get() && state.dependencies.get() == module->FindService("fpt") &&
+        state.compositor.get() == module->compositor.get() && state.dependencies.get() == module->FindService("frw") &&
         api.Call(state.window.get(), "get_parent") == state.root.get() && api.Call(state.window.get(), "get_panel");
 }
 void Retain(const char* field) {
@@ -362,12 +362,12 @@ void Retain(const char* field) {
     for (int i = 0; i < count; ++i) state.manipulators.emplace_back(api.Call(items.get(), "get_Item", {&i}));
 }
 void Create(Obj root) {
-    state.root.reset(root); state.dependencies.reset(module->FindService("fpt"));
-    if (!state.dependencies.get() || api.object_get_class(state.dependencies.get()) != api.Class("Core.dll", "", "goc"))
+    state.root.reset(root); state.dependencies.reset(module->FindService("frw"));
+    if (!state.dependencies.get() || api.object_get_class(state.dependencies.get()) != api.Class("Core.dll", "", "gqy"))
         throw std::runtime_error("Craft list native dependencies unavailable");
-    state.cached.reset(api.Call(state.dependencies.get(), "bfri")); state.compositor.reset(module->compositor.get());
-    Ref input(api.Call(state.dependencies.get(), "bfre"));
-    if (state.cached.get() != module->cached.get() || !input.get() || api.object_get_class(input.get()) != api.Class("Core.dll", "", "eqo"))
+    state.cached.reset(api.Call(state.dependencies.get(), "bghz")); state.compositor.reset(module->compositor.get());
+    Ref input(api.Call(state.dependencies.get(), "bghv"));
+    if (state.cached.get() != module->cached.get() || !input.get() || api.object_get_class(input.get()) != api.Class("Core.dll", "", "esm"))
         throw std::runtime_error("Craft list native session mismatch");
     state.window.reset(api.New(api.Class("Core.dll", "Core.UILogic.Components", "MagneticDragWindow")));
     Text(state.window.get(), "", "set_name"); Text(state.window.get(), "Liste de crafts", "set_headerTitle");
@@ -388,7 +388,7 @@ void Create(Obj root) {
     Ref draggers(api.Field(state.window.get(), "m_registeredElementDraggers"));
     state.dragger.reset(api.Call(draggers.get(), "get_Item", {state.header.get()}));
     Retain("m_elementDraggers"); Retain("m_resizerList");
-    const char* getters[] = {"ydf", "ydh", "ydj", "ydl"};
+    const char* getters[] = {"yta", "ytc", "yte", "ytg"};
     for (size_t i = 0; i < 4; ++i) state.inputEvents[i].reset(api.Call(input.get(), getters[i]));
     api.Call(state.window.get(), "Init", {state.dependencies.get()});
     Ref content(toolsUi::ScrollBody(state.window.get(), root, true));
@@ -497,20 +497,20 @@ void InstallCraftList() {
         if (!soul::PanelReady()) throw std::runtime_error("Soul panel unavailable");
         if (!nativeClick::Available()) throw std::runtime_error("Native click unavailable");
         if (!toolsUi::Available()) throw std::runtime_error("Tool panels unavailable");
-        unsubscribe = api.FindVerified(api.Class("Core.dll", "Core.Engine.Inputs.Events", "InputCustomEvent"), "UnSubscribe", 1, 0x20E65D0);
-        createItem = api.FindVerified(api.Class("Core.dll", "", "mc"), "ohc", 5, 0x2935200);
-        selectMessage = api.Class("Core.dll", "", "bjy");
-        api.FindVerified(selectMessage, ".ctor", 1, 0x26301C0);
+        unsubscribe = api.FindVerified(api.Class("Core.dll", "Core.Engine.Inputs.Events", "InputCustomEvent"), "UnSubscribe", 1, 0x2180C60);
+        createItem = api.FindVerified(api.Class("Core.dll", "", "me"), "ony", 5, 0x2B0C110);
+        selectMessage = api.Class("Core.dll", "", "bko");
+        api.FindVerified(selectMessage, ".ctor", 1, 0x26CCEB0);
         const auto buy = api.Class("Core.dll", "Core.UILogic.TradeCenter.Buy", "AuctionHouseBuy");
-        selectFromRecipe = api.FindVerified(buy, "OnBidHouseSelectItemFromRecipe", 1, 0x28797F0);
+        selectFromRecipe = api.FindVerified(buy, "OnBidHouseSelectItemFromRecipe", 1, 0x29427F0);
         const auto checkbox = api.Class("Core.dll", Figma, "CheckboxCustom");
-        api.FindVerified(checkbox, "get_value", 0, 0x16F6A40);
-        api.FindVerified(checkbox, "set_value", 1, 0x16F7060);
-        addManipulator = api.FindVerified(api.Class(Ui, UiSpace, "VisualElementExtensions"), "AddManipulator", 2, 0x563CDD0);
+        api.FindVerified(checkbox, "get_value", 0, 0x177C6C0);
+        api.FindVerified(checkbox, "set_value", 1, 0x177CCE0);
+        addManipulator = api.FindVerified(api.Class(Ui, UiSpace, "VisualElementExtensions"), "AddManipulator", 2, 0x51959A0);
         clickableClass = api.Class("Core.dll", Figma, "ExtendedClickable");
-        clickableCtor = api.FindVerified(clickableClass, ".ctor", 1, 0x171D260); // ExtendedClickable(Action), not (Action<EventBase>)
-        AddHook(api.FindVerified(buy, "OnEnable", 0, 0x287AAD0), 0x287AAD0, reinterpret_cast<void*>(&EnableHook), reinterpret_cast<void**>(&originalEnable));
-        AddHook(api.FindVerified(buy, "OnDisable", 0, 0x287A750), 0x287A750, reinterpret_cast<void*>(&DisableHook), reinterpret_cast<void**>(&originalDisable));
+        clickableCtor = api.FindVerified(clickableClass, ".ctor", 1, 0x17B1B40); // ExtendedClickable(Action), not (Action<EventBase>)
+        AddHook(api.FindVerified(buy, "OnEnable", 0, 0x2943AE0), 0x2943AE0, reinterpret_cast<void*>(&EnableHook), reinterpret_cast<void**>(&originalEnable));
+        AddHook(api.FindVerified(buy, "OnDisable", 0, 0x2943760), 0x2943760, reinterpret_cast<void*>(&DisableHook), reinterpret_cast<void**>(&originalDisable));
         if (!module->settingsPath.empty()) dataPath = craftList::DataPath(module->settingsPath);
         Reload();
         soul::SetAuxiliaryPanelAction(Action); nativeClick::AddHandler(Action);
@@ -535,7 +535,7 @@ void RestoreCraftList() {
         if (state.header.get() && api.Value<bool>(api.Invoke(api.Find(mouse, "HasMouseCapture", 1), nullptr, {state.header.get()}))) {
             *static_cast<bool*>(api.FieldAddress(state.dragger.get(), "m_active")) = false;
             api.Invoke(api.Find(mouse, "ReleaseMouse", 1), nullptr, {state.header.get()});
-            reinterpret_cast<void (*)(bool, Method)>(api.NativeAt(0x165F920))(false, nullptr);
+            reinterpret_cast<void (*)(bool, Method)>(api.NativeAt(0x16C52A0))(false, nullptr);
         }
         if (state.dragger.get()) api.Call(state.dragger.get(), "RemoveSnapPreview");
         bool locked = true; int none = 0;

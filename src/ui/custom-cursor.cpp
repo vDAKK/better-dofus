@@ -20,11 +20,11 @@ constexpr const char* CoreImage = "UnityEngine.CoreModule.dll";
 constexpr const char* UiImage = "UnityEngine.UIElementsModule.dll";
 constexpr const char* UiSpace = "UnityEngine.UIElements";
 // DofusCursor.UpdateCursorTexture stores its decision in m_currentCursor, then
-// calls ApplyCursor here (0x27C8F9C); every path of ApplyCursor ends with a
-// tail jump to UnityEngine.Cursor.SetCursor (0x27C7159). A DofusCursor request
+// calls ApplyCursor here (0x28A7AEC); every path of ApplyCursor ends with a
+// tail jump to UnityEngine.Cursor.SetCursor (0x28A5919). A DofusCursor request
 // thus reaches SetCursor with the return address after that 5-byte call. Both
 // sites are guarded.
-constexpr uintptr_t ApplyCursorCall = 0x27C8F9C, ApplyCursorJump = 0x27C7159;
+constexpr uintptr_t ApplyCursorCall = 0x28A7AEC, ApplyCursorJump = 0x28A5919;
 constexpr uintptr_t ApplyCursorReturn = ApplyCursorCall + 5;
 // TextureFormat.RGBA32; HideFlags.DontUnloadUnusedAsset (the game unloads its
 // unused assets: never the mod's cursors); CursorMode.Auto (a Windows cursor,
@@ -311,7 +311,7 @@ void SetCursorHook(Obj texture, Vector2 hotspot, int32_t mode, Method method);
 void Install() {
     // Required: the game's requests and their refresh, the textures.
     n.dofusCursor = api.Class("Core.dll", "Core.UILogic", "DofusCursor");
-    n.update = api.FindVerified(n.dofusCursor, "UpdateCursorTexture", 0, 0x27C8D20);
+    n.update = api.FindVerified(n.dofusCursor, "UpdateCursorTexture", 0, 0x28A7870);
     RequireField(n.dofusCursor, "m_currentCursor", 0x8);
     n.currentCursor = api.class_get_field_from_name(n.dofusCursor, "m_currentCursor");
     api.NativeAt(ApplyCursorCall);
@@ -321,14 +321,14 @@ void Install() {
     n.type = RequireField(n.cursor, "cursorType", 0x18);
     n.state = RequireField(n.cursor, "cursorState", 0x20);
     n.texture = api.Class(CoreImage, "UnityEngine", "Texture2D");
-    n.textureCtor = api.FindVerified(n.texture, ".ctor", 5, 0x53D8600); // (width, height, format, mipChain, linear)
-    n.loadRaw = api.FindVerified(n.texture, "LoadRawTextureData", 2, 0x53D5CA0); // (IntPtr, Int32)
-    n.apply = api.FindVerified(n.texture, "Apply", 2, 0x53D34C0); // (updateMipmaps, makeNoLongerReadable)
+    n.textureCtor = api.FindVerified(n.texture, ".ctor", 5, 0x4F37330); // (width, height, format, mipChain, linear)
+    n.loadRaw = api.FindVerified(n.texture, "LoadRawTextureData", 2, 0x4F349D0); // (IntPtr, Int32)
+    n.apply = api.FindVerified(n.texture, "Apply", 2, 0x4F321F0); // (updateMipmaps, makeNoLongerReadable)
     n.object = api.Class(CoreImage, "UnityEngine", "Object");
-    n.hideFlags = api.FindVerified(n.object, "set_hideFlags", 1, 0x5400B40);
-    n.destroy = api.FindVerified(n.object, "Destroy", 1, 0x53FD680);
+    n.hideFlags = api.FindVerified(n.object, "set_hideFlags", 1, 0x4F5F730);
+    n.destroy = api.FindVerified(n.object, "Destroy", 1, 0x4F5C270);
     n.cachedPtr = RequireField(n.object, "m_CachedPtr", 0x10);
-    n.setCursor = api.FindVerified(api.Class(CoreImage, "UnityEngine", "Cursor"), "SetCursor", 3, 0x53C9CD0);
+    n.setCursor = api.FindVerified(api.Class(CoreImage, "UnityEngine", "Cursor"), "SetCursor", 3, 0x4F28CC0);
     // Optional: the UIDocument's root and the parents, then the text cursor over
     // the inputs the game does not mark (the chat, the searches: every input is
     // a TextField) and the theme's colours; the closed hand while an item is
@@ -336,37 +336,37 @@ void Install() {
     bool ui = false;
     Optional("ui", ui, [] {
         n.element = api.Class(UiImage, UiSpace, "VisualElement");
-        n.parent = api.FindVerified(n.element, "get_parent", 0, 0x55BE960);
-        n.documentRoot = api.FindVerified(api.Class("Core.dll", "", "pq"), "pbs", 0, 0x2E5A350);
+        n.parent = api.FindVerified(n.element, "get_parent", 0, 0x5117590);
+        n.documentRoot = api.FindVerified(api.Class("Core.dll", "", "pv"), "piw", 0, 0x2EFE6F0);
     });
     if (ui) {
         Optional("text", n.textHover, [] {
-            n.panelOf = api.FindVerified(n.element, "get_panel", 0, 0x55BE950);
-            n.enabled = api.FindVerified(n.element, "get_enabledInHierarchy", 0, 0x55BD6D0);
+            n.panelOf = api.FindVerified(n.element, "get_panel", 0, 0x5117580);
+            n.enabled = api.FindVerified(n.element, "get_enabledInHierarchy", 0, 0x5116300);
             n.panel = api.Class(UiImage, UiSpace, "BaseVisualElementPanel");
-            n.topElement = api.FindVerified(n.panel, "GetTopElementUnderPointer", 1, 0x576B7A0);
+            n.topElement = api.FindVerified(n.panel, "GetTopElementUnderPointer", 1, 0x52C43F0);
             n.textField = api.Class(UiImage, UiSpace, "TextField");
         });
         Optional("theme", n.theme, [] {
-            n.customStyle = api.FindVerified(n.element, "get_customStyle", 0, 0x55BD410);
+            n.customStyle = api.FindVerified(n.element, "get_customStyle", 0, 0x5116040);
             n.styleAccess = api.NestedClass(n.element, "CustomStyleAccess");
-            n.readColor = api.FindVerified(n.styleAccess, "TryGetValue", 2, 0x55C4490); // (CustomStyleProperty<Color>, out Color)
+            n.readColor = api.FindVerified(n.styleAccess, "TryGetValue", 2, 0x511D0C0); // (CustomStyleProperty<Color>, out Color)
         });
     }
     // Any game theme's colours without the UI (1.18.1), as the game's own
-    // theme service (eqr.yvk) reads them. Without them, a theme's colours are
+    // theme service (esp.zlh) reads them. Without them, a theme's colours are
     // the panel's while the game shows that theme, the Standard theme's otherwise.
     Optional("figma", n.figma, [] {
         n.figmaStyles = api.Class("Core.dll", "Core.UILogic.Figma.ScriptableObject.Script", "FigmaStylesScriptableObject");
-        n.figmaInstance = api.FindVerified(n.figmaStyles, "GetInstance", 0, 0x2C6D9F0);
-        n.figmaColor = api.FindVerified(n.figmaStyles, "GetColorByVarName", 2, 0x2C6D7E0); // (ThemeEnum, String)
+        n.figmaInstance = api.FindVerified(n.figmaStyles, "GetInstance", 0, 0x2D5E5B0);
+        n.figmaColor = api.FindVerified(n.figmaStyles, "GetColorByVarName", 2, 0x2D5E3A0); // (ThemeEnum, String)
     });
     Optional("drag", n.drag, [] {
         n.dragService = api.Class("Core.dll", "Core.UILogic.Components.DragAndDrop", "DragAndDropService");
         n.dragging = RequireField(n.dragService, "<isDragging>k__BackingField", 0x10);
     });
     // Last of the game's: once applied, SetCursor's bytes no longer match its guard.
-    AddHook(n.setCursor, 0x53C9CD0, reinterpret_cast<void*>(SetCursorHook), reinterpret_cast<void**>(&originalSetCursor));
+    AddHook(n.setCursor, 0x4F28CC0, reinterpret_cast<void*>(SetCursorHook), reinterpret_cast<void**>(&originalSetCursor));
     // Optional, once the detour exists (never without it): the player loads the
     // mod's cursors at their own size, its loading checked first
     // (custom-cursor-player.hpp). Without it, they keep Windows' size.
@@ -706,7 +706,7 @@ void CheckTextures() {
 }
 
 // ------------------------------------------------------- the frame's inputs
-// pq.pbs, the UIDocument's root (it throws before any UIDocument exists), and
+// pv.piw, the UIDocument's root (it throws before any UIDocument exists), and
 // its panel.
 void FindPanel() {
     try {
@@ -733,7 +733,7 @@ void FindPanel() {
 void FindDrag() {
     if (!module->servicesReady) return;
     try {
-        const Obj service = module->FindService("fqa");
+        const Obj service = module->FindService("fsd");
         if (!service || api.object_get_class(service) != n.dragService) return;
         s.drag.reset(service);
         Log("CUSTOM_CURSOR_DRAG_SERVICE found");

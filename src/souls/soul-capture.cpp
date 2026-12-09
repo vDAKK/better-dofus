@@ -22,20 +22,20 @@ bool Flag(Obj entity, int flag) {
     return api.Value<bool>(api.Invoke(methods.flagsTest, entity, {&flag}));
 }
 CaptureState ReadCurrent(Obj fight, Obj cached, int64_t* participant = nullptr) {
-    if (!installed || !cached || !Is(fight, "fxc")) return CaptureState::Unknown;
+    if (!installed || !cached || !Is(fight, "fzl")) return CaptureState::Unknown;
     if (!api.Value<bool>(api.Invoke(methods.inCombat, fight))) return CaptureState::Unknown;
     Ref information(api.Invoke(methods.information, fight));
-    if (!Is(information.get(), "fxj") ||
+    if (!Is(information.get(), "fzs") ||
         api.Value<int>(api.Invoke(methods.phase, information.get())) != 2 ||
         (api.Value<uint32_t>(api.Invoke(methods.flags, information.get())) & 8) != 0)
         return CaptureState::Unknown;
 
     Ref context(Read<Obj>(fight, 0x18));
-    if (!Is(context.get(), "fyb")) return CaptureState::Unknown;
+    if (!Is(context.get(), "gal")) return CaptureState::Unknown;
     Ref character(Read<Obj>(context.get(), 0xF0)), entities(Read<Obj>(context.get(), 0x58));
     Ref stateService(Read<Obj>(context.get(), 0x60));
-    if (!Is(character.get(), "esg") || !Is(entities.get(), "evv") ||
-        !Is(stateService.get(), "ebs") || !Read<Obj>(character.get(), 0x128) ||
+    if (!Is(character.get(), "eue") || !Is(entities.get(), "exu") ||
+        !Is(stateService.get(), "edo") || !Read<Obj>(character.get(), 0x130) ||
         Read<Obj>(stateService.get(), 0x20) != context.get())
         return CaptureState::Unknown;
 
@@ -68,18 +68,18 @@ CaptureState ReadCurrent(Obj fight, Obj cached, int64_t* participant = nullptr) 
 
 void InstallCapture() {
     if (installed) return;
-    methods.inCombat = Verified("", "fxc", "bfzw", 0, 0x733FC0);
-    methods.information = Verified("", "fxc", "bfzz", 0, 0x11D9600);
-    methods.phase = Verified("", "fxj", "bhxx", 0, 0x947E00);
-    methods.flags = Verified("", "fxj", "bhxv", 0, 0x95BAC0);
-    methods.localId = Verified("", "esg", "zcx", 0, 0x18B07F0);
-    methods.findEntity = Verified("", "evv", "bamm", 2, 0x1950980);
+    methods.inCombat = Verified("", "fzl", "bgqu", 0, 0x716A80);
+    methods.information = Verified("", "fzl", "bgqx", 0, 0x11F72F0);
+    methods.phase = Verified("", "fzs", "bipx", 0, 0x93EA40);
+    methods.flags = Verified("", "fzs", "bipv", 0, 0x93EA20);
+    methods.localId = Verified("", "eue", "zta", 0, 0x1926D90);
+    methods.findEntity = Verified("", "exu", "bbcq", 2, 0x19C0F70);
     constexpr const char* entityNs = "Core.Services.Entities.EntityInformationServices";
-    methods.flagsTest = Verified(entityNs, "EntityInfo", "bajs", 1, 0x193E4A0);
-    methods.boolGet = Verified(entityNs, "EntityInfo", "bake", 1, 0x193E960);
-    methods.teamTryGet = Verified(entityNs, "EntityInfo", "bajy", 2, 0x193E710);
-    methods.currentState = Verified("", "ebs", "vpl", 0, 0x2738320);
-    methods.hasState = Verified("Core.Features.Fight.FightStates.State", "FightState", "vuk", 2, 0x2745940);
+    methods.flagsTest = Verified(entityNs, "EntityInfo", "bazw", 1, 0x19BBCB0);
+    methods.boolGet = Verified(entityNs, "EntityInfo", "bbai", 1, 0x19BC170);
+    methods.teamTryGet = Verified(entityNs, "EntityInfo", "bbac", 2, 0x19BBF20);
+    methods.currentState = Verified("", "edo", "wcj", 0, 0x27E9130);
+    methods.hasState = Verified("Core.Features.Fight.FightStates.State", "FightState", "wib", 2, 0x27FC050);
     installed = true;
 }
 

@@ -50,8 +50,8 @@ bool Npc(Obj info, bool combat) {
 }
 // A player character of the roleplay scene: roleplay 2 and player 0x80, as
 // « Apparence » tells a player (Features::Convert). The roleplay character
-// mapper gwo.bmni sets 0x80 (bts 7) over gwr.bmni's roleplay humanoid flags
-// (2 | 4, and 0x40 in gwr.bmot); NPCs (gwu, gww, gwx, gwz: 2), monster groups
+// mapper gzn.bnim sets 0x80 (bts 7) over gzq.bnim's roleplay humanoid flags
+// (2 | 4, and 0x40 in gzq.bnjx); NPCs (gwu, gww, gwx, gwz: 2), monster groups
 // (gwp: 0xA) and tax collectors (gwy: 0x22) never have it. A fighter (1), a
 // monster (8), a companion (0x10) or a tax collector (0x20) is never a player.
 bool Player(Obj info, bool combat) {
@@ -103,15 +103,15 @@ bool VisiblePart(Obj part, Obj root, Obj services, Ref& renderer, const char*& r
     rejectedAlpha = -1;
     reason = "part-type";
     if (!Is(part, methods.entity)) return false;
-    reason = "part-root"; if (Read<Obj>(part, 0x1A8) != root) return false;
-    reason = "part-services"; if (Read<Obj>(part, 0x398) != services) return false;
+    reason = "part-root"; if (Read<Obj>(part, 0x1B8) != root) return false;
+    reason = "part-services"; if (Read<Obj>(part, 0x408) != services) return false;
     reason = "part-hidden"; if (!api.Value<bool>(api.Invoke(methods.visible, part))) return false;
     reason = "part-alpha";
     rejectedAlpha = api.Value<float>(api.Invoke(methods.alpha, part));
     if (!VisibleOpacity(rejectedAlpha)) return false;
     rejectedAlpha = -1;
     Ref animator(Read<Obj>(part, 0xA8));
-    renderer.reset(Read<Obj>(part, 0x1E8));
+    renderer.reset(Read<Obj>(part, 0x230));
     reason = "animator-type"; if (!Is(animator.get(), methods.animator)) return false;
     reason = "renderer-type"; if (!Is(renderer.get(), methods.renderer)) return false;
     reason = "destroyed-source"; if (!Exists(animator.get()) || !Exists(renderer.get())) return false;
@@ -149,8 +149,8 @@ bool Collect(Obj root, Obj services, Target& target, const char*& lastRejected, 
             while (api.Value<bool>(api.Call(iterator.get(), "MoveNext"))) {
                 if (++count > MaxParts) { api.Call(iterator.get(), "Dispose"); return false; }
                 Ref child(api.Call(iterator.get(), "get_Current"));
-                if (!Is(child.get(), methods.entity) || Read<Obj>(child.get(), 0x1A8) != root ||
-                    Read<Obj>(child.get(), 0x398) != services || !parts.insert(child.get()).second) continue;
+                if (!Is(child.get(), methods.entity) || Read<Obj>(child.get(), 0x1B8) != root ||
+                    Read<Obj>(child.get(), 0x408) != services || !parts.insert(child.get()).second) continue;
                 if (parts.size() > MaxParts) { api.Call(iterator.get(), "Dispose"); return false; }
                 pending.push_back(std::move(child));
             }
@@ -167,37 +167,37 @@ bool Collect(Obj root, Obj services, Target& target, const char*& lastRejected, 
 void InstallEntities() {
     if (methods.installed) return;
     methods.information = api.Class("Core.dll", "Core.Services.Entities.EntityInformationServices", "EntityInfo");
-    methods.registry = api.Class("Core.dll", "", "evv");
+    methods.registry = api.Class("Core.dll", "", "exu");
     methods.entity = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
-    methods.creature = api.Class("Core.dll", "", "exf");
-    methods.fight = api.Class("Core.dll", "", "fxc");
-    methods.context = api.Class("Core.dll", "", "fyb");
-    methods.rendered = api.Class("Core.dll", "", "fxw");
-    methods.world = api.Class("Core.dll", "", "eun");
-    methods.combatRegistry = api.Class("Core.dll", "", "ebm");
+    methods.creature = api.Class("Core.dll", "", "eze");
+    methods.fight = api.Class("Core.dll", "", "fzl");
+    methods.context = api.Class("Core.dll", "", "gal");
+    methods.rendered = api.Class("Core.dll", "", "gaf");
+    methods.world = api.Class("Core.dll", "", "ewm");
+    methods.combatRegistry = api.Class("Core.dll", "", "edh");
     methods.animator = api.Class("Ankama.Animator2D.dll", "Ankama.Animations", "Animator2D");
     methods.renderer = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "MeshRenderer");
-    methods.list = Verify(methods.registry, "baml", 0, 0x19508F0);
-    methods.findInfo = Verify(methods.registry, "bamm", 2, 0x1950980);
-    methods.id = Verify(methods.information, "bajh", 0, 0x193DFF0);
-    methods.flag = Verify(methods.information, "bajs", 1, 0x193E4A0);
-    methods.boolTry = Verify(methods.information, "bakd", 2, 0x193E900);
-    methods.byteTry = Verify(methods.information, "bajy", 2, 0x193E710);
-    methods.intTry = Verify(methods.information, "baks", 2, 0x193EEE0);
-    methods.findFight = Verify(methods.combatRegistry, "vkq", 1, 0x2723DF0);
-    methods.findWorld = Verify(methods.world, "zzm", 2, 0x19208B0);
-    methods.visible = Verify(methods.entity, "qfv", 0, 0x25D6060);
-    methods.alpha = Verify(methods.entity, "rgq", 0, 0x25DDB50);
+    methods.list = Verify(methods.registry, "bbcp", 0, 0x19C0EE0);
+    methods.findInfo = Verify(methods.registry, "bbcq", 2, 0x19C0F70);
+    methods.id = Verify(methods.information, "bazl", 0, 0x19BB800);
+    methods.flag = Verify(methods.information, "bazw", 1, 0x19BBCB0);
+    methods.boolTry = Verify(methods.information, "bbah", 2, 0x19BC110);
+    methods.byteTry = Verify(methods.information, "bbac", 2, 0x19BBF20);
+    methods.intTry = Verify(methods.information, "bbaw", 2, 0x19BC6F0);
+    methods.findFight = Verify(methods.combatRegistry, "vxf", 1, 0x27D7360);
+    methods.findWorld = Verify(methods.world, "bapz", 2, 0x197B940);
+    methods.visible = Verify(methods.entity, "qnz", 0, 0x16BFAC0);
+    methods.alpha = Verify(methods.entity, "rqk", 0, 0x2694790);
     auto animated = api.Class("Ankama.Dofus.Core.Characters.dll", "CoreAnimated", "Animated");
-    methods.children = Verify(animated, "dayr", 0, 0x77C3D0);
+    methods.children = Verify(animated, "dcku", 0, 0x75B4A0);
     auto object = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Object");
     auto renderer = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Renderer");
     auto component = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Component");
     auto gameObject = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "GameObject");
-    methods.exists = Verify(object, "op_Implicit", 1, 0x5400970);
-    methods.enabled = Verify(renderer, "get_enabled", 0, 0x53B9AE0);
-    methods.gameObject = Verify(component, "get_gameObject", 0, 0x53F14E0);
-    methods.active = Verify(gameObject, "get_activeInHierarchy", 0, 0x53F9860);
+    methods.exists = Verify(object, "op_Implicit", 1, 0x4F5F560);
+    methods.enabled = Verify(renderer, "get_enabled", 0, 0x4F18BB0);
+    methods.gameObject = Verify(component, "get_gameObject", 0, 0x4F500B0);
+    methods.active = Verify(gameObject, "get_activeInHierarchy", 0, 0x4F58540);
     methods.installed = true;
 }
 
@@ -233,7 +233,7 @@ Snapshot ReadActors(bool monstersOnly) {
             result.reason = "fight-render-registry";
             if (!Is(owners.world.get(), methods.combatRegistry)) return result;
         } else {
-            owners.registry.reset(module->FindService("fso")); owners.world.reset(module->FindService("fsi"));
+            owners.registry.reset(module->FindService("fus")); owners.world.reset(module->FindService("fum"));
             result.reason = "roleplay-render-registry";
             if (!Is(owners.world.get(), methods.world)) return result;
         }
@@ -288,7 +288,7 @@ Snapshot ReadActors(bool monstersOnly) {
             if (!api.Value<bool>(api.Invoke(methods.findInfo, owners.registry.get(), {&id, &current})) ||
                 current != info) continue;
             Ref entity(owners.Find(id));
-            if (!Is(entity.get(), methods.entity) || Read<int64_t>(entity.get(), 0x1C8) != id ||
+            if (!Is(entity.get(), methods.entity) || Read<int64_t>(entity.get(), 0x210) != id ||
                 !roots.insert(entity.get()).second) continue;
             ++result.matchedRoots;
             Target target; target.id = id; target.category = candidate.category; target.entity = std::move(entity);

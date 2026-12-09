@@ -189,10 +189,10 @@ void* Api::NativeAt(uintptr_t expectedRva) const {
 void Api::WaitForInitialization() const {
     // Exact-version Runtime::Init counter and final lock release, verified in the
     // saved binary. domain_get is a lazy allocator and cannot serve as a probe.
-    NativeAt(0x59D710);
-    NativeAt(0x59E80E);
-    const auto count = reinterpret_cast<volatile const LONG*>(gameBase + 0x712D760);
-    const auto lock = reinterpret_cast<volatile const LONG*>(gameBase + 0x712D710);
+    NativeAt(0x57FBC0);
+    NativeAt(0x580CBE);
+    const auto count = reinterpret_cast<volatile const LONG*>(gameBase + 0x6ADBD40);
+    const auto lock = reinterpret_cast<volatile const LONG*>(gameBase + 0x6ADBCF0);
     const auto deadline = GetTickCount64() + 180000;
     while (*count <= 0 || *lock != 0) {
         if (GetTickCount64() >= deadline) throw std::runtime_error("IL2CPP initialization did not complete within three minutes");
@@ -200,7 +200,7 @@ void Api::WaitForInitialization() const {
     }
 }
 void Api::SelfTest() const {
-    auto klass = Class("Core.dll", "", "exf");
+    auto klass = Class("Core.dll", "", "eze");
     auto reflected = type_get_object(class_get_type(klass));
     if (!reflected) throw std::runtime_error("Reflection type is unavailable");
     Ref reference(reflected);
@@ -208,7 +208,7 @@ void Api::SelfTest() const {
     Ref moved(std::move(reference));
     if (reference.get() || moved.get() != reflected) throw std::runtime_error("GC handle ownership check failed");
     Ref name(Call(moved.get(), "get_Name"));
-    if (String(name.get()) != "exf") throw std::runtime_error("Managed reflection invocation failed; no hooks enabled");
+    if (String(name.get()) != "eze") throw std::runtime_error("Managed reflection invocation failed; no hooks enabled");
     // Exercise the native inline-value field API before installing any hooks.
     // Bounds/Vector3 are private math values here, never game objects or UI.
     struct Vector3 { float x, y, z; };

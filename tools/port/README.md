@@ -57,3 +57,23 @@ the version or the layouts it looks for change, and its offsets must then be upd
 
 Field offsets: `port_check.py` compares them with the dump, but a name found only in
 a generic class has no fixed offset there, so those stay warnings to read.
+
+## When the game renames everything (a major update)
+
+A minor update moves addresses and keeps the names. A major one (3.8) also gives
+every obfuscated class, method and field a new name, changes layouts and the number
+of handler copies. `port_map.py` then proposes wrong pairs for short names: its
+result is only a starting point. What these tools do not see, and what must be
+done by hand before step 6:
+
+- Names: translate each obfuscated literal with its class, not alone. Members of a
+  class are declared in the same order in both builds; an equal function size is a
+  strong confirmation, an equal 16-byte prologue is not.
+- Composite keys in the tests (`"class.method"`, `"class..ctor"`, `"FindService:x"`,
+  `"class.<field>k__BackingField"`) and addresses with a `u` suffix.
+- Bare field offsets (`Read<T>(object, 0x...)`, offset constants, the tests’ fake
+  objects): no tool checks them. Compare the layout of every class they read.
+- Protocol messages can gain or reorder fields. When a field cannot be identified
+  with certainty, turn its part off (it logs its `..._DISABLED` line) rather than
+  read a guessed offset.
+- Comments quoting names, addresses or offsets.

@@ -1,6 +1,6 @@
 #include "social/party-travel-widget.hpp"
 #include "social/party-slot-layout.hpp"
-#include "travel/chat-travel.hpp"
+#include "travel/game-travel.hpp"
 #include "core/module.hpp"
 #include "appearance/features.hpp"
 #include "ui/options-ui.hpp"
@@ -28,13 +28,14 @@ std::unordered_map<GCHandle, Obj> handles;
 std::unordered_map<std::string, Obj> services;
 std::unordered_map<int64_t, Obj> maps;
 std::unordered_map<int, Obj> subAreas;
-std::set<std::string> knownCells; // "x,y,world" where the game knows a map (esg.zid)
+std::set<std::string> knownCells; // "x,y,world" where the game knows a map (eue.zym)
 std::vector<std::string> logs;
-std::vector<ChatTpTarget> routes;              // StartChatTravel
-std::vector<std::array<int, 4>> autopilots;    // esg.zhy (x, y, world, immediate)
+std::vector<ChatTpTarget> routes;              // StartGameTravel (game-travel.cpp), the only way to a trip
+std::vector<std::array<int, 4>> autopilots;    // eue.zyh (x, y, world, immediate): never called by the widget itself
 GCHandle serial = 1;
 bool combat = false, detachFails = false, tooltipDetachFails = false, reenter = false, subAreaFails = false;
 bool soulWidget = true; // SoulWidgetAvailable: the shared Toggle hook that hands the clicks over
+bool gameTravel = true; // GameTravelAvailable: the game's autopilot a click asks
 int zidCalls = 0;
 Obj spouseMember{};  // the member ReadPartySpouse claims (the spouse widget's slot)
 Obj lastButton{};
@@ -72,7 +73,7 @@ Obj Invoke(Method m, Obj self, std::initializer_list<void*> args) {
         auto id = *static_cast<int*>(a[0]); return subAreas.contains(id) ? subAreas.at(id) : nullptr;
     }
     if (name == ".ctor" && method.type == "TooltipManipulator") {
-        Check(a.size() == 6 && a[0] == services["fou"] && *static_cast<int*>(a[2]) == 1 && *static_cast<int*>(a[3]) == 7 && *static_cast<int*>(a[4]) == 1 && !*static_cast<bool*>(a[5]), "Native hover caption ABI and placement");
+        Check(a.size() == 6 && a[0] == services["fqy"] && *static_cast<int*>(a[2]) == 1 && *static_cast<int*>(a[3]) == 7 && *static_cast<int*>(a[4]) == 1 && !*static_cast<bool*>(a[5]), "Native hover caption ABI and placement");
         n.text = Get(a[1]).text; return nullptr;
     }
     if (name == "HideTooltip") { n.numbers["hidden"]++; return nullptr; }
@@ -98,16 +99,16 @@ Obj Invoke(Method m, Obj self, std::initializer_list<void*> args) {
         auto parent = n.fields["parent"]; if (parent) { auto& items = Get(parent).items; std::erase(items, self); }
         n.fields["parent"] = n.fields["panel"] = nullptr; return nullptr;
     }
-    if (name == "zcx") { Check(n.type == "esg", "Player id from the character service"); return Box(int64_t(4242)); }
-    if (name == "zeo") { Check(n.type == "esg", "Current character location receiver"); return n.fields["location"]; }
-    if (name == "zid") {
-        Check(n.type == "esg" && a.size() == 3, "Maps at coordinates from the character service");
+    if (name == "zta") { Check(n.type == "eue", "Player id from the character service"); return Box(int64_t(4242)); }
+    if (name == "zux") { Check(n.type == "eue", "Current character location receiver"); return n.fields["location"]; }
+    if (name == "zym") {
+        Check(n.type == "eue" && a.size() == 3, "Maps at coordinates from the character service");
         ++zidCalls;
         const auto key = Key(*static_cast<int*>(a[0]), *static_cast<int*>(a[1]), *static_cast<int*>(a[2]));
         return knownCells.contains(key) ? List({Box(int64_t(5000))}) : List();
     }
-    if (name == "zhy") {
-        Check(n.type == "esg" && a.size() == 4, "The game's autopilot to a position: esg.zhy(x, y, world, immediate)");
+    if (name == "zyh") {
+        Check(n.type == "eue" && a.size() == 4, "The game's autopilot to a position: eue.zyh(x, y, world, immediate)");
         autopilots.push_back({*static_cast<int*>(a[0]), *static_cast<int*>(a[1]), *static_cast<int*>(a[2]), int(*static_cast<bool*>(a[3]))});
         if (reenter) HandlePartyTravelWidgetToggle(lastButton);
         return nullptr;
@@ -115,7 +116,7 @@ Obj Invoke(Method m, Obj self, std::initializer_list<void*> args) {
     if (name == "get_subArea") return n.fields["area"];
     if (name == "get_worldmapId") return Box(static_cast<int>(n.numbers["world"]));
     if (name == "get_name") { auto s = Make("String"); Get(s).text = n.text; return s; }
-    if (name == "oab") return Box(n.numbers["id"]);
+    if (name == "ogv") return Box(n.numbers["id"]);
     if (name == "get_Count") return Box(static_cast<int>(n.items.size()));
     if (name == "get_Item") return n.items.at(*static_cast<int*>(a[0]));
     if (name == "get_panel") return n.fields["panel"];
@@ -132,9 +133,9 @@ void Initialize() {
     api.gchandle_free = [](GCHandle id) { handles.erase(id); };
     api.field_get_offset = [](void* field)->size_t { if (!field) throw std::runtime_error("Unknown field"); return *static_cast<size_t*>(field); };
 }
-Obj Member(int64_t id, const char* name, int x, int y, int subArea, const char* type = "lg") {
-    auto m = Make(type); Get(m).numbers = {{"id", id}, {"ddku", 1}, {"ddll", x}, {"ddlm", y}, {"ddln", subArea}};
-    Get(m).fields["ddkt"] = api.string_new(name); return m;
+Obj Member(int64_t id, const char* name, int x, int y, int subArea, const char* type = "li") {
+    auto m = Make(type); Get(m).numbers = {{"id", id}, {"dfaf", 1}, {"dfaw", x}, {"dfax", y}, {"dfay", subArea}};
+    Get(m).fields["dfae"] = api.string_new(name); return m;
 }
 struct SlotParts { Obj slot, root, portrait; };
 struct Fixture {
@@ -145,18 +146,18 @@ struct Fixture {
         owner.cached.reset(Make("Cached")); owner.compositor.reset(Make("Compositor"));
         combat = detachFails = tooltipDetachFails = reenter = subAreaFails = false; zidCalls = 0;
         logs.clear(); maps.clear(); subAreas.clear(); knownCells.clear(); routes.clear(); autopilots.clear();
-        services = {{"fne", Make("fti")}, {"fng", Make("esg")}, {"fou", Make("TooltipService")}, {"subRoot", Make("SubAreasDataRoot")}};
-        hub = services["fqv"] = Make("ghu"); display = Make("PartyDisplayUi"); Get(hub).fields["dytb"] = display;
+        services = {{"fpi", Make("fvn")}, {"fpk", Make("eue")}, {"fqy", Make("TooltipService")}, {"subRoot", Make("SubAreasDataRoot")}};
+        hub = services["fsy"] = Make("gkr"); display = Make("PartyDisplayUi"); Get(hub).fields["easd"] = display;
         auto here = SubArea(95, 1, "Astrub");
-        auto location = Make("tk"); Get(location).numbers["m_mapId"] = 100; Get(services["fng"]).fields["location"] = location;
+        auto location = Make("tq"); Get(location).numbers["m_mapId"] = 100; Get(services["fpk"]).fields["location"] = location;
         MapInfo(100, -5, -7, here);
         SubArea(440, 1, "Plaine des Scarafeuilles"); SubArea(12, 1, "Village d’Amakna");
         knownCells = {Key(3, -3, 1), Key(-2, 0, 1), Key(4, 5, 1)};
         self = Member(4242, "Joueur", -5, -7, 95);
         alpha = Member(1001, "Alpha", 3, -3, 440);
         spouse = Member(1002, "Kaelia", 4, 5, 12);
-        companion = Member(77, "Compagnon", 3, -3, 440, "lf");
-        guest = Member(1003, "Invite", 3, -3, 440); Get(guest).numbers["ddku"] = 0;
+        companion = Member(77, "Compagnon", 3, -3, 440, "lh");
+        guest = Member(1003, "Invite", 3, -3, 440); Get(guest).numbers["dfaf"] = 0;
         bravo = Member(1004, "Bravo", -2, 0, 12);
         spouseMember = spouse;
         std::vector<Obj> list;
@@ -206,7 +207,7 @@ std::string Api::String(Obj self) const { return self ? fake::Get(self).text : s
 // Field layout of the pinned 3.7.12.12 metadata (contracts-new.json); unknown fields fail.
 void* Api::FieldInfo(Klass c, const char* name) const {
     static const std::unordered_map<std::string, size_t> layout{
-        {"lg.ddkt", 0x18}, {"lg.ddku", 0x20}, {"lg.ddll", 0x68}, {"lg.ddlm", 0x6C}, {"lg.ddln", 0x70},
+        {"li.dfae", 0x18}, {"li.dfaf", 0x20}, {"li.dfaw", 0x68}, {"li.dfax", 0x6C}, {"li.dfay", 0x70},
         {"MapInformationData.posX", 0x18}, {"MapInformationData.posY", 0x1A}};
     auto found = layout.find(*static_cast<std::string*>(c) + "." + name);
     return found == layout.end() ? nullptr : const_cast<size_t*>(&found->second);
@@ -218,7 +219,7 @@ bool Module::InCombat() const { return fake::combat; }
 managed::Obj Module::FindService(const char* name) const { return fake::services[name]; }
 void Log(const std::string& s) { fake::logs.push_back(s); }
 bool SoulWidgetAvailable() { return fake::soulWidget; }
-bool ChatTravelAvailable() { return true; }
+bool GameTravelAvailable() { return fake::gameTravel; }
 // The spouse widget's own claim: its slot keeps the teleport button.
 bool ReadPartySpouse(managed::Obj member, std::string& distance, bool& online, const char** reason) {
     distance = "12 cases"; online = true;
@@ -226,7 +227,7 @@ bool ReadPartySpouse(managed::Obj member, std::string& distance, bool& online, c
     if (reason) *reason = spouse ? "ready" : "other-member";
     return spouse;
 }
-void StartChatTravel(ChatTpTarget target) {
+void StartGameTravel(ChatTpTarget target) {
     fake::routes.push_back(target);
     if (fake::reenter) HandlePartyTravelWidgetToggle(fake::lastButton);
 }
@@ -238,6 +239,12 @@ int main() { using namespace fake; try {
         Fixture f; soulWidget = false; InstallPartyTravelWidget(); soulWidget = true;
         Check(!installed && Logged("PARTY_TRAVEL_WIDGET_UNAVAILABLE Soul widget unavailable"), "Install refused without the shared Toggle hook");
         f.Refresh(); Check(f.Buttons() == 0 && !PartyTravelWidgetCleanupPending(), "Not installed: no button");
+    }
+    // Without the game's autopilot (game-travel) a click could start nothing: no button either.
+    {
+        Fixture f; gameTravel = false; InstallPartyTravelWidget(); gameTravel = true;
+        Check(!installed && Logged("PARTY_TRAVEL_WIDGET_UNAVAILABLE Game travel unavailable"), "Install refused without game travel");
+        f.Refresh(); Check(f.Buttons() == 0 && !PartyTravelWidgetCleanupPending(), "No game travel: no button");
     }
     {
         Fixture f; InstallPartyTravelWidget(); Check(installed && !Logged("PARTY_TRAVEL_WIDGET_UNAVAILABLE"), "Install verifies natives and field offsets");
@@ -255,13 +262,14 @@ int main() { using namespace fake; try {
         Check(Get(f.slots[1].portrait).items.size() == 4, "Native slot children kept, one owned button added");
         Check(f.Enabled(1) && f.Enabled(5), "Known, reachable positions enable the button");
         Check(f.Tip(1).starts_with("Aller jusqu’à Alpha — [3,-3] Plaine des Scarafeuilles (12 cases)") &&
-            f.Tip(1).find("Trajet du mod") != std::string::npos && f.Tip(1).find("Dernière position connue") != std::string::npos,
-            "Tooltip: member, coordinates, zone, distance and the mod's route");
+            f.Tip(1).find("\nAutopilote du jeu jusqu’à cette position.") != std::string::npos && f.Tip(1).find("Trajet du mod") == std::string::npos &&
+            f.Tip(1).find("Dernière position connue") != std::string::npos,
+            "Tooltip: member, coordinates, zone, distance and the game's autopilot");
         Check(f.Tip(5).starts_with("Aller jusqu’à Bravo — [-2,0] Village d’Amakna (10 cases)"), "Each member's own position");
         auto tip = Get(b).fields["nativeTooltip"]; f.Refresh();
         Check(Get(b).fields["nativeTooltip"] == tip && f.Buttons() == 2, "Unchanged state keeps the same button and tooltip");
         // The member moves: the tooltip follows, the old one closed.
-        Get(f.alpha).numbers["ddll"] = 4; Get(f.alpha).numbers["ddlm"] = 5; Get(f.alpha).numbers["ddln"] = 12; f.Refresh();
+        Get(f.alpha).numbers["dfaw"] = 4; Get(f.alpha).numbers["dfax"] = 5; Get(f.alpha).numbers["dfay"] = 12; f.Refresh();
         Check(f.Tip(1).starts_with("Aller jusqu’à Alpha — [4,5] Village d’Amakna (21 cases)") && Get(tip).numbers["hidden"] == 1,
             "Moving member refreshes the tooltip and closes the old one");
         Check(Logged("PARTY_TRAVEL_BUTTON button=0 ready x=4 y=5 world=1"), "State change logged without names");
@@ -279,24 +287,14 @@ int main() { using namespace fake; try {
             for (const auto& native : party_slot::NativeElements) Check(!party_slot::Overlap(box, compact ? native.small : native.big), native.name);
         }
     }
-    // Click with « Remplacer l’autopilote du jeu » ticked: the mod's route.
+    // A click: always the game's autopilot through StartGameTravel, never a native call of the widget's own.
     {
         Fixture f; f.Refresh();
-        Check(f.Click(1) && routes.size() == 1 && routes[0] == ChatTpTarget{3, -3, 1} && autopilots.empty(), "Planner on: StartChatTravel to the member's coordinates and world");
-        Check(Logged("PARTY_TRAVEL_REQUEST route=mod x=3 y=-3 world=1"), "Mod route logged");
+        Check(f.Click(1) && routes.size() == 1 && routes[0] == ChatTpTarget{3, -3, 1} && autopilots.empty(), "A click: StartGameTravel to the member's coordinates and world");
+        Check(Logged("PARTY_TRAVEL_REQUEST x=3 y=-3 world=1"), "Request logged");
         Check(!Get(f.Button(1)).numbers["SetEnabled"], "Button disabled at once after a click");
         Check(f.Click(1) && routes.size() == 1 && Logged("PARTY_TRAVEL_CLICK_IGNORED reason=cooldown"), "Double click ignored");
         f.Refresh(); reenter = true; f.Click(5); Check(routes.size() == 2 && routes[1] == ChatTpTarget{-2, 0, 1}, "Reentrant click dispatches once");
-    }
-    // Unticked: the game's own autopilot to that position (esg.zhy).
-    {
-        Fixture f; f.owner.settings.mapTravelPlanner = false; f.Refresh();
-        Check(f.Tip(1).find("Autopilote du jeu jusqu’à cette position.") != std::string::npos, "Tooltip names the game's autopilot");
-        Check(f.Click(1) && routes.empty() && autopilots.size() == 1 && autopilots[0] == std::array<int, 4>{3, -3, 1, 1},
-            "Planner off: esg.zhy(x, y, world, immediate) on the character service");
-        Check(Logged("PARTY_TRAVEL_REQUEST route=game native=esg.zhy x=3 y=-3 world=1"), "Game route logged");
-        f.owner.settings.mapTravelPlanner = true; f.Refresh(); f.Click(5);
-        Check(routes.size() == 1 && autopilots.size() == 1, "The setting is read at each click");
     }
     // Combat: kept, greyed, inert.
     {
@@ -309,20 +307,20 @@ int main() { using namespace fake; try {
     }
     // Unknown or unreachable positions.
     {
-        Fixture f; Get(f.alpha).numbers["ddln"] = 0; f.Refresh();
+        Fixture f; Get(f.alpha).numbers["dfay"] = 0; f.Refresh();
         Check(!f.Enabled(1) && f.Tip(1).find("Position inconnue") != std::string::npos && f.Tip(1).starts_with("Aller jusqu’à Alpha\n") &&
             f.Tip(1).find("Dernière position connue") == std::string::npos, "No subarea: unknown position, no claim of a last known one");
         Check(Logged("PARTY_TRAVEL_BUTTON button=0 unknown-position subarea=0"), "Unknown position logged");
         Check(f.Click(1) && routes.empty() && Logged("PARTY_TRAVEL_CLICK_IGNORED reason="), "Unknown position: the greyed button is inert");
-        Get(f.alpha).numbers["ddln"] = 9999; f.Refresh(); Check(!f.Enabled(1), "Subarea missing from the game's data: unknown");
-        Get(f.alpha).numbers["ddln"] = 440; f.Refresh(); Check(f.Enabled(1), "Known again");
-        Get(f.bravo).numbers["ddlm"] = 1; f.Refresh(); // a cell without any map the game knows
+        Get(f.alpha).numbers["dfay"] = 9999; f.Refresh(); Check(!f.Enabled(1), "Subarea missing from the game's data: unknown");
+        Get(f.alpha).numbers["dfay"] = 440; f.Refresh(); Check(f.Enabled(1), "Known again");
+        Get(f.bravo).numbers["dfax"] = 1; f.Refresh(); // a cell without any map the game knows
         Check(!f.Enabled(5) && f.Tip(5).find("aucune carte") != std::string::npos && Logged("no-map x=-2 y=1 world=1"), "No game map at the coordinates: greyed and logged");
         Check(f.Click(5) && routes.empty(), "Unreachable click inert");
-        Get(f.alpha).numbers["ddll"] = -5; Get(f.alpha).numbers["ddlm"] = -7; Get(f.alpha).numbers["ddln"] = 95; knownCells.insert(Key(-5, -7, 1)); f.Refresh();
+        Get(f.alpha).numbers["dfaw"] = -5; Get(f.alpha).numbers["dfax"] = -7; Get(f.alpha).numbers["dfay"] = 95; knownCells.insert(Key(-5, -7, 1)); f.Refresh();
         Check(!f.Enabled(1) && f.Tip(1).find("Tu es déjà à cette position.") != std::string::npos, "Same position as the player: nothing to do");
-        SubArea(800, 3, "Srambad"); knownCells.insert(Key(3, -3, 3)); Get(f.alpha).numbers["ddll"] = 3; Get(f.alpha).numbers["ddlm"] = -3;
-        Get(f.alpha).numbers["ddln"] = 800; f.Refresh();
+        SubArea(800, 3, "Srambad"); knownCells.insert(Key(3, -3, 3)); Get(f.alpha).numbers["dfaw"] = 3; Get(f.alpha).numbers["dfax"] = -3;
+        Get(f.alpha).numbers["dfay"] = 800; f.Refresh();
         Check(f.Enabled(1) && f.Tip(1).find("(autre carte du monde)") != std::string::npos, "Another world: no distance, the route decides");
         f.Click(1); Check(routes.size() == 1 && routes[0] == ChatTpTarget{3, -3, 3}, "Another world's coordinates travel with their world");
         subAreaFails = true; f.Refresh(); f.Refresh();
@@ -355,7 +353,7 @@ int main() { using namespace fake; try {
         Check(f.Button(1) && f.Button(1) != old && f.Tip(1).starts_with("Aller jusqu’à Charlie"), "Slot reassigned: a new button for the new member");
         Check(!HandlePartyTravelWidgetToggle(old), "Old member's button released");
         Get(f.slots[1].slot).numbers["m_isWaitingMember"] = 1; f.Refresh(); Check(!f.Button(1), "Waiting slot: no button");
-        Get(f.slots[1].slot).numbers["m_isWaitingMember"] = 0; Get(charlie).numbers["ddku"] = 0; f.Refresh(); Check(!f.Button(1), "Guest: no button");
+        Get(f.slots[1].slot).numbers["m_isWaitingMember"] = 0; Get(charlie).numbers["dfaf"] = 0; f.Refresh(); Check(!f.Button(1), "Guest: no button");
         Get(Get(f.display).fields["m_partyMemberSlots"]).items.clear(); f.Refresh(); Check(f.Buttons() == 0, "Party left: all buttons removed");
     }
     {
@@ -373,7 +371,7 @@ int main() { using namespace fake; try {
             case 1: Get(f.slots[1].portrait).numbers["visibility"] = 1; break;
             case 2: Get(f.Button(1)).fields["parent"] = Make("ForeignPortrait"); break;
             case 3: f.owner.stopRequested = true; break;
-            case 4: services["fqv"] = Make("ReplacedHub"); break;
+            case 4: services["fsy"] = Make("ReplacedHub"); break;
         }
         f.Click(1); Check(routes.empty() && autopilots.empty(), "Hidden, foreign, stopped or stale clicks are inert");
     }
@@ -397,5 +395,5 @@ int main() { using namespace fake; try {
         Fixture f; f.Refresh(); f.owner.stopped = true; f.Tick(); Check(f.Buttons() == 0 && !PartyTravelWidgetCleanupPending(), "Stop removes every button");
     }
     Check(handles.empty(), "All managed roots released");
-    std::cout << "PASS: party travel button per member, positions, mod route and game autopilot, combat, companions, layout and cleanup\n"; return 0;
+    std::cout << "PASS: party travel button per member, positions, the game's autopilot through game travel, combat, companions, layout and cleanup\n"; return 0;
 } catch (const std::exception& e) { std::cerr << "FAIL: " << e.what() << '\n'; return 1; } }

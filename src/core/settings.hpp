@@ -31,9 +31,6 @@ struct Settings {
     // Déplacements (1.19.0) : le bouton de trajet sur la case de chaque autre
     // membre du groupe (une case d'ExtraToggles), lu à chaque tick.
     bool partyTravelButton = true;
-    // Déplacements : prise de zaap automatique quand le personnage suit un membre
-    // du groupe qui se téléporte loin ou change de monde (désactivé par défaut).
-    bool followAutoZaap = false;
     bool resourceMapEnabled = true;
     bool resourceMiniMapEnabled = true;
     bool miniMapCenterButton = true;
@@ -103,12 +100,10 @@ struct Settings {
     bool chatTravelLinks = true; // Chat : TP à côté des positions et des groupes de monstres partagés
     bool chatSoulInventory = true; // Chat : « Âme en sac » / « Pas en sac » à côté des archimonstres et boss de L’éternelle moisson partagés
     bool chatOcreStatus = true; // Chat : avancement Ocre à côté des archimonstres et boss de L’éternelle moisson partagés
-    bool travelRoublardTemple = true; // Déplacements : passage secret des Roublards (Bad Aboum) et temple Roublard dans le trajet du mod
     bool archiZonesMap = true; // Cartes : zones des archimonstres manquants sur la grande carte
     bool archiZonesMiniMap = false; // Cartes : les mêmes zones sur la mini-carte
     bool calendarKralamoure = true; // Calendrier : ouvertures Kralamoure de Metamob dans le calendrier du jeu
     bool chatMetamobStatus = true; // Chat : quantité de ta quête Metamob à côté des monstres de L’éternelle moisson partagés
-    bool mapTravelPlanner = true; // Trajet du mod au double-clic sur la carte ou la mini-carte et à « Voyager jusqu'à cette position »
     bool mapMenuSettings = true; // Cartes : les réglages de chaque carte au clic droit de la grande carte et de la mini-carte (1.16.0)
     // 1.13.0: one checkbox each, in the order of ExtraToggles below.
     bool resourceMiniMapBar = true; // Cartes : la barre des six métiers sur la mini-carte
@@ -175,7 +170,7 @@ struct Settings {
     // sont l'ancien mode « Raccourcies » ; animationMode (0 à 3) n'est plus
     // qu'écrit pour les révisions antérieures et lu quand ces clés manquent.
     bool noSpellEffects = true; // FightSequence.biwv : sans étapes de projectiles et d'effets des sorts
-    bool shortSpellCasts = true; // dyq.uus, dzj.uxg : animation de lancer réduite du jeu (personnages joueurs)
+    bool shortSpellCasts = true; // eal.vgj, ebe.vjb : animation de lancer réduite du jeu (personnages joueurs)
     bool noAttackAnimations = false; // animations des combattants (gpy) terminées sans être jouées, la mort exceptée
     bool noDeathAnimations = false; // animation de mort (dwp) : seulement sans déplacements ni attentes instantanés
     bool instantMovements = false; // marche, poussée, lancer et saut finis aussitôt
@@ -280,4 +275,4 @@ inline constexpr bool Settings::* ExtraToggles[] = {
     &Settings::notebookPingButton, &Settings::notebookCopyButton, &Settings::notebookTravelButton, &Settings::mapAddPosition, &Settings::perfOverlay,
     &Settings::perfOverlayGpu, &Settings::perfOverlayDisk, &Settings::perfOverlayDrag, &Settings::perfOverlayButton,
     &Settings::notebookSendButtons, &Settings::gaugeVerticalMenu, &Settings::partyTravelButton, &Settings::customCursorGame,
-    &Settings::presetModWindows, &Settings::reloginGuard, &Settings::recipeCard, &Settings::questTravel, &Settings::itemSearchButton, &Settings::craftListButton, &Settings::bossAchievements, &Settings::combatAchievements, &Settings::monsterTooltip, &Settings::auctionHouseAutoPrice, &Settings::followAutoZaap};
+    &Settings::presetModWindows, &Settings::reloginGuard, &Settings::recipeCard, &Settings::questTravel, &Settings::itemSearchButton, &Settings::craftListButton, &Settings::bossAchievements, &Settings::combatAchievements, &Settings::monsterTooltip, &Settings::auctionHouseAutoPrice};

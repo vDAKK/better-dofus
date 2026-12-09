@@ -150,7 +150,7 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
         auto dictionary = Read<Obj>(behavior, 0x18);
         if (!dictionary) return;
         auto lookup = api.Find(api.object_get_class(dictionary), "TryGetValue", 2);
-        const auto id = Read<int64_t>(entity, 0x1C8);
+        const auto id = Read<int64_t>(entity, 0x210);
         auto state = FindState(dictionary, lookup, id);
         if (!state || Read<Obj>(state, 0x28) != entity || Read<Obj>(state, 0x40) != route ||
             Read<Obj>(state, 0x38) != callback) return;
@@ -169,14 +169,14 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
 
 void InstallInstantJumpMovement() {
     if (!FightEntityCheckAvailable()) throw std::runtime_error("Fight entity check unavailable");
-    jumpClass = api.Class("Core.dll", "", "xu");
-    routeClass = api.Class("Core.dll", "", "enw");
-    api.Native(api.Find(jumpClass, "rjn", 8), 0x2601AA0);
-    api.Native(api.Find(jumpClass, "rkj", 1), 0x2602250);
-    advanceJump = reinterpret_cast<AdvanceFn>(api.Native(api.Find(jumpClass, "rko", 1), 0x2602A10));
+    jumpClass = api.Class("Core.dll", "", "yc");
+    routeClass = api.Class("Core.dll", "", "epw");
+    api.Native(api.Find(jumpClass, "rtk", 8), 0x26AF2F0);
+    api.Native(api.Find(jumpClass, "ruh", 1), 0x26AFAA0);
+    advanceJump = reinterpret_cast<AdvanceFn>(api.Native(api.Find(jumpClass, "rum", 1), 0x26B0260));
     // ILSpy omits this shared static clock declaration; rkj calls the guarded
     // native body directly. Its ABI is UInt64(MethodInfo*).
-    clockMilliseconds = reinterpret_cast<ClockFn>(api.NativeAt(0x25FC360));
-    AddNativeHook(0x2602250, reinterpret_cast<void*>(NextHook), reinterpret_cast<void**>(&originalNext));
-    AddNativeHook(0x2601AA0, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
+    clockMilliseconds = reinterpret_cast<ClockFn>(api.NativeAt(0x26A77D0));
+    AddNativeHook(0x26AFAA0, reinterpret_cast<void*>(NextHook), reinterpret_cast<void**>(&originalNext));
+    AddNativeHook(0x26AF2F0, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
 }

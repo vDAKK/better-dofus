@@ -1,7 +1,7 @@
 Français | [English](README_en.md)
 
 # 🐉 **Better Dofus**
-![License](https://img.shields.io/badge/License-UNLICENSE-red) [![Version](https://img.shields.io/github/v/release/vDAKK/better-dofus?label=Version&color=blue)](../../releases/latest) ![Dofus Unity](https://img.shields.io/badge/Dofus%20Unity-3.7.14.18-orange) ![OS](https://img.shields.io/badge/OS-Windows-green)
+![License](https://img.shields.io/badge/License-UNLICENSE-red) [![Version](https://img.shields.io/github/v/release/vDAKK/better-dofus?label=Version&color=blue)](../../releases/latest) ![Dofus Unity](https://img.shields.io/badge/Dofus%20Unity-3.8.2.5-orange) ![OS](https://img.shields.io/badge/OS-Windows-green)
 
 > [!WARNING]
 > **Projet non officiel : à lire avant toute utilisation**
@@ -11,7 +11,7 @@ Français | [English](README_en.md)
 > - **Je ne sais pas si l’utilisation de ce mod est autorisée** par les conditions d’utilisation de Dofus et d’Ankama : **la possibilité d’un bannissement n’est pas à exclure totalement**.
 > - Tu l’utilises **à tes risques et périls**. Le logiciel est fourni **« tel quel », sans aucune garantie**.
 
-**Better Dofus** ajoute à **Dofus Unity** une bonne dose de confort, directement dans l’interface du jeu : miniatures au choix, animations de combat à la carte, ressources sur les cartes, archimonstres manquants zone par zone, trajets en un clic (zaaps, Havre-Sac et passage secret des Roublards compris), aide à la capture d’âmes avec synchro Metamob, Kralamoures dans le calendrier, chasse au trésor, carnet, XP des métiers, FPS à l’écran, statistiques par personnage, curseurs dans le style de Dofus et jauges à la verticale.
+**Better Dofus** ajoute à **Dofus Unity** une bonne dose de confort, directement dans l’interface du jeu : miniatures au choix, animations de combat à la carte, ressources sur les cartes, archimonstres manquants zone par zone, trajets en un clic par l’autopilote du jeu, aide à la capture d’âmes avec synchro Metamob, Kralamoures dans le calendrier, chasse au trésor, carnet, XP des métiers, FPS à l’écran, statistiques par personnage, curseurs dans le style de Dofus et jauges à la verticale.
 
 Tout se règle dans les options du jeu, les panneaux du mod sont construits avec les composants du jeu, et le mod se met à jour tout seul au lancement du jeu. Gratuit et open source.
 
@@ -52,13 +52,11 @@ Tout se règle dans les options du jeu, les panneaux du mod sont construits avec
 - **Réglages au clic droit** : le clic droit sur la mini-carte propose ses réglages (ressources, barre des ressources, bouton de recentrage, nom de la zone au survol, archimonstres manquants, dimension avec les coordonnées), celui de la grande carte les siens (ressources, archimonstres manquants, dimension avec les coordonnées) ; un clic s’applique aussitôt, sans fermer le menu.
 
 ### Déplacements
-- **Trajets améliorés** : bouton **TP** du chat, double-clic sur la grande carte ou la mini-carte, ou « Voyager jusqu’à cette position » au clic droit. Le mod compare en quelques millisecondes le départ à pied et par tes zaaps connus (directement ou depuis le Havre-Sac), puis laisse l’autopilote du jeu finir le trajet. Les prix des zaaps s’appliquent.
-- Tu préfères l’autopilote d’origine ? Décoche **Remplacer l’autopilote du jeu** ; Ctrl + double-clic et `/travel` le gardent toujours.
-- **Passage secret des Roublards** : quand c’est plus court, le trajet passe par Bad Aboum, dans la crypte de la Cité d’Astrub [5,-15], vers le temple Roublard [10,16] ou le village d’Amakna, et en revient. Pas besoin d’être Roublard, seulement d’y avoir accès ; le mod lui parle à ta place, sans jamais rien payer. Désactivable avec **Passage secret et temple des Roublards**.
+- **Trajets en un clic** : le bouton **TP** du chat et les coordonnées écrites `[x,y]`, le bouton zaap du carnet, **Chemin** de la chasse au trésor, les objectifs de quête et le bouton des membres du groupe lancent l’autopilote du jeu vers la position, comme « Voyager jusqu’à cette position ». Depuis Dofus 3.8, cet autopilote prend lui-même les zaaps : le mod ne calcule plus de trajet et ne remplace plus celui du jeu.
 - **Transitions rapides entre cartes** (fondus raccourcis) et **préchargement de la carte suivante** (expérimental). Le chargement et le serveur restent nécessaires.
-- **Trajet depuis les quêtes** : le clic droit sur un objectif de la liste des quêtes suivies propose le trajet du mod, quand le jeu donne sa position.
+- **Trajet depuis les quêtes** : le clic droit sur un objectif de la liste des quêtes suivies propose l’autopilote du jeu vers cet objectif, quand le jeu donne sa position.
 - **Téléportation au conjoint** : bouton en haut de la vignette de ton conjoint dans le groupe, cœur en bas à gauche, à côté de sa barre de vie (reconnu par son nom, jamais confondu avec un compagnon), plus une entrée au clic droit. Uniquement au clic, selon les conditions du jeu.
-- **Trajet vers un membre du groupe** : un petit bouton zaap en haut de la vignette de chaque autre membre ; son infobulle donne la dernière position connue du jeu, et un clic lance le trajet du mod (ou l’autopilote du jeu si tu l’as gardé).
+- **Trajet vers un membre du groupe** : un petit bouton zaap en haut de la vignette de chaque autre membre ; son infobulle donne la dernière position connue du jeu, et un clic lance l’autopilote du jeu vers cette position.
 
 ### Pierre d’âme et Metamob
 - **Alerte pierre d’âme** : au placement d’un combat contre un archimonstre ou un boss capturable, la tranche de pierre requise, ton stock et la pierre équipée. En combat, **Capture d’âme** passe au vert quand l’état Chercheur d’âmes est actif sur toi, au rouge sinon. Le vert ne garantit pas à lui seul la capture.
@@ -107,7 +105,7 @@ Si Dofus est installé ailleurs que là où le lanceur Ankama le place, le progr
 ## ❓ FAQ et remarques
 
 - **Windows uniquement** (64 bits).
-- **Une version de Dofus par version du mod** : actuellement **Dofus Unity 3.7.14.18**. Le mod vérifie les empreintes exactes du jeu avant de se charger.
+- **Une version de Dofus par version du mod** : actuellement **Dofus Unity 3.8.2.5**. Le mod vérifie les empreintes exactes du jeu avant de se charger.
 - **Mise à jour de Dofus par Ankama ?** Le mod peut devoir être adapté : tant qu’aucune version compatible n’est publiée, il ne se charge pas et le jeu reste intact. Dès qu’elle sort, la mise à jour automatique l’installe.
 - **Tu viens de Dofus Enhanced ou de Dofus Miniatures (version antérieure à 2.0.0) ?** Sa mise à jour automatique ne trouve plus les nouvelles versions. Extrais la dernière archive **dans le dossier qui contient déjà tes anciennes versions** et double-clique sur `BetterDofusLoader.exe`. Tes réglages, statistiques, carnet, affichages et ta clé Metamob sont repris au premier lancement, et l’ancien chargement automatique est retiré. Une fois que tout marche, tu peux supprimer les anciens dossiers et fichiers `DofusMiniatures-…`.
 - **Journaux** : `module.log` dans le dossier de la version chargée (`BetterDofus-X.Y.Z`), `autoload.log` dans celui de l’assistant de chargement automatique. **Options → Better Dofus → À propos → Dossier du mod** (bouton **Ouvrir**) ouvre le dossier de la version chargée dans l’Explorateur de Windows ; les réglages partagés et les statistiques sont dans le dossier au-dessus.

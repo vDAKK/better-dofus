@@ -15,8 +15,8 @@
 #include "souls/soul-widget.hpp"
 #include "glow/monster-glow.hpp"
 #include "travel/chat-tp-links.hpp"
-#include "travel/chat-travel.hpp"
-#include "travel/follow-zaap.hpp"
+#include "travel/game-travel.hpp"
+#include "ui/chat-notice.hpp"
 #include "travel/map-travel.hpp"
 #include "maps/resource-map-ui.hpp"
 #include "maps/resource-map-render.hpp"
@@ -140,23 +140,23 @@ bool Module::InCombat() const {
 }
 Obj Module::FindService(const char* name) const {
     if (!servicesReady || !compositor.get() || stopped) return nullptr;
-    auto dictionary = api.Field(compositor.get(), "eavv");
+    auto dictionary = api.Field(compositor.get(), "ecws");
     return dictionary ? Service(dictionary, name, false) : nullptr;
 }
 void Module::Discover(Obj source) {
     if (servicesReady) return;
     if (!Read<bool>(source, 0x48)) return;
-    auto dictionary = api.Field(source, "eavv");
+    auto dictionary = api.Field(source, "ecws");
     if (!dictionary) return;
-    auto found = Service(dictionary, "fsl", !waitingForAccountOptions);
+    auto found = Service(dictionary, "fup", !waitingForAccountOptions);
     if (!found) return;
     if (!waitingForAccountOptions) Log("DISCOVER_SERVICE_FOUND");
     creatures.reset(found);
-    cached.reset(api.Field(found, "drii"));
-    fight.reset(api.Field(found, "drih"));
+    cached.reset(api.Field(found, "dtdq"));
+    fight.reset(api.Field(found, "dtdp"));
     if (!cached.get() || !fight.get()) return;
-    if (std::string(api.class_get_name(api.object_get_class(found))) != "exf" ||
-        std::string(api.class_get_name(api.object_get_class(fight.get()))) != "fxc")
+    if (std::string(api.class_get_name(api.object_get_class(found))) != "eze" ||
+        std::string(api.class_get_name(api.object_get_class(fight.get()))) != "fzl")
         throw std::runtime_error("Unexpected service implementation");
     auto container = api.Call(cached.get(), "get_dofusOptionsContainer");
     if (!container) return;
@@ -354,8 +354,6 @@ void Module::Pump(Obj source) {
     startupStage("spouse-party-widget", [] { TickSpousePartyWidget(); });
     startupStage("party-travel-widget", [] { TickPartyTravelWidget(); });
     startupStage("chat-links", [] { TickChatTpLinks(); });
-    startupStage("chat-travel", [] { TickChatTravel(); });
-    startupStage("follow-zaap", [] { TickFollowZaap(); });
     startupStage("capture-detect", [] { TickCaptureDetect(); });
     startupStage("metamob-sync", [&] { metamob::TickSync(settings.metamobSync); });
     startupStage("map-travel", [] { TickMapTravel(); });
@@ -397,8 +395,6 @@ void Module::Stop() {
     RestoreCustomCursor();
     RestoreMapPreload();
     RestoreMapTravel();
-    RestoreChatTravel();
-    RestoreFollowZaap();
     RestoreCaptureDetect();
     metamob::RestoreSync();
     RestoreChatTpLinks();
@@ -527,7 +523,6 @@ static void UpdateHook(Obj self, Method method) {
     } else if (self != module->compositor.get()) return;
     if (module->servicesReady) UiTimingFrame();
     if (module->servicesReady) TickMapPreload();
-    if (module->servicesReady) TickChatTravelFrame();
     if (module->servicesReady) { MapInfoFrame(now); PerfOverlayFrame(now); VerticalGaugesFrame(now); }
     if (module->servicesReady && now < nextPump) { if (CompositorGlowTick(now)) TickMonsterGlow(); resourceMap::PumpRender(now); return; }
     nextPump = now + 200;
@@ -543,7 +538,7 @@ static DWORD WINAPI Worker(void*) {
     logPath = ModulePath(selfModule).parent_path() / L"module.log";
     void* attached = nullptr;
     try {
-        Log(std::string("START version=3.7.14.18 mod=") + ModVersion + " release=" + ModSemanticVersion + " prototype=" + std::to_string(ModRevision));
+        Log(std::string("START version=3.8.2.5 mod=") + ModVersion + " release=" + ModSemanticVersion + " prototype=" + std::to_string(ModRevision));
         WriteStartupStatus(ModulePath(selfModule).parent_path(), GetCurrentProcessId(), "STARTING");
         if (!SupportedClient(ModulePath(nullptr))) throw std::runtime_error("Unsupported client; hooks refused");
         auto game = GetModuleHandleW(L"GameAssembly.dll");
@@ -559,10 +554,10 @@ static DWORD WINAPI Worker(void*) {
         module = new Module(ModulePath(selfModule).parent_path());
         if (MH_Initialize() != MH_OK) throw std::runtime_error("Cannot initialize hook library");
         auto compositor = api.Class("Core.dll", "Core.Engine.Compositor", "Compositor");
-        AddHook(api.Find(compositor, "Update", 0), 0x20E0030, reinterpret_cast<void*>(UpdateHook), reinterpret_cast<void**>(&originalUpdate));
+        AddHook(api.Find(compositor, "Update", 0), 0x217A6C0, reinterpret_cast<void*>(UpdateHook), reinterpret_cast<void**>(&originalUpdate));
         try {
             auto panels = api.Class("UnityEngine.UIElementsModule.dll", "UnityEngine.UIElements", "UIElementsRuntimeUtility");
-            AddHook(api.FindVerified(panels, "RepaintPanels", 1, 0x5627F30), 0x5627F30,
+            AddHook(api.FindVerified(panels, "RepaintPanels", 1, 0x5180CA0), 0x5180CA0,
                 reinterpret_cast<void*>(RepaintPanelsHook), reinterpret_cast<void**>(&originalRepaintPanels));
             glowFrameHook = true;
             Log("GLOW_FRAME_HOOK RepaintPanels");
@@ -621,10 +616,12 @@ static DWORD WINAPI Worker(void*) {
         InstallFeature("soul-group-menu", [] { InstallSoulGroupMenu(); });
         InstallFeature("spouse-party-menu", [] { InstallSpousePartyMenu(); });
         InstallFeature("spouse-party-widget", [] { InstallSpousePartyWidget(); });
+        // The local chat notices (PostChatNotice) serve Metamob, the notebook, the
+        // options and the trips; then the game's autopilot, which every travel
+        // button of the mod asks (the party members' and the quests' need it).
+        InstallFeature("chat-notice", [] { InstallChatNotice(); });
+        InstallFeature("game-travel", [] { InstallGameTravel(); });
         InstallFeature("party-travel-widget", [] { InstallPartyTravelWidget(); });
-        InstallFeature("chat-travel", [] { InstallChatTravel(); });
-        InstallFeature("follow-zaap", [] { InstallFollowZaap(); });
-        // The quests' travel row starts the mod's trip.
         InstallFeature("quest-travel", [] { InstallQuestTravel(); });
         // Metamob capture sync: its chat part reads monsters and the character
         // through capture detection.
@@ -637,7 +634,7 @@ static DWORD WINAPI Worker(void*) {
         InstallFeature("resource-map-ui", [] { resourceMap::InstallUi(); });
         InstallFeature("resource-map-render", [] { resourceMap::InstallRender(); });
         // No travel: the links get no click action, and coordinates stay text.
-        InstallFeature("chat-links", [] { InstallChatTpLinks(ChatTravelAvailable() ? StartChatTravel : nullptr); });
+        InstallFeature("chat-links", [] { InstallChatTpLinks(GameTravelAvailable() ? StartGameTravel : nullptr); });
         InstallFeature("map-info", [] { InstallMapInfo(); });
         InstallFeature("perf-overlay", [] { InstallPerfOverlay(); });
         InstallFeature("stats", [] { InstallStats(); });

@@ -16,8 +16,8 @@
 // stays off alone (STATS_ECONOMY_DISABLED).
 //
 // Kamas. PlayerInventory.SetKamas is the only writer of the character's
-// kamas: KamasUpdateEvent (fef.bdmz), InventoryContentEvent (fef.bdmu) and
-// CharacterCharacteristicsEvent (esg.zht, only when its value differs) all go
+// kamas: KamasUpdateEvent (fgl.beeb), InventoryContentEvent (fgl.bedu) and
+// CharacterCharacteristicsEvent (eue.zyc, only when its value differs) all go
 // through it, so one call is one exact change, the game's value before and
 // after it, whichever of these messages comes first. A change counts only
 // when the kamas on that inventory object are known to be this character's
@@ -28,19 +28,18 @@
 //   ticks stop off the game (login, character selection, reconnection): after
 //   such a gap only a new baseline counts again;
 // - a change with the opposite change of the storage's kamas within WindowMs
-//   (StorageKamasUpdateEvent, euk.zyv: the bank, the chests and the Havre-Sac
+//   (StorageKamasUpdateEvent, ewj.bapi: the bank, the chests and the Havre-Sac
 //   chest share one storage inventory) is a transfer, in either order, also
 //   when one side came in several messages;
-// - a change during a trade (faj.bcan names the partner; the exchange lasts
+// - a change during a trade (fcg.bcpg names the partner; the exchange lasts
 //   while esg.<dqai> is set, then TradeGraceMs) with another character played
 //   with the mod on this PC (the clients share their characters' ids, see
 //   SharedCharacters) is a transfer between one's own characters;
 // - the rest is earned (more kamas) or spent (fewer), WindowMs after it.
-// Harvests: fcp.bctq shows the harvested quantity above the character for
+// Harvests: fev.bdkq shows the harvested quantity above the character for
 // both harvest events (with and without bonus): one harvest per call. Crafts:
-// ezt.bbvb with the game's own success test and the multicraft crafter and
-// customer it compares (ezt.dsef, ezt.dseg). Quests: fde.bcys
-// (QuestValidatedEvent). Achievements: fcv.bcvg (AchievementFinishedEvent),
+// not counted in 3.8.2.5 (see InstallCraft). Quests: ffk.bdps
+// (QuestValidatedEvent). Achievements: ffb.bdmg (AchievementFinishedEvent),
 // achieved by this character.
 namespace stats_economy {
 namespace {
@@ -56,20 +55,17 @@ constexpr uint64_t LookupMs = 2000;       // the character and inventory service
 constexpr uint64_t TradeGraceMs = 3000;   // a trade's kamas may follow the end of its exchange
 constexpr uint64_t TradeMaxMs = 1800000;  // an exchange still open after 30 minutes is forgotten
 constexpr uint64_t ListMs = 60000;        // this client lists its character again
-constexpr int32_t PlayerTrade = 1;        // eim of a trade between players, as fai.bbzj and fai.bbzi call faj.bcan
-constexpr int32_t NoObject = 0, NoObjectOther = 4; // kco results ezt.bbvb shows without any crafted object
-constexpr int32_t WithObject = 2;         // kco oneof case of a crafted object's description (kco.ckgn)
+constexpr int32_t PlayerTrade = 1;        // eim of a trade between players, as fcf.bcoc and fcf.bcob call fcg.bcpg
 constexpr int64_t MaxKamas = 1000000000000;
-constexpr int32_t MaxCrafted = 100000;
 constexpr size_t MaxChanges = 64, MaxTrades = 8, ListSlots = 64;
-enum Seen : unsigned { SeenHarvest = 1, SeenCraft = 2, SeenQuest = 4, SeenAchievement = 8, SeenStorage = 16, SeenTrade = 32 };
+enum Seen : unsigned { SeenHarvest = 1, SeenQuest = 4, SeenAchievement = 8, SeenStorage = 16, SeenTrade = 32 };
 
 using SetKamasFn = void(*)(Obj, int64_t, Method);
 using HandlerFn = bool(*)(Obj, Obj, Method);
 using TradeFn = void(*)(Obj, int32_t, int64_t, int64_t, int32_t, int32_t, int32_t, int32_t, Method);
 using HarvestFn = bool(*)(Obj, int32_t, int32_t, int32_t, Method);
 SetKamasFn originalSetKamas = nullptr;
-HandlerFn originalContent = nullptr, originalStorage = nullptr, originalCraft = nullptr;
+HandlerFn originalContent = nullptr, originalStorage = nullptr;
 HandlerFn originalQuest = nullptr, originalAchievement = nullptr;
 TradeFn originalTrade = nullptr;
 HarvestFn originalHarvest = nullptr;
@@ -77,23 +73,19 @@ HarvestFn originalHarvest = nullptr;
 // Pinned 3.7.12.12 classes and offsets, each offset tied to its field name at installation.
 struct Contract {
     Klass character{}, info{};                                      // esg, z
-    size_t characterInfo = 0, characterId = 0, exchanging = 0;     // esg.dpzj, z.dbrl, esg.<dqai> (an exchange is open)
+    size_t characterInfo = 0, characterId = 0, exchanging = 0;     // eue.drvh, z.ddgj, esg.<dqai> (an exchange is open)
     Klass storageInventory{}, playerInventory{}, contentHandler{}, inventories{}, storageHandler{}, storageFrame{};
     size_t kamas = 0, inventoryCharacter = 0;                       // Inventory.<kamas>, PlayerInventory.m_playedCharacterService
-    size_t handlerInventories = 0, player = 0, storage = 0;         // fef.dthz, feh.<dtjh> (the character's), feh.dtji (storage)
-    size_t frame = 0, frameInventories = 0, frameCharacter = 0;     // euk.dqpb, eul.dqpe, eul.dqpg
+    size_t handlerInventories = 0, player = 0, storage = 0;         // fgl.dveh, feh.<dtjh> (the character's), fgn.dvfm (storage)
+    size_t frame = 0, frameInventories = 0, frameCharacter = 0;     // ewj.dslc, ewk.dslf, ewk.dslh
     Klass exchangeFrame{};
-    size_t exchangeCharacter = 0;                                   // faj.dsgo
-    Klass craftFrame{}, craftParty{}, craftResult{}, craftDescription{}, craftObject{};
-    size_t craftCharacter = 0, crafter = 0, customer = 0, partyId = 0;     // ezt.dsdy, ezt.dsef, ezt.dseg, bgw.dhrz
-    size_t result = 0, outcome = 0, outcomeCase = 0;                       // kco: result, oneof object, oneof case
-    size_t optional = 0, object = 0, quantity = 0, uid = 0;                // kcm has-bits, kcm object, lef quantity and uid
+    size_t exchangeCharacter = 0;                                   // fcg.dubc
     Klass questFrame{}, questValidated{};
-    size_t questCharacter = 0, questId = 0;                                // fde.dtcf, ibc.ehbe
+    size_t questCharacter = 0, questId = 0;                                // ffk.duyn, idq.eixq
     Klass achievementFrame{}, achievementFinished{}, achievement{};
-    size_t achievementCharacter = 0, finished = 0, achievementId = 0, achievedBy = 0; // fcv.dtaa, mdi.fgqo, mdl.fgrh, mdl.fgrj
+    size_t achievementCharacter = 0, finished = 0, achievementId = 0, achievedBy = 0; // ffb.duwi, miw.fjdi, mjq.fjhq, mjq.fjhs
     bool base = false, kamasReady = false, tradeReady = false, harvestReady = false;
-    bool craftReady = false, questReady = false, achievementReady = false;
+    bool craftReady = false, questReady = false, achievementReady = false; // craftReady: never set in 3.8.2.5 (InstallCraft)
 } contract;
 
 // One change of kamas, the character's own or the storage's.
@@ -198,7 +190,7 @@ void First(unsigned kind, const char* name) {
     state.seen |= kind;
     try { Log(std::string("STATS_ECONOMY_SEEN kind=") + name); } catch (...) {}
 }
-// The played character of a played-character service: esg.zcx without the
+// The played character of a played-character service: eue.zta without the
 // call (its dpzj, then that z's id); 0 when there is none.
 int64_t CharacterOf(Obj service) {
     if (!Is(service, contract.character)) return 0;
@@ -332,7 +324,7 @@ bool StorageHook(Obj self, Obj message, Method method) {
     }
     return result;
 }
-// faj.bcan(kind, id, id, ...): as it does, the partner is the id that is not this character.
+// fcg.bcpg(kind, id, id, ...): as it does, the partner is the id that is not this character.
 void TradeStarted(Obj frame, int64_t first, int64_t second) {
     if (!Is(frame, contract.exchangeFrame)) return;
     const int64_t character = CharacterOf(Read<Obj>(frame, contract.exchangeCharacter));
@@ -399,7 +391,7 @@ void Commit(uint64_t now) {
     state.storage.erase(std::remove_if(state.storage.begin(), state.storage.end(),
         [&](const Change& move) { return now - move.at >= WindowMs; }), state.storage.end());
 }
-// A trade with one's own character lasts while the exchange is open: faj.bcak
+// A trade with one's own character lasts while the exchange is open: fcg.bcpd
 // sets esg.<dqai>, the exchange's end clears it.
 void Trades(uint64_t now) {
     const Obj service = state.character.get();
@@ -418,10 +410,10 @@ void Trades(uint64_t now) {
 void Lookup(uint64_t now) {
     if (now < state.nextLookup) return;
     state.nextLookup = now + LookupMs;
-    Ref character(module->FindService("fng"));
+    Ref character(module->FindService("fpk"));
     const Obj played = Is(character.get(), contract.character) ? character.get() : nullptr;
     if (state.character.get() != played) state.character.reset(played);
-    Ref inventories(contract.kamasReady ? module->FindService("fmo") : nullptr);
+    Ref inventories(contract.kamasReady ? module->FindService("fos") : nullptr);
     const Obj found = Is(inventories.get(), contract.inventories) ? inventories.get() : nullptr;
     if (state.inventories.get() != found) state.inventories.reset(found);
 }
@@ -480,42 +472,6 @@ bool HarvestHook(Obj self, int32_t item, int32_t quantity, int32_t bonus, Method
     } catch (...) { Error("harvest"); }
     return result;
 }
-struct Craft { int64_t character = 0; int32_t quantity = 0; };
-// The game's own success test (ezt.bbvb): a result other than 0 and 4 with a
-// crafted object's description (oneof case 2, not the smithmagic variant with
-// its optional magic field, an object uid). It tells the crafter alone
-// « successSelf », a multicraft's crafter « successTarget » (counted for both)
-// and its customer « successOther » (crafted by the other one: not counted).
-bool Crafted(Obj frame, Obj message, Craft& craft) {
-    if (!Is(frame, contract.craftFrame) || !Is(message, contract.craftResult)) return false;
-    const int32_t result = Read<int32_t>(message, contract.result);
-    if (result == NoObject || result == NoObjectOther || Read<int32_t>(message, contract.outcomeCase) != WithObject) return false;
-    const Obj description = Read<Obj>(message, contract.outcome);
-    if (!Is(description, contract.craftDescription) || (Read<int32_t>(description, contract.optional) & 1) != 0) return false;
-    const Obj object = Read<Obj>(description, contract.object);
-    if (!Is(object, contract.craftObject) || Read<int32_t>(object, contract.uid) == 0) return false;
-    craft.quantity = Read<int32_t>(object, contract.quantity);
-    craft.character = CharacterOf(Read<Obj>(frame, contract.craftCharacter));
-    if (craft.character <= 0 || craft.quantity <= 0 || craft.quantity > MaxCrafted) return false;
-    const auto is = [&](size_t slot) {
-        const Obj party = Read<Obj>(frame, slot);
-        return Is(party, contract.craftParty) && Read<int64_t>(party, contract.partyId) == craft.character;
-    };
-    return is(contract.crafter) || !is(contract.customer);
-}
-bool CraftHook(Obj self, Obj message, Method method) {
-    Craft craft;
-    bool counted = false;
-    try { counted = contract.craftReady && Watching() && Crafted(self, message, craft); } catch (...) { Error("craft"); }
-    const bool result = originalCraft(self, message, method);
-    if (counted) {
-        try {
-            stats::Add(craft.character, Counter::Crafts, craft.quantity);
-            First(SeenCraft, "craft");
-        } catch (...) { Error("craft"); }
-    }
-    return result;
-}
 bool QuestHook(Obj self, Obj message, Method method) {
     int64_t character = 0;
     try {
@@ -556,11 +512,11 @@ bool AchievementHook(Obj self, Obj message, Method method) {
 
 // ============================================================ installation
 void InstallCharacter() {
-    const auto character = api.Class(Core, "", "esg");
+    const auto character = api.Class(Core, "", "eue");
     const auto info = api.Class(Core, "", "z");
-    contract.characterInfo = RequireField(character, "dpzj", 0x128);
-    contract.exchanging = RequireField(character, "<dqai>k__BackingField", 0x1D8);
-    contract.characterId = RequireField(info, "dbrl", 0x10);
+    contract.characterInfo = RequireField(character, "drvh", 0x130);
+    contract.exchanging = RequireField(character, "<drwj>k__BackingField", 0x1F0);
+    contract.characterId = RequireField(info, "ddgj", 0x10);
     contract.character = character;
     contract.info = info;
 }
@@ -569,85 +525,72 @@ void InstallCharacter() {
 void InstallKamas() {
     const auto storageInventory = api.Class(Core, InventorySpace, "Inventory");
     const auto playerInventory = api.Class(Core, InventorySpace, "PlayerInventory");
-    const auto contentHandler = api.Class(Core, "", "fef");
-    const auto inventories = api.Class(Core, "", "feh");
-    const auto storageHandler = api.Class(Core, "", "euk");
-    const auto storageFrame = api.Class(Core, "", "eul");
+    const auto contentHandler = api.Class(Core, "", "fgl");
+    const auto inventories = api.Class(Core, "", "fgn");
+    const auto storageHandler = api.Class(Core, "", "ewj");
+    const auto storageFrame = api.Class(Core, "", "ewk");
     contract.kamas = RequireField(storageInventory, "<kamas>k__BackingField", 0x30);
     contract.inventoryCharacter = RequireField(playerInventory, "m_playedCharacterService", 0x60);
-    contract.handlerInventories = RequireField(contentHandler, "dthz", 0x28);
-    contract.player = RequireField(inventories, "<dtjh>k__BackingField", 0xF8);
-    contract.storage = RequireField(inventories, "dtji", 0x100);
-    contract.frame = RequireField(storageHandler, "dqpb", 0x10);
-    contract.frameInventories = RequireField(storageFrame, "dqpe", 0x28);
-    contract.frameCharacter = RequireField(storageFrame, "dqpg", 0x38);
-    const auto setKamas = api.FindVerified(playerInventory, "SetKamas", 1, 0x2ACB940);
-    const auto content = api.FindVerified(contentHandler, "bdmu", 1, 0x1B234E0);
-    const auto storage = api.FindVerified(storageHandler, "zyv", 1, 0x18FF5C0);
+    contract.handlerInventories = RequireField(contentHandler, "dveh", 0x28);
+    contract.player = RequireField(inventories, "<dvfl>k__BackingField", 0xF0);
+    contract.storage = RequireField(inventories, "dvfm", 0xF8);
+    contract.frame = RequireField(storageHandler, "dslc", 0x10);
+    contract.frameInventories = RequireField(storageFrame, "dslf", 0x28);
+    contract.frameCharacter = RequireField(storageFrame, "dslh", 0x38);
+    const auto setKamas = api.FindVerified(playerInventory, "SetKamas", 1, 0x2B8E120);
+    const auto content = api.FindVerified(contentHandler, "bedu", 1, 0x1B8AEF0);
+    const auto storage = api.FindVerified(storageHandler, "bapi", 1, 0x1975D60);
     contract.storageInventory = storageInventory; contract.playerInventory = playerInventory;
     contract.contentHandler = contentHandler; contract.inventories = inventories;
     contract.storageHandler = storageHandler; contract.storageFrame = storageFrame;
-    AddHook(setKamas, 0x2ACB940, reinterpret_cast<void*>(&SetKamasHook), reinterpret_cast<void**>(&originalSetKamas));
-    AddHook(content, 0x1B234E0, reinterpret_cast<void*>(&ContentHook), reinterpret_cast<void**>(&originalContent));
-    AddHook(storage, 0x18FF5C0, reinterpret_cast<void*>(&StorageHook), reinterpret_cast<void**>(&originalStorage));
+    AddHook(setKamas, 0x2B8E120, reinterpret_cast<void*>(&SetKamasHook), reinterpret_cast<void**>(&originalSetKamas));
+    AddHook(content, 0x1B8AEF0, reinterpret_cast<void*>(&ContentHook), reinterpret_cast<void**>(&originalContent));
+    AddHook(storage, 0x1975D60, reinterpret_cast<void*>(&StorageHook), reinterpret_cast<void**>(&originalStorage));
 }
 void InstallTrade() {
-    const auto exchangeFrame = api.Class(Core, "", "faj");
-    contract.exchangeCharacter = RequireField(exchangeFrame, "dsgo", 0x38);
-    const auto started = api.FindVerified(exchangeFrame, "bcan", 7, 0x1A0A7E0);
+    const auto exchangeFrame = api.Class(Core, "", "fcg");
+    contract.exchangeCharacter = RequireField(exchangeFrame, "dubc", 0x38);
+    const auto started = api.FindVerified(exchangeFrame, "bcpg", 7, 0x1A7A020);
     contract.exchangeFrame = exchangeFrame;
-    AddHook(started, 0x1A0A7E0, reinterpret_cast<void*>(&TradeHook), reinterpret_cast<void**>(&originalTrade));
+    AddHook(started, 0x1A7A020, reinterpret_cast<void*>(&TradeHook), reinterpret_cast<void**>(&originalTrade));
 }
 void InstallHarvest() {
-    const auto harvestFrame = api.Class(Core, "", "fcp");
-    const auto shown = api.FindVerified(harvestFrame, "bctq", 3, 0x1A84850);
-    AddHook(shown, 0x1A84850, reinterpret_cast<void*>(&HarvestHook), reinterpret_cast<void**>(&originalHarvest));
+    const auto harvestFrame = api.Class(Core, "", "fev");
+    const auto shown = api.FindVerified(harvestFrame, "bdkq", 3, 0x1B0A380);
+    AddHook(shown, 0x1B0A380, reinterpret_cast<void*>(&HarvestHook), reinterpret_cast<void**>(&originalHarvest));
 }
+// Crafted objects: not counted in this build. 3.8.2.5's craft frame (fcn) has
+// no craft-result handler any more (3.7.14.18 had one), nor any message
+// handler of that shape, and the result messages were not located. The part
+// must be located again in the game before anything is looked up or hooked
+// here; until then it says so (STATS_ECONOMY_DISABLED stage=craft) and the
+// statistic stays at zero.
 void InstallCraft() {
-    const auto craftFrame = api.Class(Core, "", "ezt");
-    const auto craftParty = api.Class(Core, "", "bgw");
-    const auto craftResult = api.Class(Protocol, "", "kco");
-    const auto craftObject = api.Class(Protocol, "", "lef");
-    const auto craftDescription = api.NestedClass(api.NestedClass(craftResult, "kcn"), "kcm");
-    contract.craftCharacter = RequireField(craftFrame, "dsdy", 0x30);
-    contract.crafter = RequireField(craftFrame, "dsef", 0x68);
-    contract.customer = RequireField(craftFrame, "dseg", 0x70);
-    contract.partyId = RequireField(craftParty, "dhrz", 0x10);
-    contract.result = RequireField(craftResult, "ettz", 0x18);
-    contract.outcome = RequireField(craftResult, "etuc", 0x20);
-    contract.outcomeCase = RequireField(craftResult, "etud", 0x28);
-    contract.optional = RequireField(craftDescription, "ettm", 0x18);
-    contract.object = RequireField(craftDescription, "ettv", 0x30);
-    contract.quantity = RequireField(craftObject, "fade", 0x28);
-    contract.uid = RequireField(craftObject, "fadg", 0x2C);
-    const auto crafted = api.FindVerified(craftFrame, "bbvb", 1, 0x19ED4E0);
-    contract.craftFrame = craftFrame; contract.craftParty = craftParty; contract.craftResult = craftResult;
-    contract.craftObject = craftObject; contract.craftDescription = craftDescription;
-    AddHook(crafted, 0x19ED4E0, reinterpret_cast<void*>(&CraftHook), reinterpret_cast<void**>(&originalCraft));
+    throw std::runtime_error("Statistics craft result handler not located in 3.8.2.5");
 }
 void InstallQuest() {
-    const auto questFrame = api.Class(Core, "", "fde");
-    const auto questValidated = api.Class(Protocol, "", "ibc");
-    contract.questCharacter = RequireField(questFrame, "dtcf", 0x20);
-    contract.questId = RequireField(questValidated, "ehbe", 0x18);
-    const auto validated = api.FindVerified(questFrame, "bcys", 1, 0x1AA6FA0);
+    const auto questFrame = api.Class(Core, "", "ffk");
+    const auto questValidated = api.Class(Protocol, "", "idq");
+    contract.questCharacter = RequireField(questFrame, "duyn", 0x20);
+    contract.questId = RequireField(questValidated, "eixr", 0x20);
+    const auto validated = api.FindVerified(questFrame, "bdps", 1, 0x1B299D0);
     contract.questFrame = questFrame;
     contract.questValidated = questValidated;
-    AddHook(validated, 0x1AA6FA0, reinterpret_cast<void*>(&QuestHook), reinterpret_cast<void**>(&originalQuest));
+    AddHook(validated, 0x1B299D0, reinterpret_cast<void*>(&QuestHook), reinterpret_cast<void**>(&originalQuest));
 }
 void InstallAchievement() {
-    const auto achievementFrame = api.Class(Core, "", "fcv");
-    const auto achievementFinished = api.Class(Protocol, "", "mdi");
-    const auto achievement = api.Class(Protocol, "", "mdl");
-    contract.achievementCharacter = RequireField(achievementFrame, "dtaa", 0x28);
-    contract.finished = RequireField(achievementFinished, "fgqo", 0x28);
-    contract.achievementId = RequireField(achievement, "fgrh", 0x1C);
-    contract.achievedBy = RequireField(achievement, "fgrj", 0x20);
-    const auto unlocked = api.FindVerified(achievementFrame, "bcvg", 1, 0x1A8D990);
+    const auto achievementFrame = api.Class(Core, "", "ffb");
+    const auto achievementFinished = api.Class(Protocol, "", "miw");
+    const auto achievement = api.Class(Protocol, "", "mjq");
+    contract.achievementCharacter = RequireField(achievementFrame, "duwi", 0x28);
+    contract.finished = RequireField(achievementFinished, "fjdi", 0x18);
+    contract.achievementId = RequireField(achievement, "fjhq", 0x1C);
+    contract.achievedBy = RequireField(achievement, "fjhs", 0x20);
+    const auto unlocked = api.FindVerified(achievementFrame, "bdmg", 1, 0x1B140A0);
     contract.achievementFrame = achievementFrame;
     contract.achievementFinished = achievementFinished;
     contract.achievement = achievement;
-    AddHook(unlocked, 0x1A8D990, reinterpret_cast<void*>(&AchievementHook), reinterpret_cast<void**>(&originalAchievement));
+    AddHook(unlocked, 0x1B140A0, reinterpret_cast<void*>(&AchievementHook), reinterpret_cast<void**>(&originalAchievement));
 }
 // One part: ready once its hooks are prepared; a failure leaves it off (its
 // hooks, if any was prepared, only call the game's code).

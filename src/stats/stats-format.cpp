@@ -191,7 +191,7 @@ std::vector<Line> TeleportLines(const Totals& totals) {
         {"Potions de rappel", Grouped(totals.Count(Counter::RecallPotions)), "Potions de rappel utilisées."},
         {"Entrées dans un Havre-Sac", Grouped(totals.Count(Counter::HavenBag)), "Entrées dans un Havre-Sac."},
         {"Trajets du mod", Grouped(totals.Count(Counter::ModTrips)),
-            "Trajets du mod menés à bien : bouton TP du chat, voyage depuis la carte, zaaps du Havre-Sac."},
+            "Trajets demandés par le mod à l’autopilote du jeu : bouton TP du chat, carnet, chasse au trésor, quêtes, membres du groupe."},
         {"Autres téléportations", Grouped(totals.Count(Counter::TeleportOther)),
             "Téléportations par une anomalie ; les potions de cité, la téléportation au conjoint et les téléportations des PNJ ne sont pas comptées."}};
 }

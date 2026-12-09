@@ -164,7 +164,7 @@ void ShowRow(RowButton& row) {
     }
     const char* tip = on ? UntargetTip : TargetTip;
     if (tip == row.tip) return;
-    Ref service(module->FindService("fou"));
+    Ref service(module->FindService("fqy"));
     if (!service.get()) return;
     ClearTip(row);
     Ref text(api.string_new(tip));
@@ -296,23 +296,23 @@ void PollCheckbox() {
 // The map: the groups of a targeted monster, read every ScanMs, then their badge each frame.
 std::vector<int> GroupMonsters(Obj group) {
     std::vector<int> ids;
-    if (const auto main = api.Field(group, "dqyq")) ids.push_back(*static_cast<int*>(api.FieldAddress(main, "dcgq")));
-    Ref others(api.Field(group, "dqyr"));
+    if (const auto main = api.Field(group, "dsuq")) ids.push_back(*static_cast<int*>(api.FieldAddress(main, "ddvr")));
+    Ref others(api.Field(group, "dsur"));
     const int count = others.get() ? api.Value<int>(api.Call(others.get(), "get_Count")) : 0;
     if (count < 0 || count > 64) throw std::runtime_error("Monster target group bounds");
     for (int i = 0; i < count; ++i) {
         Ref monster(api.Call(others.get(), "get_Item", {&i}));
-        if (monster.get()) ids.push_back(*static_cast<int*>(api.FieldAddress(monster.get(), "dcgq")));
+        if (monster.get()) ids.push_back(*static_cast<int*>(api.FieldAddress(monster.get(), "ddvr")));
     }
     return ids;
 }
 void Scan() {
     state.groups.clear();
-    Ref statics(module->FindService("fsr"));
+    Ref statics(module->FindService("fuv"));
     if (!statics.get() || api.object_get_class(statics.get()) != storeServiceClass) return;
     Ref store(api.Invoke(groupStore, statics.get()));
     if (!store.get()) return;
-    const auto find = api.FindVerified(api.object_get_class(store.get()), "baqa", 2, 0x3BC3150);
+    const auto find = api.FindVerified(api.object_get_class(store.get()), "bbgf", 2, 0x372C430);
     auto snapshot = monsterGlow::ReadMonsterGroups();
     if (!snapshot.valid) return;
     for (auto& target : snapshot.targets) {
@@ -326,10 +326,11 @@ void Scan() {
 }
 Obj HudRoot() {
     Ref document(api.Invoke(rootGetter, nullptr));
-    Ref layerService(module->FindService("fqp"));
+    Ref layerService(module->FindService("fss"));
     if (!document.get() || !layerService.get() || api.object_get_class(layerService.get()) != layerServiceClass) return nullptr;
-    Ref layers(api.Field(layerService.get(), "dzrv"));
-    if (!layers.get() || api.object_get_class(layers.get()) != layerRootClass || api.Call(layers.get(), "get_parent") != document.get()) return nullptr;
+    Ref layers(api.Field(layerService.get(), "ebrh"));
+    if (!layers.get() || !api.class_is_assignable_from(layerRootClass, api.object_get_class(layers.get())) ||
+        api.Call(layers.get(), "get_parent") != document.get()) return nullptr;
     // Below the windows, menus and tooltips, as the glow's contours.
     Ref hierarchy(api.Call(layers.get(), "get_hierarchy"));
     const int count = api.Value<int>(api.Call(hierarchy.get(), "get_childCount"));
@@ -362,7 +363,7 @@ bool Anchor(const Group& group, Obj camera, Obj panel, Obj root, Vec2& point) {
 }
 void DrawBadges() {
     Ref root(HudRoot());
-    Ref cameraService(module->FindService("fpk"));
+    Ref cameraService(module->FindService("fro"));
     if (!root.get() || !cameraService.get() || !api.class_is_assignable_from(cameraServiceClass, api.object_get_class(cameraService.get()))) { HideBadges(); return; }
     Ref camera(api.Invoke(cameraGetter, cameraService.get()));
     Ref panel(api.Call(root.get(), "get_panel"));
@@ -409,55 +410,56 @@ void InstallMonsterTarget() {
         if (!nativeClick::Available()) throw std::runtime_error("Native click unavailable");
         monsterGlow::InstallEntities();
         visualClass = api.Class(Ui, UiSpace, "VisualElement");
-        api.FindVerified(visualClass, "Insert", 2, 0x55ACEF0); api.FindVerified(visualClass, "IndexOf", 1, 0x55ACD90);
-        api.FindVerified(visualClass, "Add", 1, 0x55A72B0); api.FindVerified(visualClass, "RemoveFromHierarchy", 0, 0x55AF3B0);
-        api.FindVerified(visualClass, "set_pickingMode", 1, 0x55C0F90); api.FindVerified(visualClass, "get_parent", 0, 0x55BE960);
-        api.FindVerified(visualClass, "get_panel", 0, 0x55BE950); api.FindVerified(visualClass, "get_hierarchy", 0, 0x1851970);
-        api.FindVerified(visualClass, "get_name", 0, 0x31206D0);
+        api.FindVerified(visualClass, "Insert", 2, 0x5105B20); api.FindVerified(visualClass, "IndexOf", 1, 0x51059C0);
+        api.FindVerified(visualClass, "Add", 1, 0x50FFEE0); api.FindVerified(visualClass, "RemoveFromHierarchy", 0, 0x5107FE0);
+        api.FindVerified(visualClass, "set_pickingMode", 1, 0x5119BC0); api.FindVerified(visualClass, "get_parent", 0, 0x5117590);
+        api.FindVerified(visualClass, "get_panel", 0, 0x5117580); api.FindVerified(visualClass, "get_hierarchy", 0, 0x18E9D90);
+        api.FindVerified(visualClass, "get_name", 0, 0x4E9F260);
         const auto hierarchy = api.NestedClass(visualClass, "Hierarchy");
-        api.FindVerified(hierarchy, "get_childCount", 0, 0x55C7260); api.FindVerified(hierarchy, "get_Item", 1, 0x55C5E50);
+        api.FindVerified(hierarchy, "get_childCount", 0, 0x511FE90); api.FindVerified(hierarchy, "get_Item", 1, 0x511EA80);
         checkboxClass = api.Class("Core.dll", Figma, "CheckboxCustom");
-        api.FindVerified(checkboxClass, "get_value", 0, 0x16F6A40); api.FindVerified(checkboxClass, "set_value", 1, 0x16F7060);
-        api.FindVerified(checkboxClass, "set_rightText", 1, 0x16F6F80);
+        api.FindVerified(checkboxClass, "get_value", 0, 0x177C6C0); api.FindVerified(checkboxClass, "set_value", 1, 0x177CCE0);
+        api.FindVerified(checkboxClass, "set_rightText", 1, 0x177CC00);
         iconClass = api.Class("Core.dll", Figma, "DofusIcon");
-        api.FindVerified(iconClass, ".ctor", 0, 0x17005C0);
-        iconSet = api.FindVerified(iconClass, "set_icon", 1, 0x1700E70);
-        iconColor = api.FindVerified(iconClass, "set_color", 1, 0x1700C20);
-        const auto utility = api.Class("Core.dll", "", "pq");
-        rootGetter = api.FindVerified(utility, "pbs", 0, 0x2E5A350);
-        toPanel = api.FindVerified(utility, "pcf", 2, 0x2E5B2A0);
-        toLocal = api.FindVerified(api.Class(Ui, UiSpace, "VisualElementExtensions"), "WorldToLocal", 2, 0x563EE80);
-        cameraServiceClass = api.Class("Core.dll", "", "eow");
-        cameraGetter = api.FindVerified(cameraServiceClass, "xhs", 0, 0x68E2C0);
-        toScreen = api.FindVerified(api.Class(Engine, "UnityEngine", "Camera"), "WorldToScreenPoint", 1, 0x537DD90);
-        api.FindVerified(api.Class(Engine, "UnityEngine", "Renderer"), "get_bounds", 0, 0x53B9A00);
-        exists = api.FindVerified(api.Class(Engine, "UnityEngine", "Object"), "op_Implicit", 1, 0x5400970);
-        layerServiceClass = api.Class("Core.dll", "", "gmo");
-        layerRootClass = api.Class("Core.dll", "", "gmy");
-        storeServiceClass = api.Class("Core.dll", "", "ewa");
-        groupStore = api.FindVerified(storeServiceClass, "bapo", 0, 0x733650);
-        Field(api.Class("Core.dll", "", "ewd"), "dqyq", 16); Field(api.Class("Core.dll", "", "ewd"), "dqyr", 24);
-        Field(api.Class("Core.dll", "", "fh"), "dcgq", 16);
+        api.FindVerified(iconClass, ".ctor", 0, 0x1795310);
+        iconSet = api.FindVerified(iconClass, "set_icon", 1, 0x1795BC0);
+        iconColor = api.FindVerified(iconClass, "set_color", 1, 0x1795970);
+        const auto utility = api.Class("Core.dll", "", "pv");
+        rootGetter = api.FindVerified(utility, "piw", 0, 0x2EFE6F0);
+        toPanel = api.FindVerified(utility, "pjk", 2, 0x2EFF930);
+        toLocal = api.FindVerified(api.Class(Ui, UiSpace, "VisualElementExtensions"), "WorldToLocal", 2, 0x5197A50);
+        cameraServiceClass = api.Class("Core.dll", "", "eqw");
+        cameraGetter = api.FindVerified(cameraServiceClass, "xxf", 0, 0x6702B0);
+        toScreen = api.FindVerified(api.Class(Engine, "UnityEngine", "Camera"), "WorldToScreenPoint", 1, 0x4EDD5C0);
+        api.FindVerified(api.Class(Engine, "UnityEngine", "Renderer"), "get_bounds", 0, 0x4F18AD0);
+        exists = api.FindVerified(api.Class(Engine, "UnityEngine", "Object"), "op_Implicit", 1, 0x4F5F560);
+        layerServiceClass = api.Class("Core.dll", "", "gpm");
+        // gpm.ebrh is declared as a plain VisualElement: the host has no class of its own.
+        layerRootClass = visualClass;
+        storeServiceClass = api.Class("Core.dll", "", "exz");
+        groupStore = api.FindVerified(storeServiceClass, "bbft", 0, 0x716080);
+        Field(api.Class("Core.dll", "", "eyc"), "dsuq", 16); Field(api.Class("Core.dll", "", "eyc"), "dsur", 24);
+        Field(api.Class("Core.dll", "", "fh"), "ddvr", 16);
         const auto bindings = api.Class("Core.dll", "Core.UILogic.Bindings", "BestiaryTabBinding");
         Field(bindings, "_ctr_monsterDetails", TabDetails); Field(bindings, "_ctr_monsterInfo", TabInfo);
         Field(api.Class("Core.dll", "Core.UILogic.Bestiary", "MonsterInfoWrapper"), "data", WrapperData);
         Field(api.Class("Ankama.Dofus.Core.DataCenter.dll", "Core.DataCenter.Metadata.Monster", "MonsterData"), "id", MonsterId);
         buttonClass = api.Class("Core.dll", Figma, "DofusButtonCustom");
-        api.FindVerified(buttonClass, ".ctor", 0, 0x16FF0E0); api.FindVerified(buttonClass, "set_icon", 1, 0x16FF9D0);
-        api.FindVerified(buttonClass, "set_size", 1, 0x16FFD20); api.FindVerified(buttonClass, "get_size", 0, 0x16FF6F0);
-        api.FindVerified(buttonClass, "set_mainStyle", 1, 0x16FFC00); api.FindVerified(buttonClass, "get_mainStyle", 0, 0x16C0270);
-        api.FindVerified(buttonClass, "set_status", 1, 0x16FFDF0); api.FindVerified(buttonClass, "get_status", 0, 0x16F83F0);
-        itemsSource = api.FindVerified(api.Class(Ui, UiSpace, "BaseVerticalCollectionView"), "get_itemsSource", 0, 0x557EC60);
+        api.FindVerified(buttonClass, ".ctor", 0, 0x1793D60); api.FindVerified(buttonClass, "set_icon", 1, 0x1794700);
+        api.FindVerified(buttonClass, "set_size", 1, 0x1794A50); api.FindVerified(buttonClass, "get_size", 0, 0x1794370);
+        api.FindVerified(buttonClass, "set_mainStyle", 1, 0x1794930); api.FindVerified(buttonClass, "get_mainStyle", 0, 0x177E070);
+        api.FindVerified(buttonClass, "set_status", 1, 0x1794B20); api.FindVerified(buttonClass, "get_status", 0, 0x1794370);
+        itemsSource = api.FindVerified(api.Class(Ui, UiSpace, "BaseVerticalCollectionView"), "get_itemsSource", 0, 0x50D7880);
         Field(bindings, "_gd_list", TabList);
         const auto tab = api.Class("Core.dll", "Core.UILogic.Bestiary", "BestiaryTabUI");
-        AddHook(api.FindVerified(tab, "BindBestiaryItem", 2, 0x1552230), 0x1552230, reinterpret_cast<void*>(&BindHook), reinterpret_cast<void**>(&originalBind));
+        AddHook(api.FindVerified(tab, "BindBestiaryItem", 2, 0x15B33F0), 0x15B33F0, reinterpret_cast<void*>(&BindHook), reinterpret_cast<void**>(&originalBind));
         tooltipClass = api.Class("Core.dll", "Core.UILogic.Components.Tooltips", "TooltipManipulator");
-        tooltipCtor = api.FindVerified(tooltipClass, ".ctor", 6, 0x15D16E0);
-        hideTooltip = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.Tooltips", "BaseTooltipManipulator"), "HideTooltip", 0, 0x15BEC30);
+        tooltipCtor = api.FindVerified(tooltipClass, ".ctor", 6, 0x164C3F0);
+        hideTooltip = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.Tooltips", "BaseTooltipManipulator"), "HideTooltip", 0, 0x163DF30);
         const auto extensions = api.Class(Ui, UiSpace, "VisualElementExtensions");
-        addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x563CDD0);
-        removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x563E270);
-        AddHook(api.FindVerified(tab, "RefreshMonsterDetails", 1, 0x155C3D0), 0x155C3D0, reinterpret_cast<void*>(&RefreshHook), reinterpret_cast<void**>(&originalRefresh));
+        addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x51959A0);
+        removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x5196E40);
+        AddHook(api.FindVerified(tab, "RefreshMonsterDetails", 1, 0x15BD790), 0x15BD790, reinterpret_cast<void*>(&RefreshHook), reinterpret_cast<void**>(&originalRefresh));
         nativeClick::AddHandler(&RowClicked);
         installed = true;
         Log("MONSTER_TARGET_READY targets=" + std::to_string(module ? module->settings.targetMonsters.size() : 0));

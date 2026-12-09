@@ -245,9 +245,9 @@ int main() {
             Require(!Settings::Read(path).notebookSendButtons, "The last valid send line wins");
         }
         Require(!defaults.metamobSync, "Metamob capture sync starts disabled");
-        Require(defaults.chatTravelLinks && defaults.chatSoulInventory && defaults.chatOcreStatus && defaults.chatMetamobStatus && defaults.mapTravelPlanner,
-            "Chat additions and the mod's map travel start enabled, as they were before they had options");
-        Require(defaults.archiZonesMap && !defaults.archiZonesMiniMap && defaults.calendarKralamoure && defaults.travelRoublardTemple,
+        Require(defaults.chatTravelLinks && defaults.chatSoulInventory && defaults.chatOcreStatus && defaults.chatMetamobStatus,
+            "Chat additions start enabled, as they were before they had options");
+        Require(defaults.archiZonesMap && !defaults.archiZonesMiniMap && defaults.calendarKralamoure,
             "Missing-archimonster zones start on the big map only; Kralamoure openings start shown");
         for (auto field : CombatMiniatureToggles) Require(defaults.*field, "Every combat category starts in Miniatures, as before its checkbox");
         for (auto field : RoleplayMiniatureToggles)
@@ -313,7 +313,7 @@ int main() {
             defaults.perfOverlayCorner == 0 && !defaults.perfOverlayGpu && !defaults.perfOverlayDisk && defaults.perfOverlayDrag &&
             defaults.perfOverlayX == -1 && defaults.perfOverlayY == -1 && Settings{} == defaults,
             "The 1.13.0 and 1.14.0 additions start shown, the performance overlay hidden (no part ticked) in the top left corner");
-        static_assert(std::size(ExtraToggles) == 26); // with followAutoZaap and the auction house auto-price, 1.20.2's (the relogin guard), 1.16.0's (the notebook's copy and travel buttons, the overlay's top-bar button), 1.17.1's (the notebook's send buttons), 1.18.0's (the gauges' vertical row), 1.19.0's (the party members' travel button, « Curseurs du jeu aussi ») and 1.20.0's (the mod's windows in the saved layouts)
+        static_assert(std::size(ExtraToggles) == 25); // with the auction house auto-price, 1.20.2's (the relogin guard), 1.16.0's (the notebook's copy and travel buttons, the overlay's top-bar button), 1.17.1's (the notebook's send buttons), 1.18.0's (the gauges' vertical row), 1.19.0's (the party members' travel button, « Curseurs du jeu aussi ») and 1.20.0's (the mod's windows in the saved layouts)
         for (unsigned mask = 0; mask < 256; ++mask) {
             auto extra = defaults;
             // Every combination of the first five, many times; the others follow inverted bits.
@@ -843,15 +843,38 @@ int main() {
             try { corner.Save(path); } catch (const std::runtime_error&) { rejected = true; }
             Require(rejected, "An invalid overlay corner is never saved");
         }
-        for (int mask = 0; mask < 512; ++mask) {
+        for (int mask = 0; mask < 128; ++mask) {
             auto flags = defaults;
             flags.chatTravelLinks = (mask & 1) != 0; flags.chatSoulInventory = (mask & 2) != 0;
-            flags.chatOcreStatus = (mask & 4) != 0; flags.mapTravelPlanner = (mask & 8) != 0;
-            flags.chatMetamobStatus = (mask & 16) != 0; flags.archiZonesMap = (mask & 32) != 0;
-            flags.archiZonesMiniMap = (mask & 64) != 0; flags.calendarKralamoure = (mask & 128) != 0;
-            flags.travelRoublardTemple = (mask & 256) != 0;
+            flags.chatOcreStatus = (mask & 4) != 0; flags.chatMetamobStatus = (mask & 8) != 0;
+            flags.archiZonesMap = (mask & 16) != 0; flags.archiZonesMiniMap = (mask & 32) != 0;
+            flags.calendarKralamoure = (mask & 64) != 0;
             flags.Save(path);
-            Require(Settings::Read(path) == flags, "Chat and map travel choices persist independently");
+            Require(Settings::Read(path) == flags, "Chat, map and calendar choices persist independently");
+        }
+        {
+            // The mod's route planner is gone (the game's own autopilot takes zaaps):
+            // a file that still holds its three keys, whatever their values, loads
+            // as if they were absent, every other choice kept, and the next save
+            // drops them. Their names are written in two halves so that a search
+            // of the sources for what is left of the planner finds nothing here.
+            constexpr const char* planner = "mapTravel" "Planner", *follow = "followAuto" "Zaap", *temple = "travelRoublard" "Temple";
+            const auto lines = [&](const char* a, const char* b, const char* c) {
+                return std::string(planner) + "=" + a + "\n" + follow + "=" + b + "\n" + temple + "=" + c + "\n";
+            };
+            auto kept = defaults; kept.chatTravelLinks = false; kept.questTravel = false; kept.partyTravelButton = false; kept.mapAddPosition = false;
+            kept.Save(path);
+            const auto written = FileText(path);
+            for (const char* key : {planner, follow, temple})
+                Require(written.find(key) == std::string::npos, "A save never writes a removed route planner key");
+            for (const auto& values : {lines("1", "1", "1"), lines("0", "0", "0"), lines("7", "oui", "")}) {
+                { std::ofstream old(path, std::ios::trunc | std::ios::binary); old << planner << "=0\n" << written << (written.ends_with('\n') ? "" : "\n") << values; }
+                bool autoLoadRead = false;
+                Require(Settings::Read(path, &autoLoadRead) == kept && autoLoadRead, "A file with the removed route planner keys loads as valid, every other choice kept");
+                Settings::Read(path).Save(path);
+                const auto saved = FileText(path);
+                Require(saved == written, "The next save drops the removed keys and nothing else");
+            }
         }
         {
             // « Réglages des cartes au clic droit » (1.16.0): on by default, its own

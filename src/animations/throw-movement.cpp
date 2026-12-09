@@ -50,7 +50,7 @@ struct Finishing {
     ~Finishing() { current = previous; }
     bool OwnsState() const {
         return Read<Obj>(behavior, 0x20) == dictionary && FindState(dictionary, lookup, id) == state &&
-            Read<int64_t>(entity, 0x1C8) == id && Read<int64_t>(state, 0x10) == id &&
+            Read<int64_t>(entity, 0x210) == id && Read<int64_t>(state, 0x10) == id &&
             Read<Obj>(state, 0x18) == entity && Read<Obj>(state, 0x38) == route &&
             Read<Obj>(state, 0x40) == callback;
     }
@@ -125,7 +125,7 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
         if (!dictionary || !pending) return;
         auto lookup = api.Find(api.object_get_class(dictionary), "TryGetValue", 2);
         auto contains = api.Find(api.object_get_class(pending), "Contains", 1);
-        const auto id = Read<int64_t>(entity, 0x1C8);
+        const auto id = Read<int64_t>(entity, 0x210);
         auto state = FindState(dictionary, lookup, id);
         if (!state || api.object_get_class(state) != stateClass) return;
         Finishing finishing(behavior, dictionary, state, entity, route, callback, lookup, contains, id);
@@ -144,7 +144,7 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
             // async bounces and unexpected tweens stay on their native path.
             if (!tween || Read<Obj>(state, 0x50) || Read<Obj>(tween, 0x88) ||
                 !Read<bool>(tween, 0xE8) || Read<bool>(tween, 0xE9) || Read<bool>(tween, 0x111)) return;
-            // Exact yd+ya.rll order, after rfw has finished notifying its start.
+            // Exact yd+yi.rvk order, after rfw has finished notifying its start.
             stopFlight(state, nullptr);
             if (!finishing.OwnsState()) return;
             // Once the arc is killed, finish its owned transaction even if the
@@ -165,14 +165,14 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
 
 void InstallInstantThrowMovement() {
     if (!FightEntityCheckAvailable()) throw std::runtime_error("Fight entity check unavailable");
-    throwClass = api.Class("Core.dll", "", "yd");
-    routeClass = api.Class("Core.dll", "", "enw");
-    stateClass = api.Class("Core.dll", "", "ye");
-    api.Native(api.Find(throwClass, "rjn", 8), 0x2608530);
-    stopFlight = reinterpret_cast<StateFn>(api.Native(api.Find(stateClass, "rmd", 0), 0x260C960));
-    arrive = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "rlz", 1), 0x26090E0));
-    cancel = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "rma", 1), 0x2609330));
-    api.Native(api.Find(throwClass, "rmb", 1), 0x2609470);
-    AddNativeHook(0x2609470, reinterpret_cast<void*>(FinishHook), reinterpret_cast<void**>(&originalFinish));
-    AddNativeHook(0x2608530, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
+    throwClass = api.Class("Core.dll", "", "yl");
+    routeClass = api.Class("Core.dll", "", "epw");
+    stateClass = api.Class("Core.dll", "", "ym");
+    api.Native(api.Find(throwClass, "rtk", 8), 0x26B6F50);
+    stopFlight = reinterpret_cast<StateFn>(api.Native(api.Find(stateClass, "rwc", 0), 0x26B81F0));
+    arrive = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "rvy", 1), 0x26B7B60));
+    cancel = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "rvz", 1), 0x26B7DB0));
+    api.Native(api.Find(throwClass, "rwa", 1), 0x26B7F30);
+    AddNativeHook(0x26B7F30, reinterpret_cast<void*>(FinishHook), reinterpret_cast<void**>(&originalFinish));
+    AddNativeHook(0x26B6F50, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
 }

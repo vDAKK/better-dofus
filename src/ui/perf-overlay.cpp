@@ -761,12 +761,12 @@ constexpr const char* UiImage = "UnityEngine.UIElementsModule.dll";
 constexpr const char* UiSpace = "UnityEngine.UIElements";
 constexpr const char* OwnedName = "better_dofus_perf_overlay";
 constexpr const char* GripName = "better_dofus_perf_overlay_grip";
-// gmo builds the named native layers in draw order: RootWorld, RootLow (HUD),
+// gpm builds the named native layers in draw order: RootWorld, RootLow (HUD),
 // RootMedium (windows), RootHigh, RootTop (notifications), RootMenu,
 // RootPopup, RootTooltip, RootLoadingScreen, RootCursor. First in RootHigh:
 // above the HUD and the windows, under every game element of RootHigh and
 // under menus, popups, tooltips and loading screens; hidden with the HUD when
-// the game hides its interface (gmo.blkk hides RootWorld to RootHigh).
+// the game hides its interface (gpm.bmfa hides RootWorld to RootHigh).
 constexpr const char* LayerName = "RootHigh";
 constexpr uint64_t RefreshMs = 400;   // every second pump: the text changes about twice a second
 constexpr uint64_t CheckMs = 2000;    // the whole layer chain checked again
@@ -816,22 +816,22 @@ using prop::Property;
 struct StyleContract { const char* name; uintptr_t get, set; };
 // InlineStyleAccess's IStyle accessors (pinned 3.7.12.12 snapshot), in Property order.
 constexpr std::array<StyleContract, prop::Count> StyleContracts{{
-    {"position", 0x5599210, 0x559C090}, {"left", 0x5598DF0, 0x559B690}, {"top", 0x55994B0, 0x559C750},
-    {"right", 0x55992A0, 0x559C140}, {"bottom", 0x5598970, 0x559AD10},
-    {"paddingLeft", 0x5599150, 0x559BEB0}, {"paddingRight", 0x5599190, 0x559BF50},
-    {"paddingTop", 0x55991D0, 0x559BFF0}, {"paddingBottom", 0x5599110, 0x559BE10},
-    {"borderTopLeftRadius", 0x55988E0, 0x559ABC0}, {"borderTopRightRadius", 0x5598920, 0x559AC20},
-    {"borderBottomLeftRadius", 0x5598770, 0x559A830}, {"borderBottomRightRadius", 0x55987B0, 0x559A890},
-    {"backgroundColor", 0x5598570, 0x559A380}, {"color", 0x55989B0, 0x559ADB0},
-    {"fontSize", 0x5598CE0, 0x559B4E0}, {"whiteSpace", 0x5599E90, 0x559DB50}, {"minWidth", 0x5599030, 0x559BBF0},
-    {"minHeight", 0x5598FF0, 0x559BB50}, {"unityTextAlign", 0x5599B90, 0x559D6B0}}};
+    {"position", 0x50F1E40, 0x50F4CC0}, {"left", 0x50F1A20, 0x50F42C0}, {"top", 0x50F20E0, 0x50F5380},
+    {"right", 0x50F1ED0, 0x50F4D70}, {"bottom", 0x50F15A0, 0x50F3940},
+    {"paddingLeft", 0x50F1D80, 0x50F4AE0}, {"paddingRight", 0x50F1DC0, 0x50F4B80},
+    {"paddingTop", 0x50F1E00, 0x50F4C20}, {"paddingBottom", 0x50F1D40, 0x50F4A40},
+    {"borderTopLeftRadius", 0x50F1510, 0x50F37F0}, {"borderTopRightRadius", 0x50F1550, 0x50F3850},
+    {"borderBottomLeftRadius", 0x50F13A0, 0x50F3460}, {"borderBottomRightRadius", 0x50F13E0, 0x50F34C0},
+    {"backgroundColor", 0x50F11A0, 0x50F2FB0}, {"color", 0x50F15E0, 0x50F39E0},
+    {"fontSize", 0x50F1910, 0x50F4110}, {"whiteSpace", 0x50F2AC0, 0x50F6780}, {"minWidth", 0x50F1C60, 0x50F4820},
+    {"minHeight", 0x50F1C20, 0x50F4780}, {"unityTextAlign", 0x50F27C0, 0x50F62E0}}};
 // il2cpp_gc_get_used_size / il2cpp_gc_get_heap_size: thunks to Boehm's
 // counters (GC_get_heap_size, minus GC_get_free_bytes for the used part),
 // plain reads without the GC lock.
-constexpr uintptr_t GcUsedExport = 0x5B9400, GcHeapExport = 0x5B93E0;
-// The code behind them, guarded too: GetUsedHeapSize (0x5FE510), the heap
-// size thunk (0x5FDCF0), GC_get_heap_size (0x6196A0), GC_get_free_bytes (0x619680).
-constexpr std::array<uintptr_t, 4> GcBodies{0x5FE510, 0x5FDCF0, 0x6196A0, 0x619680};
+constexpr uintptr_t GcUsedExport = 0x59B8B0, GcHeapExport = 0x59B890;
+// The code behind them, guarded too: GetUsedHeapSize (0x5E0890), the heap
+// size thunk (0x5E0070), GC_get_heap_size (0x5FBA20), GC_get_free_bytes (0x5FBA00).
+constexpr std::array<uintptr_t, 4> GcBodies{0x5E0890, 0x5E0070, 0x5FBA20, 0x5FBA00};
 using GcSize = int64_t (*)();
 
 struct Natives {
@@ -1040,30 +1040,30 @@ void Install() {
     if (frequency <= 0) throw std::runtime_error("No performance counter");
     processors = std::max(1u, sys.processors());
     n.element = api.Class(UiImage, UiSpace, "VisualElement");
-    n.parent = api.FindVerified(n.element, "get_parent", 0, 0x55BE960);
-    n.panel = api.FindVerified(n.element, "get_panel", 0, 0x55BE950);
-    n.name = api.FindVerified(n.element, "get_name", 0, 0x31206D0);
-    n.hierarchy = api.FindVerified(n.element, "get_hierarchy", 0, 0x1851970);
-    n.insert = api.FindVerified(n.element, "Insert", 2, 0x55ACEF0);
-    n.remove = api.FindVerified(n.element, "RemoveFromHierarchy", 0, 0x55AF3B0);
-    n.picking = api.FindVerified(n.element, "set_pickingMode", 1, 0x55C0F90);
-    n.setName = api.FindVerified(n.element, "set_name", 1, 0x55C0E50);
-    n.getStyle = api.FindVerified(n.element, "get_style", 0, 0x55BEC80);
-    n.layout = api.FindVerified(n.element, "get_layout", 0, 0x55BE110);
+    n.parent = api.FindVerified(n.element, "get_parent", 0, 0x5117590);
+    n.panel = api.FindVerified(n.element, "get_panel", 0, 0x5117580);
+    n.name = api.FindVerified(n.element, "get_name", 0, 0x4E9F260);
+    n.hierarchy = api.FindVerified(n.element, "get_hierarchy", 0, 0x18E9D90);
+    n.insert = api.FindVerified(n.element, "Insert", 2, 0x5105B20);
+    n.remove = api.FindVerified(n.element, "RemoveFromHierarchy", 0, 0x5107FE0);
+    n.picking = api.FindVerified(n.element, "set_pickingMode", 1, 0x5119BC0);
+    n.setName = api.FindVerified(n.element, "set_name", 1, 0x5119A80);
+    n.getStyle = api.FindVerified(n.element, "get_style", 0, 0x51178B0);
+    n.layout = api.FindVerified(n.element, "get_layout", 0, 0x5116D40);
     const auto hierarchy = api.NestedClass(n.element, "Hierarchy");
-    n.childCount = api.FindVerified(hierarchy, "get_childCount", 0, 0x55C7260);
-    n.childAt = api.FindVerified(hierarchy, "get_Item", 1, 0x55C5E50);
-    n.focusable = api.FindVerified(api.Class(UiImage, UiSpace, "Focusable"), "set_focusable", 1, 0x573F6D0);
+    n.childCount = api.FindVerified(hierarchy, "get_childCount", 0, 0x511FE90);
+    n.childAt = api.FindVerified(hierarchy, "get_Item", 1, 0x511EA80);
+    n.focusable = api.FindVerified(api.Class(UiImage, UiSpace, "Focusable"), "set_focusable", 1, 0x5298320);
     n.label = api.Class(UiImage, UiSpace, "Label");
-    n.labelCtor = api.FindVerified(n.label, ".ctor", 0, 0x56F0F40);
+    n.labelCtor = api.FindVerified(n.label, ".ctor", 0, 0x5249B30);
     // The grip: plain elements, shown and hidden as a whole (VisualElement.visible).
-    n.elementCtor = api.FindVerified(n.element, ".ctor", 0, 0x55BC890);
-    n.visible = api.FindVerified(n.element, "set_visible", 1, 0x55C1950);
+    n.elementCtor = api.FindVerified(n.element, ".ctor", 0, 0x51154C0);
+    n.visible = api.FindVerified(n.element, "set_visible", 1, 0x511A580);
     const auto text = api.Class(UiImage, UiSpace, "TextElement");
-    n.setText = api.FindVerified(text, "set_text", 1, 0x5612F60);
-    n.richText = api.FindVerified(text, "set_enableRichText", 1, 0x56129C0);
+    n.setText = api.FindVerified(text, "set_text", 1, 0x516BD30);
+    n.richText = api.FindVerified(text, "set_enableRichText", 1, 0x516B790);
     // Its items measured with its own font (as the map info measures its tooltip).
-    n.measure = api.FindVerified(text, "MeasureTextSize", 5, 0x560D2D0);
+    n.measure = api.FindVerified(text, "MeasureTextSize", 5, 0x5166090);
     n.style = api.Class(UiImage, UiSpace, "InlineStyleAccess");
     const std::string accessor = "UnityEngine.UIElements.IStyle.";
     for (size_t i = 0; i < prop::Count; ++i) {
@@ -1071,21 +1071,22 @@ void Install() {
         n.set[i] = api.FindVerified(n.style, (accessor + "set_" + StyleContracts[i].name).c_str(), 1, StyleContracts[i].set);
     }
     n.length = api.Class(UiImage, UiSpace, "Length");
-    api.FindVerified(n.length, ".ctor", 2, 0x55E4BB0);
+    api.FindVerified(n.length, ".ctor", 2, 0x513D7E0);
     // The panel's own pick (IPanel.Pick: Pick(point, mouse pointer), Panel's
     // override): what a press at a point reaches, the mouse placement's test.
     n.panelType = api.Class(UiImage, UiSpace, "BaseVisualElementPanel");
-    n.pick = api.FindVerified(n.panelType, "Pick", 1, 0x576B830);
+    n.pick = api.FindVerified(n.panelType, "Pick", 1, 0x52C4480);
     // The UIDocument root, the layer service and its host (soul::GetUiRoot's chain).
-    n.documentRoot = api.FindVerified(api.Class("Core.dll", "", "pq"), "pbs", 0, 0x2E5A350);
-    n.layerService = api.Class("Core.dll", "", "gmo");
-    n.layerHost = api.Class("Core.dll", "", "gmy");
-    RequireField(n.layerService, "dzrv", 0x70);
+    n.documentRoot = api.FindVerified(api.Class("Core.dll", "", "pv"), "piw", 0, 0x2EFE6F0);
+    n.layerService = api.Class("Core.dll", "", "gpm");
+    // The host has no class of its own: gpm.ebrh is declared as a VisualElement.
+    n.layerHost = n.element;
+    RequireField(n.layerService, "ebrh", 0x68);
     // The game's cursor manager (static): the cursor over the overlay, asked
     // for on its UI layer as the game's resizable windows ask for theirs.
     n.cursors = api.Class("Core.dll", "Core.UILogic", "DofusCursor");
-    n.setCursor = api.FindVerified(n.cursors, "SetCursor", 4, 0x27C88D0);
-    n.removeCursor = api.FindVerified(n.cursors, "RemoveCursor", 2, 0x27C8700);
+    n.setCursor = api.FindVerified(n.cursors, "SetCursor", 4, 0x28A7420);
+    n.removeCursor = api.FindVerified(n.cursors, "RemoveCursor", 2, 0x28A7040);
     // The managed heap is optional: without it, the rest of the overlay.
     try {
         const auto used = Export("il2cpp_gc_get_used_size", GcUsedExport);
@@ -1627,15 +1628,15 @@ void PointAt(int64_t type) {
 struct Layer { Ref document, service, host, layer; const char* missing = nullptr; };
 Layer FindLayer() {
     Layer found;
-    // pq.pbs caches the UIDocument root once found; before that, without a
+    // pv.piw caches the UIDocument root once found; before that, without a
     // UIDocument, it throws (NullReferenceException): no interface yet, wait.
     try { found.document.reset(api.Invoke(n.documentRoot, nullptr)); }
     catch (const std::exception&) { found.document.reset(); }
     if (!found.document.get()) { found.missing = "document"; return found; }
-    found.service.reset(module->FindService("fqp"));
+    found.service.reset(module->FindService("fss"));
     if (!found.service.get() || api.object_get_class(found.service.get()) != n.layerService) { found.missing = "layer-service"; return found; }
-    found.host.reset(api.Field(found.service.get(), "dzrv"));
-    if (!found.host.get() || api.object_get_class(found.host.get()) != n.layerHost ||
+    found.host.reset(api.Field(found.service.get(), "ebrh"));
+    if (!found.host.get() || !api.class_is_assignable_from(n.layerHost, api.object_get_class(found.host.get())) ||
         api.Invoke(n.parent, found.host.get()) != found.document.get()) { found.missing = "layer-host"; return found; }
     Ref children(api.Invoke(n.hierarchy, found.host.get()));
     if (!children.get()) { found.missing = "layers"; return found; }

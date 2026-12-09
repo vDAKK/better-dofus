@@ -31,7 +31,7 @@ struct Owners {
     bool Current() const {
         return module && module->servicesReady && !module->stopped && !module->stopRequested &&
             !module->InCombat() && module->compositor.get() == compositor.get() &&
-            module->FindService("fro") == service.get() && module->FindService("fpm") == mapService.get() &&
+            module->FindService("fts") == service.get() && module->FindService("frq") == mapService.get() &&
             Read<Obj>(service.get(), 0x40) == mapService.get() &&
             Read<Obj>(service.get(), 0xC8) == registry.get() &&
             *static_cast<int*>(api.FieldAddress(registry.get(), "_version")) == version &&
@@ -52,7 +52,7 @@ bool CollectAnimated(Obj root, Target& target) {
     for (size_t at = 0; at < pending.size(); ++at) {
         const auto part = pending[at].get();
         if (!part || !api.class_is_assignable_from(methods.animated, api.object_get_class(part))) return false;
-        Ref animator(Read<Obj>(part, 0xA8)), renderer(Read<Obj>(part, 0x1E8));
+        Ref animator(Read<Obj>(part, 0xA8)), renderer(Read<Obj>(part, 0x230));
         const float alpha = Is(animator.get(), methods.animator) && Exists(animator.get()) ?
             Read<float>(animator.get(), 0x40) : 0;
         if (!std::isfinite(alpha) || alpha <= GlowAlphaClip || alpha > 1.001f || !Visible(renderer.get())) {
@@ -111,45 +111,45 @@ void RequireField(Klass type, const char* name, size_t offset) {
 
 void InstallGlowInteractives() {
     if (methods.installed) return;
-    methods.service = api.Class("Core.dll", "", "wp");
-    methods.wrapper = api.Class("Core.dll", "", "wm");
+    methods.service = api.Class("Core.dll", "", "ww");
+    methods.wrapper = api.Class("Core.dll", "", "wt");
     methods.data = api.Class("Core.dll", "", "dq");
-    methods.fixed = api.Class("Core.dll", "", "wl");
-    methods.moving = api.Class("Core.dll", "", "wk");
-    methods.animation = api.Class("Core.dll", "", "wq");
-    methods.mapService = api.Class("Core.dll", "", "epf");
+    methods.fixed = api.Class("Core.dll", "", "ws");
+    methods.moving = api.Class("Core.dll", "", "wr");
+    methods.animation = api.Class("Core.dll", "", "wx");
+    methods.mapService = api.Class("Core.dll", "", "erf");
     methods.map = api.Class("AleCore.dll", "AleCore.Data.UnityClient", "ClientMapData");
     methods.element = api.Class("Core.dll", "Core.Rendering.GameObjects", "MapElement");
     methods.animated = api.Class("Ankama.Dofus.Core.Characters.dll", "CoreAnimated", "Animated");
     methods.animator = api.Class("Ankama.Animator2D.dll", "Ankama.Animations", "Animator2D");
     methods.renderer = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "MeshRenderer");
-    RequireField(methods.service, "dhbg", 0x40);
-    RequireField(methods.service, "dhbx", 0xC8);
-    RequireField(methods.wrapper, "dhat", 0x10);
-    RequireField(methods.wrapper, "dhau", 0x18);
-    RequireField(methods.wrapper, "dhav", 0x20);
-    RequireField(methods.data, "dcan", 0x10);
-    RequireField(methods.data, "dcap", 0x18);
-    RequireField(methods.fixed, "dham", 0x20);
-    RequireField(methods.fixed, "<dhap>k__BackingField", 0x30);
-    RequireField(methods.moving, "dhaa", 0x10);
-    RequireField(methods.moving, "<dhad>k__BackingField", 0x20);
-    RequireField(methods.animation, "dhcd", 0x18);
-    RequireField(methods.animated, "fhro", 0xA8);
-    RequireField(methods.animated, "fhtg", 0x1E8);
+    RequireField(methods.service, "disd", 0x40);
+    RequireField(methods.service, "disu", 0xC8);
+    RequireField(methods.wrapper, "dirq", 0x10);
+    RequireField(methods.wrapper, "dirr", 0x18);
+    RequireField(methods.wrapper, "dirs", 0x20);
+    RequireField(methods.data, "ddpo", 0x10);
+    RequireField(methods.data, "ddpq", 0x18);
+    RequireField(methods.fixed, "dirj", 0x20);
+    RequireField(methods.fixed, "<dirm>k__BackingField", 0x30);
+    RequireField(methods.moving, "diqx", 0x10);
+    RequireField(methods.moving, "<dira>k__BackingField", 0x20);
+    RequireField(methods.animation, "dita", 0x18);
+    RequireField(methods.animated, "fkhi", 0xA8);
+    RequireField(methods.animated, "fkji", 0x230);
     RequireField(methods.animator, "colorModifier", 0x34); // Color.a is +12.
     RequireField(methods.element, "meshRenderer", 0x20);
     RequireField(methods.map, "id", 0x18);
-    methods.list = api.FindVerified(methods.service, "qyb", 0, 0x25D3A20);
-    methods.find = api.FindVerified(methods.service, "qyg", 2, 0x25D3D10);
-    methods.ready = api.FindVerified(methods.mapService, "xkj", 0, 0x1831020);
-    methods.mapData = api.FindVerified(methods.mapService, "xkd", 0, 0x11DE480);
-    methods.children = api.FindVerified(methods.animated, "dayr", 0, 0x77C3D0);
+    methods.list = api.FindVerified(methods.service, "rhj", 0, 0x2682C90);
+    methods.find = api.FindVerified(methods.service, "rho", 2, 0x2682F80);
+    methods.ready = api.FindVerified(methods.mapService, "xzx", 0, 0x18C8C70);
+    methods.mapData = api.FindVerified(methods.mapService, "xzr", 0, 0x11FC190);
+    methods.children = api.FindVerified(methods.animated, "dcku", 0, 0x75B4A0);
     auto unity = [](const char* type) { return api.Class("UnityEngine.CoreModule.dll", "UnityEngine", type); };
-    methods.exists = api.FindVerified(unity("Object"), "op_Implicit", 1, 0x5400970);
-    methods.enabled = api.FindVerified(unity("Renderer"), "get_enabled", 0, 0x53B9AE0);
-    methods.gameObject = api.FindVerified(unity("Component"), "get_gameObject", 0, 0x53F14E0);
-    methods.active = api.FindVerified(unity("GameObject"), "get_activeInHierarchy", 0, 0x53F9860);
+    methods.exists = api.FindVerified(unity("Object"), "op_Implicit", 1, 0x4F5F560);
+    methods.enabled = api.FindVerified(unity("Renderer"), "get_enabled", 0, 0x4F18BB0);
+    methods.gameObject = api.FindVerified(unity("Component"), "get_gameObject", 0, 0x4F500B0);
+    methods.active = api.FindVerified(unity("GameObject"), "get_activeInHierarchy", 0, 0x4F58540);
     methods.installed = true;
 }
 
@@ -161,7 +161,7 @@ Snapshot ReadGlowInteractives() {
     try {
         Owners owners;
         owners.compositor.reset(module->compositor.get());
-        owners.service.reset(module->FindService("fro")); owners.mapService.reset(module->FindService("fpm"));
+        owners.service.reset(module->FindService("fts")); owners.mapService.reset(module->FindService("frq"));
         if (!Is(owners.service.get(), methods.service) || !Is(owners.mapService.get(), methods.mapService)) return result;
         if (!api.Value<bool>(api.Invoke(methods.ready, owners.mapService.get()))) return result;
         owners.map.reset(api.Invoke(methods.mapData, owners.mapService.get()));

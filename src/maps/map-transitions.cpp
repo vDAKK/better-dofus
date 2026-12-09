@@ -6,7 +6,7 @@
 namespace {
 using namespace managed;
 // These are the DOColor calls in MapTransition.ugs/ugt's sprite-fade branches.
-constexpr uintptr_t FadeOutCall = 0x264FEAD, FadeInCall = 0x26502A8;
+constexpr uintptr_t FadeOutCall = 0x27044BD, FadeInCall = 0x27048B8;
 constexpr float FastFadeSeconds = 0.0001f;
 struct Color4 { float r, g, b, a; };
 static_assert(sizeof(Color4) == 16);
@@ -73,6 +73,6 @@ void InstallFastMapTransitions() {
     api.NativeAt(FadeOutCall);
     api.NativeAt(FadeInCall);
     auto type = api.Class("DOTween.Modules.dll", "DG.Tweening", "DOTweenModuleSprite");
-    AddHook(api.FindVerified(type, "DOColor", 3, 0x3072E70), 0x3072E70,
+    AddHook(api.FindVerified(type, "DOColor", 3, 0x311B1F0), 0x311B1F0,
         reinterpret_cast<void*>(&ColorHook), reinterpret_cast<void**>(&originalColor));
 }

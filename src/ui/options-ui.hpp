@@ -57,8 +57,6 @@ struct OptionsUi {
     managed::Ref resourcesSource, resourcesOption;
     managed::Ref resourcesMiniSource, resourcesMiniOption;
     managed::Ref miniCenterSource, miniCenterOption;
-    // « Déplacements »: the mod's travel in place of the game's autopilot.
-    managed::Ref travelPlannerSource, travelPlannerOption, templeSource, templeOption;
     // « Chat »: what the mod adds next to positions and monster groups shared in chat.
     managed::Ref chatTravelSource, chatTravelOption, chatSoulSource, chatSoulOption, chatOcreSource, chatOcreOption;
     managed::Ref chatMetamobSource, chatMetamobOption;
@@ -73,7 +71,7 @@ struct OptionsUi {
     // « Affichages enregistrés », « Cartes », « Carnet », « Déplacements » and
     // « Performances » (no corner choice since 1.16.0: the overlay is placed
     // with the mouse).
-    std::array<managed::Ref, 26> extraSources, extraOptions;
+    std::array<managed::Ref, 25> extraSources, extraOptions;
     // « Dimension avec les coordonnées », a choice of three each: of shared
     // positions in « Chat », of the cell under the mouse on each map in « Cartes ».
     managed::Ref chatCoordsSource, chatCoordsOption;

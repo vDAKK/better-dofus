@@ -37,9 +37,9 @@ struct Target {
     Target(int64_t value, Obj information, Obj rendered) : id(value), info(information), entity(rendered) {}
 };
 bool Root(Obj entity, int64_t id, Obj services) {
-    return Is(entity, methods.entity) && Read<Obj>(entity, 0x1A8) == entity &&
-        Read<Obj>(entity, 0x398) == services && Read<int64_t>(entity, 0x1C8) == id &&
-        Read<Obj>(entity, 0x170) && Read<Obj>(entity, 0xA8) && Read<Obj>(entity, 0x1E0);
+    return Is(entity, methods.entity) && Read<Obj>(entity, 0x1B8) == entity &&
+        Read<Obj>(entity, 0x408) == services && Read<int64_t>(entity, 0x210) == id &&
+        Read<Obj>(entity, 0x180) && Read<Obj>(entity, 0xA8) && Read<Obj>(entity, 0x228);
 }
 bool CurrentTarget(const Owners& owners, const Target& target) {
     auto id = target.id;
@@ -55,20 +55,20 @@ bool CurrentTarget(const Owners& owners, const Target& target) {
 
 void InstallCombatAppearanceRefresh() {
     if (methods.installed) return;
-    methods.fight = api.Class("Core.dll", "", "fxc");
-    methods.context = api.Class("Core.dll", "", "fyb");
-    methods.fighters = api.Class("Core.dll", "", "evv");
-    methods.rendered = api.Class("Core.dll", "", "fxw");
-    methods.registry = api.Class("Core.dll", "", "ebm");
-    methods.creature = api.Class("Core.dll", "", "exf");
+    methods.fight = api.Class("Core.dll", "", "fzl");
+    methods.context = api.Class("Core.dll", "", "gal");
+    methods.fighters = api.Class("Core.dll", "", "exu");
+    methods.rendered = api.Class("Core.dll", "", "gaf");
+    methods.registry = api.Class("Core.dll", "", "edh");
+    methods.creature = api.Class("Core.dll", "", "eze");
     methods.info = api.Class("Core.dll", "Core.Services.Entities.EntityInformationServices", "EntityInfo");
     methods.entity = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
-    methods.list = Verified(methods.fighters, "baml", 0, 0x19508F0);
-    methods.findInfo = Verified(methods.fighters, "bamm", 2, 0x1950980);
-    methods.id = Verified(methods.info, "bajh", 0, 0x193DFF0);
-    methods.flag = Verified(methods.info, "bajs", 1, 0x193E4A0);
-    methods.findRendered = Verified(methods.registry, "vkq", 1, 0x2723DF0);
-    methods.refresh = Verified(methods.entity, "ric", 0, 0x25E0820);
+    methods.list = Verified(methods.fighters, "bbcp", 0, 0x19C0EE0);
+    methods.findInfo = Verified(methods.fighters, "bbcq", 2, 0x19C0F70);
+    methods.id = Verified(methods.info, "bazl", 0, 0x19BB800);
+    methods.flag = Verified(methods.info, "bazw", 1, 0x19BBCB0);
+    methods.findRendered = Verified(methods.registry, "vxf", 1, 0x27D7360);
+    methods.refresh = Verified(methods.entity, "rry", 0, 0x26976A0);
     methods.installed = true;
 }
 

@@ -3,7 +3,7 @@
 #include "treasure/treasure-data.hpp"
 #include "treasure/treasure-hunt.hpp"
 #include "notebook/notebook-native.hpp"
-#include "travel/chat-travel.hpp"
+#include "travel/game-travel.hpp"
 #include "ui/native-click.hpp"
 #include "souls/soul-panel.hpp"
 #include "ui/tools-ui.hpp"
@@ -160,7 +160,7 @@ Obj Root() {
 }
 bool Current() {
     return Session() && state.window.get() && !state.cleanup && state.cached.get()==module->cached.get() &&
-        state.compositor.get()==module->compositor.get() && state.dependencies.get()==module->FindService("fpt") &&
+        state.compositor.get()==module->compositor.get() && state.dependencies.get()==module->FindService("frw") &&
         api.Call(state.window.get(),"get_parent")==state.root.get() && api.Call(state.window.get(),"get_panel");
 }
 void Status(const std::string& text) { Text(state.status.get(),text); }
@@ -182,7 +182,7 @@ void ShowRows() {
             const auto text=clue.name+" : ["+std::to_string(clue.x)+","+std::to_string(clue.y)+"] · "+std::to_string(clue.distance)+" carte(s)";
             Text(state.rows[i].get(),clue.name+"\n["+std::to_string(clue.x)+","+std::to_string(clue.y)+"] · "+std::to_string(clue.distance)+" carte(s)");
             Text(state.rows[i].get(),text+"\nCliquer pour utiliser ces coordonnées comme nouveau départ.","set_tooltip");
-            Text(state.travel[i].get(),"Lancer le trajet vers ["+std::to_string(clue.x)+","+std::to_string(clue.y)+"] : zaaps, bateaux et /travel, comme le bouton TP du chat.","set_tooltip");
+            Text(state.travel[i].get(),"Lancer le trajet vers ["+std::to_string(clue.x)+","+std::to_string(clue.y)+"] avec l’autopilote du jeu, comme le bouton TP du chat.","set_tooltip");
         }
     }
     Enabled(state.previous.get(),state.offset>0);
@@ -279,9 +279,9 @@ bool Action(Obj owner) {
         else if(travel>=0 && state.haveResults && state.offset+travel<state.filtered.size()) {
             const auto clue=state.filtered[state.offset+travel];
             try {
-                // Same improved journey as the chat TP button: zaaps, boats, then /travel.
+                // The game's autopilot, as the chat TP button.
                 const auto here=notebook::CurrentPosition();
-                StartChatTravel({clue.x,clue.y,here.world});
+                StartGameTravel({clue.x,clue.y,here.world});
                 Status("Trajet lancé vers ["+std::to_string(clue.x)+","+std::to_string(clue.y)+"]. Clique le résultat pour en faire le prochain départ.");
             } catch(const std::exception& error) { Status(error.what()); }
         }
@@ -304,12 +304,12 @@ void Retain(const char* field) {
     for(int i=0;i<count;++i) state.manipulators.emplace_back(api.Call(list.get(),"get_Item",{&i}));
 }
 void Create(Obj root) {
-    state.root.reset(root); state.dependencies.reset(module->FindService("fpt"));
-    if(!state.dependencies.get() || api.object_get_class(state.dependencies.get())!=api.Class("Core.dll","","goc"))
+    state.root.reset(root); state.dependencies.reset(module->FindService("frw"));
+    if(!state.dependencies.get() || api.object_get_class(state.dependencies.get())!=api.Class("Core.dll","","gqy"))
         throw std::runtime_error("Treasure native dependencies unavailable");
-    state.cached.reset(api.Call(state.dependencies.get(),"bfri")); state.compositor.reset(module->compositor.get());
-    Ref input(api.Call(state.dependencies.get(),"bfre"));
-    if(state.cached.get()!=module->cached.get() || !input.get() || api.object_get_class(input.get())!=api.Class("Core.dll","","eqo"))
+    state.cached.reset(api.Call(state.dependencies.get(),"bghz")); state.compositor.reset(module->compositor.get());
+    Ref input(api.Call(state.dependencies.get(),"bghv"));
+    if(state.cached.get()!=module->cached.get() || !input.get() || api.object_get_class(input.get())!=api.Class("Core.dll","","esm"))
         throw std::runtime_error("Treasure native session mismatch");
     state.window.reset(api.New(api.Class("Core.dll","Core.UILogic.Components","MagneticDragWindow")));
     Text(state.window.get(),"","set_name"); Text(state.window.get(),"Chasse au trésor · DofusDB","set_headerTitle");
@@ -330,7 +330,7 @@ void Create(Obj root) {
     Ref draggers(api.Field(state.window.get(),"m_registeredElementDraggers"));
     state.dragger.reset(api.Call(draggers.get(),"get_Item",{state.header.get()}));
     Retain("m_elementDraggers"); Retain("m_resizerList");
-    const char* getters[]={"ydf","ydh","ydj","ydl"};
+    const char* getters[]={"yta","ytc","yte","ytg"};
     for(size_t i=0;i<4;++i) state.inputEvents[i].reset(api.Call(input.get(),getters[i]));
     api.Call(state.window.get(),"Init",{state.dependencies.get()});
     Ref content(toolsUi::ScrollBody(state.window.get(),root,true));
@@ -377,29 +377,29 @@ void InstallTreasurePanel() {
     if(!nativeClick::Available()) throw std::runtime_error("Native click unavailable");
     if(!toolsUi::Available()) throw std::runtime_error("Tool panels unavailable");
     auto input=api.Class("Core.dll",Figma,"TextInput");
-    api.FindVerified(input,".ctor",0,0x177F8D0);
-    api.FindVerified(input,"get_text",0,0x177F9E0);
-    api.FindVerified(input,"set_text",1,0x1780890);
-    api.FindVerified(input,"set_placeholderText",1,0x17806E0);
-    api.FindVerified(input,"set_maxLength",1,0x17805F0);
-    api.FindVerified(api.Class(Ui,UiSpace,"VisualElement"),"BringToFront",0,0x55A80C0);
-    api.FindVerified(api.Class("Core.dll","Core.UILogic.Components","DofusLabel"),"set_isSingleLine",1,0x1585BB0);
-    api.FindVerified(api.Class(Ui,UiSpace,"TextElement"),"set_enableRichText",1,0x56129C0);
-    unsubscribe=api.FindVerified(api.Class("Core.dll","Core.Engine.Inputs.Events","InputCustomEvent"),"UnSubscribe",1,0x20E65D0);
+    api.FindVerified(input,".ctor",0,0x17DEA60);
+    api.FindVerified(input,"get_text",0,0x17DEB70);
+    api.FindVerified(input,"set_text",1,0x17DFA20);
+    api.FindVerified(input,"set_placeholderText",1,0x17DF870);
+    api.FindVerified(input,"set_maxLength",1,0x17DF780);
+    api.FindVerified(api.Class(Ui,UiSpace,"VisualElement"),"BringToFront",0,0x5100CF0);
+    api.FindVerified(api.Class("Core.dll","Core.UILogic.Components","DofusLabel"),"set_isSingleLine",1,0x15F5150);
+    api.FindVerified(api.Class(Ui,UiSpace,"TextElement"),"set_enableRichText",1,0x516B790);
+    unsubscribe=api.FindVerified(api.Class("Core.dll","Core.Engine.Inputs.Events","InputCustomEvent"),"UnSubscribe",1,0x2180C60);
     // The same native components as the notebook (verified once more here).
     auto tab=api.Class("Core.dll",Figma,"DofusTab");
-    api.FindVerified(tab,".ctor",0,0x17047B0);api.FindVerified(tab,"set_text",1,0x17050E0);api.FindVerified(tab,"set_size",1,0x1704F40);
-    api.FindVerified(tab,"set_fontCase",1,0x17049B0);api.FindVerified(tab,"get_isOn",0,0x1704940);api.FindVerified(tab,"SetValueWithoutNotify",1,0x1703360);
+    api.FindVerified(tab,".ctor",0,0x17995F0);api.FindVerified(tab,"set_text",1,0x1799F30);api.FindVerified(tab,"set_size",1,0x1799D90);
+    api.FindVerified(tab,"set_fontCase",1,0x1799800);api.FindVerified(tab,"get_isOn",0,0x1799780);api.FindVerified(tab,"SetValueWithoutNotify",1,0x17981A0);
     auto button=api.Class("Core.dll",Figma,"DofusButtonCustom");
-    api.FindVerified(button,".ctor",0,0x16FF0E0);api.FindVerified(button,"set_icon",1,0x16FF9D0);api.FindVerified(button,"set_text",1,0x16FFFE0);
-    api.FindVerified(button,"set_mainStyle",1,0x16FFC00);api.FindVerified(button,"set_size",1,0x16FFD20);api.FindVerified(button,"set_status",1,0x16FFDF0);
+    api.FindVerified(button,".ctor",0,0x1793D60);api.FindVerified(button,"set_icon",1,0x1794700);api.FindVerified(button,"set_text",1,0x1794D10);
+    api.FindVerified(button,"set_mainStyle",1,0x1794930);api.FindVerified(button,"set_size",1,0x1794A50);api.FindVerified(button,"set_status",1,0x1794B20);
     auto section=api.Class("Core.dll",Figma,"SectionHeader");
-    api.FindVerified(section,".ctor",5,0x1737930);api.FindVerified(section,"set_title",1,0x17381E0);api.FindVerified(section,"set_icon",1,0x1737C30);
-    api.FindVerified(section,"set_isOpen",1,0x1737D20);api.FindVerified(section,"set_canBeOpened",1,0x1737AC0);api.FindVerified(section,"AddSubContent",1,0x1735D90);
+    api.FindVerified(section,".ctor",5,0x17C56B0);api.FindVerified(section,"set_title",1,0x17B2D30);api.FindVerified(section,"set_icon",1,0x17C59B0);
+    api.FindVerified(section,"set_isOpen",1,0x17C5AA0);api.FindVerified(section,"set_canBeOpened",1,0x17C5840);api.FindVerified(section,"AddSubContent",1,0x17C3AE0);
     auto listElement=api.Class("Core.dll",Figma,"ListElementBase");
-    api.FindVerified(listElement,"set_icon",1,0x1725600);
-    api.FindVerified(api.Class("Core.dll",Figma,"ListElementBasic"),"set_listElementStyle",1,0x1726130);
-    api.FindVerified(api.Class("Core.dll","Core.UILogic.Components","ResizableWindow"),"set_headerShowCloseButton",1,0x15B1750);
+    api.FindVerified(listElement,"set_icon",1,0x17BA000);
+    api.FindVerified(api.Class("Core.dll",Figma,"ListElementBasic"),"set_listElementStyle",1,0x17BABB0);
+    api.FindVerified(api.Class("Core.dll","Core.UILogic.Components","ResizableWindow"),"set_headerShowCloseButton",1,0x1645230);
     // Shared window/control contracts are verified by InstallSoulHelper first.
     soul::SetAuxiliaryPanelAction(Action); nativeClick::AddHandler(Action);
     // Its top-bar button, the panel's only shortcut, follows treasureButton
@@ -425,7 +425,7 @@ void RestoreTreasurePanel() {
             *static_cast<bool*>(api.FieldAddress(state.dragger.get(),"m_active"))=false;
             api.Invoke(api.Find(mouse,"ReleaseMouse",1),nullptr,{state.header.get()});
             // Only the window that still owns capture may clear the drag flag.
-            reinterpret_cast<void(*)(bool,Method)>(api.NativeAt(0x165F920))(false,nullptr);
+            reinterpret_cast<void(*)(bool,Method)>(api.NativeAt(0x16C52A0))(false,nullptr);
         }
         if(state.dragger.get()) api.Call(state.dragger.get(),"RemoveSnapPreview");
         bool locked=true; int none=0;

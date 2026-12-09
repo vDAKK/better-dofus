@@ -1,10 +1,10 @@
 # Guide détaillé (français)
 
-Mod expérimental pour **Dofus Unity 3.7.14.18**, version **2.18.0**.
+Mod expérimental pour **Dofus Unity 3.8.2.5**, version **2.19.0**.
 
 Miniatures au choix, animations à la carte, surbrillance, curseurs dans le style
-de Dofus, jauges à la verticale, aide à la capture d’âmes, trajets rapides
-(passage secret des Roublards compris), ressources, archimonstres manquants et
+de Dofus, jauges à la verticale, aide à la capture d’âmes, trajets en un clic
+par l’autopilote du jeu, ressources, archimonstres manquants et
 infobulles enrichies sur les cartes, ouvertures Kralamoure dans le calendrier
 et panneau natif de recherche manuelle DofusDB. Carnet personnel avec repères
 sur la carte, planification de l’XP des métiers, affichage des performances et
@@ -126,9 +126,8 @@ en cours, sa direction et son indice sont lus dans le jeu (**Étape en cours**
 relance cette lecture et la recherche ; **Ma position** ne reprend que les
 coordonnées). Renseigner X, Y et une direction reste possible à la main, puis
 Rechercher et filtrer par indice. Chaque résultat affiche sa position la plus
-proche et sa distance. Un clic prépare le départ suivant ; **Chemin** lance le
-trajet amélioré du mod vers l’indice (zaaps, bateaux, puis `/travel`), comme le
-bouton TP du chat. Aucune validation de chasse n’est envoyée.
+proche et sa distance. Un clic prépare le départ suivant ; **Chemin** lance
+l’autopilote du jeu vers l’indice, comme le bouton TP du chat. Aucune validation de chasse n’est envoyée.
 Les requêtes vont directement à DofusDB, sans identifiants ni cookies.
 Un refus d’accès ou une erreur réseau reste visible dans le panneau.
 
@@ -204,8 +203,8 @@ se masque dans **Options → Better Dofus → Carnet**.
 leur ligne, dans les deux versions du carnet, sans changer l’entrée
 sélectionnée ni les modifications en cours : pour une position, après le
 drapeau, **copier** place ses coordonnées dans le presse-papiers (par exemple
-`[-25,36]`) et **zaap** lance le trajet du mod vers elle (zaaps, bateaux puis
-`/travel`, indisponible en combat) ; pour une note, **copier** place son texte
+`[-25,36]`) et **zaap** lance l’autopilote du jeu vers elle (indisponible en
+combat) ; pour une note, **copier** place son texte
 dans le presse-papiers ; pour un message, **envoyer**, **préparer dans le
 chat** et **copier**. Ils remplacent les boutons **Voyager** et **Copier** du
 formulaire des positions (avant la 1.16.0), **Copier** de celui des notes et
@@ -218,16 +217,16 @@ plus de copier ses entrées, et sans les boutons d’envoi, plus d’envoyer ni 
 préparer un message dans le chat. La version complète du carnet est un peu plus
 large (730 px) pour leur faire place.
 Un clic droit sur une position de la liste ouvre le menu du jeu : **Voyager**
-(le trajet du mod, comme le bouton zaap de la ligne) et **Afficher sur la
+(l’autopilote du jeu, comme le bouton zaap de la ligne) et **Afficher sur la
 carte** ou **Retirer de la carte**.
 
 Au clic droit sur une case de la grande carte ou de la mini-carte, l’entrée
-**Ajouter aux positions**, placée après les entrées de téléportation, enregistre
+**Ajouter aux positions**, placée après l’entrée de téléportation du jeu, enregistre
 cette case dans les positions du carnet : coordonnées, monde, carte du jeu et,
 pour titre, le nom de sa zone. Le carnet n’a pas besoin d’être ouvert ; le chat
 local le confirme (« Carnet : … »). Une case déjà enregistrée n’est pas ajoutée
-deux fois. Cette entrée se retire dans les mêmes options ; **Voyager jusqu’à
-cette position** et les entrées du Havre-Sac ne changent pas.
+deux fois. Cette entrée se retire dans les mêmes options ; les entrées du jeu,
+dont **Voyager jusqu’à cette position**, ne changent pas.
 
 Le carnet est enregistré localement à côté des préférences partagées, hors des
 dossiers de révision. Une modification concurrente de la même entrée est signalée
@@ -674,8 +673,8 @@ coordonnées** (**Non**, **Oui, sauf dans le Monde des Douze**, **Oui**). Au
 clic droit sur la grande carte, ceux de la grande carte : **Ressources**,
 **Archimonstres manquants** et **Dimension avec les coordonnées**. Ce sont des
 cases et des choix comme ceux du jeu, chaque case et chaque choix avec son aide
-au survol ; ils viennent après les entrées du jeu et celles du mod (**Ajouter
-aux positions**, zaaps du Havre-Sac), hors combat. Un clic s’applique et
+au survol ; ils viennent après les entrées du jeu et celle du mod (**Ajouter
+aux positions**), hors combat. Un clic s’applique et
 s’enregistre aussitôt, sans fermer le menu : les repères, la barre, le bouton,
 l’infobulle et les zones suivent, et les options affichent le nouveau choix.
 **Réglages des cartes au clic droit** (coché par défaut, à la fin de
@@ -683,62 +682,34 @@ l’infobulle et les zones suivent, et les options affichent le nouveau choix.
 
 ## Trajets et chat
 
-Le bouton TP du chat, le double-clic sur la grande carte ou la mini-carte et
-l’entrée « Voyager jusqu’à cette position » de leur clic droit lancent le trajet
-du mod : zaaps, directs ou par le Havre-Sac, puis l’autopilote du jeu. Ctrl +
-double-clic, le menu d’un point de repère et `/travel` gardent l’autopilote du jeu.
-**Options → Better Dofus → Déplacements → Remplacer l’autopilote du jeu**,
-décoché, rend le double-clic et cette entrée à l’autopilote du jeu.
+Les boutons de trajet du mod lancent tous l’autopilote du jeu vers la position
+voulue, par le même appel que « Voyager jusqu’à cette position » et `/travel`,
+sans fenêtre de confirmation : le bouton TP du chat et les coordonnées écrites
+`[x,y]`, le bouton zaap et **Voyager** du carnet, **Chemin** de la chasse au
+trésor, **Voyager jusqu’à l’objectif** des quêtes suivies et le bouton des
+membres du groupe. Depuis Dofus 3.8, cet autopilote prend lui-même les zaaps :
+le mod ne calcule plus de trajet, ne demande plus de prix de zaap, ne passe
+plus par le Havre-Sac et ne remplace plus l’autopilote du jeu. Le double-clic
+sur la grande carte ou la mini-carte et l’entrée « Voyager jusqu’à cette
+position » de leur clic droit sont ceux du jeu, sans intervention du mod.
+Si le jeu refuse le voyage automatique dans l’état actuel du personnage, le
+chat local le dit (« Trajet : voyage automatique indisponible dans l’état
+actuel du personnage. ») ; rien ne part en combat. Les anciennes options
+**Remplacer l’autopilote du jeu**, **Passage secret et temple des Roublards**
+et **Zaap auto en suivi de groupe** n’existent plus : leurs lignes disparaissent
+du fichier de préférences à son prochain enregistrement.
 
 Dans le groupe, **Bouton de trajet sur les membres du groupe** (Déplacements,
 coché par défaut) ajoute un petit bouton zaap en haut de la vignette de chaque
 autre membre, ni ton personnage ni les compagnons. Son infobulle donne la
 dernière position de ce membre connue du jeu (coordonnées, zone, distance en
-cases), qui peut avoir changé depuis. Un clic t’y emmène : par le trajet du
-mod avec **Remplacer l’autopilote du jeu** cochée, sinon par l’autopilote du
+cases), qui peut avoir changé depuis. Un clic t’y emmène par l’autopilote du
 jeu. Le bouton est grisé pendant un combat, quand la position est inconnue,
 quand tu y es déjà ou quand le jeu ne connaît aucune carte à ces coordonnées.
 Ton conjoint garde son bouton de téléportation, en haut de sa vignette, tant
 que **Téléportation au conjoint** est cochée ; son cœur est en bas à gauche, à
 côté de la barre de vie. Ces boutons ne cachent ni la couronne du chef, ni la
 barre de vie, ni les icônes de suivi du jeu.
-
-Déjà sur la carte que le jeu vise pour ces coordonnées (hors Havre-Sac) : pas
-de trajet, « TP : tu es déjà sur [x,y]. ». La carte actuelle compte toujours
-comme départ, même coupée en zones ; un zaap sur une carte coupée en zones
-compte une étape de plus. La destination reste la carte que le jeu choisit
-pour ces coordonnées. La recherche du départ est quasi instantanée : le graphe
-de déplacement du jeu est copié une fois (gardé tant que le jeu garde le même), et seules les
-conditions liées au personnage sont redemandées au jeu à chaque recherche.
-
-**Déplacements → Passage secret et temple des Roublards** (coché par défaut).
-Bad Aboum, dans la crypte sous la vieille chapelle de la Cité d’Astrub [5,-15],
-conduit au temple Roublard [10,16] (sous le cimetière d’Amakna) et au village
-d’Amakna [3,3], et en revient. Aucune classe n’est demandée, mais ton personnage
-doit avoir fait ce qui lui ouvre ces trajets : le jeu en décide et le mod ne
-peut pas le savoir à l’avance. Quand ce passage raccourcit le trajet, le chat
-l’annonce (« TP : le trajet passe par le passage secret des Roublards, d’Astrub
-au temple Roublard. »), l’autopilote du jeu conduit ton personnage jusqu’à Bad
-Aboum (par les égouts d’Astrub pour la crypte), puis le mod lui parle, clique la
-destination comme toi, attend la téléportation et calcule la suite du trajet
-depuis l’arrivée. Il ne choisit jamais une réponse payante, n’agit pas en combat
-et s’arrête comme tout trajet si tu interromps l’autopilote, quittes la carte ou
-lances un autre trajet.
-
-Le mod ne sait pas d’avance ce que Bad Aboum proposera : il le lui demande
-pendant le trajet. S’il est introuvable, ne répond pas ou ne propose pas ce
-trajet à ce personnage, le chat l’explique (« TP : … ; le trajet continue sans
-le passage secret. ») et le trajet continue sans lui ; un refus est retenu pour
-ce personnage et ce sens, et un trajet qui a échoué n’est pas retenté pendant
-30 minutes. Toute action de ta part (un autre dialogue, le Havre-Sac,
-l’autopilote du jeu, l’option décochée) arrête le trajet. Le mod apprend en le
-voyant où Bad Aboum se tient côté temple (dès un premier passage dans ce sens,
-ou quand tu passes près de lui) et où arrive chaque trajet, y compris ceux que
-tu fais toi-même ; il le garde, par personnage, dans
-`BetterDofus-roublard-passage.json`, à côté des préférences partagées. Le
-trajet peut aussi traverser le temple ; sa statue reste réservée aux Roublards
-par le jeu. Décoché, le mod n’emprunte ni le passage ni le temple ; l’autopilote
-du jeu, qui finit le trajet, garde ses propres chemins.
 
 **Options → Better Dofus → Chat** affiche ou masque séparément, à côté des
 positions et des archimonstres ou boss de L’éternelle moisson partagés dans le
@@ -755,15 +726,6 @@ tant que le chat montre un archimonstre ou boss de L’éternelle moisson (aprè
 échec : nouvel essai 30 s plus tard, puis à intervalle doublé jusqu’à 15 minutes),
 et mise à jour aussitôt après une capture synchronisée ; aucune requête par
 monstre, aucun message en cas d’échec.
-
-**Zaap auto en suivi de groupe** (Déplacements, décoché par défaut) : quand ton
-personnage suit le chef du groupe avec le suivi du jeu et que le chef part à au
-moins 8 cartes ou dans un autre monde, le mod compare la marche et tes zaaps
-connus (directs ou par le Havre-Sac). Il ne se téléporte que si un zaap est plus
-rapide, puis laisse le suivi du jeu finir le trajet ; sinon il ne fait rien. Le
-zaap coûte ses kamas habituels. Rien ne se passe en combat, dans le Havre-Sac,
-si tu es le chef ou si un trajet du mod est déjà en cours ; un même départ n’est
-tenté qu’une fois, au plus toutes les 8 secondes.
 
 ## Pierre d’âme
 
@@ -1045,6 +1007,11 @@ d’un combat avant le premier combat terminé). Dessous, sept sections, sur tro
 colonnes ou deux quand la fenêtre est étroite, avec une ligne par chiffre (son
 nom à gauche, sa valeur à droite, ce qu’elle compte au survol) :
 
+> **Dofus 3.8.2.5 (mod 2.19.0)** : deux parties ne sont pas encore retrouvées dans
+> cette version du jeu et restent à zéro en attendant : les objets fabriqués, et
+> ce qui est lu dans les actions de combat (sorts lancés, part des éléments, plus
+> gros coup, morts du personnage). Ce qui était déjà enregistré est conservé.
+
 - Temps et déplacements : temps de jeu, plus longue session, cases parcourues
   hors combat et en combat, cartes parcourues, changements de dimension et la
   dimension la plus visitée.
@@ -1076,7 +1043,8 @@ nom à gauche, sa valeur à droite, ce qu’elle compte au survol) :
   autre classe sont retirés avec leurs lancers ; un personnage qui a changé de
   classe perd ceux de son ancienne classe.
 - Téléportations : zaaps, zaapis, prismes, potions de rappel, entrées dans un
-  Havre-Sac, trajets du mod et téléportations par une anomalie.
+  Havre-Sac, trajets demandés par le mod à l’autopilote du jeu et
+  téléportations par une anomalie.
 
 Tout reste sur ce PC, dans `BetterDofus-stats.json`, à côté des préférences
 partagées ; plusieurs jeux ouverts (un par personnage) y écrivent sans

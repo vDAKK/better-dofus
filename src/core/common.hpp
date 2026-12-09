@@ -4,8 +4,8 @@
 #include <string>
 #include <vector>
 
-inline constexpr char ExpectedGameHash[] = "af866f65f0d08eebe9008ffda54462e2814d994c81059fffd766f0d685503ab3";
-inline constexpr char ExpectedMetadataHash[] = "781890cf890114c5231b5bf04595acbceaf8317f7998fd8053c017de1ae23206";
+inline constexpr char ExpectedGameHash[] = "d10488734773c09658157211f51f7b1acb0acb8f52998e2dbb47e26c62150c82";
+inline constexpr char ExpectedMetadataHash[] = "15ef6e495847a652e3039e754df3b140a6890b8186d5cd779ec536e27c9ed556";
 std::string FileHash(const std::filesystem::path& path);
 std::filesystem::path ModulePath(HMODULE module);
 bool SupportedClient(const std::filesystem::path& exe);

@@ -24,17 +24,17 @@ bool Ready() {
 }
 void InstallHunt() {
     if (installed) return;
-    serviceClass = api.Class("Core.dll", "", "fdl");
-    huntClass = api.Class("Core.dll", "", "ha");
-    stepClass = api.Class("Core.dll", "", "gz");
-    RequireField(serviceClass, "<dted>k__BackingField", 0x48);
-    RequireField(huntClass, "dcmw", 0x20);
-    RequireField(stepClass, "dcmj", 0x10); RequireField(stepClass, "dcmk", 0x14); RequireField(stepClass, "dcml", 0x18);
-    RequireField(stepClass, "dcmn", 0x20); RequireField(stepClass, "dcmp", 0x28);
-    hunts = api.FindVerified(serviceClass, "bdbm", 0, 0x6A01D0);
+    serviceClass = api.Class("Core.dll", "", "ffr");
+    huntClass = api.Class("Core.dll", "", "hc");
+    stepClass = api.Class("Core.dll", "", "hb");
+    RequireField(serviceClass, "<dvam>k__BackingField", 0x48);
+    RequireField(huntClass, "dech", 0x20);
+    RequireField(stepClass, "debu", 0x10); RequireField(stepClass, "debv", 0x14); RequireField(stepClass, "debw", 0x18);
+    RequireField(stepClass, "deby", 0x20); RequireField(stepClass, "deca", 0x28);
+    hunts = api.FindVerified(serviceClass, "bdso", 0, 0x682250);
     poiClass = api.Class(DataCenter, "Core.DataCenter.Metadata.Quest.TreasureHunt", "PointOfInterestData");
-    poiName = api.FindVerified(poiClass, "get_name", 0, 0x7B9740);
-    poiRoot = api.FindVerified(api.Class(DataCenter, "Core.DataCenter", "DataCenterModule"), "get_pointsOfInterestDataRoot", 0, 0x7B1500);
+    poiName = api.FindVerified(poiClass, "get_name", 0, 0x7B0550);
+    poiRoot = api.FindVerified(api.Class(DataCenter, "Core.DataCenter", "DataCenterModule"), "get_pointsOfInterestDataRoot", 0, 0x7A8870);
     installed = true;
 }
 Step CurrentStep() {
@@ -42,7 +42,7 @@ Step CurrentStep() {
     if (!Ready()) return step;
     // The hunt UI depends on the fov interface; the compositor resolves it to
     // the fdl implementation whose hunt table layout is pinned above.
-    Ref service(module->FindService("fov"));
+    Ref service(module->FindService("fqz"));
     if (!service.get() || api.object_get_class(service.get()) != serviceClass) return step;
     Ref table(api.Invoke(hunts, service.get()));
     if (!table.get()) return step;
@@ -52,7 +52,7 @@ Step CurrentStep() {
         if (api.Value<bool>(api.Call(table.get(), "TryGetValue", {&kind, &found})) && found) { hunt = found; break; }
     }
     if (!hunt || api.object_get_class(hunt) != huntClass) return step;
-    Ref steps(api.Field(hunt, "dcmw"));
+    Ref steps(api.Field(hunt, "dech"));
     if (!steps.get()) return step;
     const int count = api.Value<int>(api.Call(steps.get(), "get_Count"));
     if (count < 0 || count > MaxSteps) throw std::runtime_error("Treasure hunt step bounds");

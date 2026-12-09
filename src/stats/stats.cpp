@@ -39,7 +39,7 @@ constexpr ULONGLONG SortMs = 1000;
 constexpr size_t SortedPerTick = 128;
 // A dungeon's name comes from the list of every dungeon the game's own lobby
 // shows (MetadataRoot`1.GetObjects, see Native::Install), read in place with
-// this client's IL2CPP layouts as chat-route.cpp reads them: List`1._items and
+// this client's IL2CPP layouts: List`1._items and
 // _size, checked against the list's class at its first use; an array's length
 // at 0x18, its items from 0x20. The game has a few hundred dungeons: a count
 // above MaxDungeons is not its list.
@@ -70,25 +70,25 @@ public:
         names.clear();
         kinds.clear();
         try {
-            character = api.Class("Core.dll", "", "esg");
-            // esg.dpzj (z): the character's base information; zcx reads its id there.
-            RequireField(character, "dpzj", 0x128);
+            character = api.Class("Core.dll", "", "eue");
+            // eue.drvh (z): the character's base information; zcx reads its id there.
+            RequireField(character, "drvh", 0x130);
             info = api.Class("Core.dll", "", "z");
-            RequireField(info, "dbrm", 0x18);
-            localId = api.FindVerified(character, "zcx", 0, 0x18B07F0);
+            RequireField(info, "ddgk", 0x18);
+            localId = api.FindVerified(character, "zta", 0, 0x1926D90);
             characterReady = true;
         } catch (const std::exception& error) { Log(std::string("STATS_CHARACTER_DISABLED ") + error.what()); }
         try {
-            // z.dbrp (BreedEnum): the character's class, as both z constructors
+            // z.ddgn (BreedEnum): the character's class, as both z constructors
             // store it from the server's character information.
             if (!characterReady) throw std::runtime_error("No character");
-            classField = RequireField(info, "dbrp", 0x30);
+            classField = RequireField(info, "ddgn", 0x30);
             classReady = true;
         } catch (const std::exception& error) { Log(std::string("STATS_CHARACTER_CLASS_DISABLED ") + error.what()); }
         try {
             spellData = api.Class(DataCenter, "Core.DataCenter.Metadata.Spell", "SpellData");
-            spellById = api.FindVerified(spellData, "GetById", 1, 0x7BE5A0);
-            spellName = api.FindVerified(spellData, "get_name", 0, 0x7BEA80);
+            spellById = api.FindVerified(spellData, "GetById", 1, 0x7B5370);
+            spellName = api.FindVerified(spellData, "get_name", 0, 0x7B5850);
             spellsReady = true;
         } catch (const std::exception& error) { Log(std::string("STATS_SPELL_NAMES_DISABLED ") + error.what()); }
         try {
@@ -101,14 +101,14 @@ public:
             // triggers (Court-circuit 13872, the Steamer's variant of Ancrage,
             // triggers « Court-circuit » 29594, type 627 « Déclenchés Steamer »).
             if (!spellsReady) throw std::runtime_error("No spell data");
-            spellVariant = api.FindVerified(spellData, "get_spellVariant", 0, 0x7BEE30);
+            spellVariant = api.FindVerified(spellData, "get_spellVariant", 0, 0x7B5C00);
             variantData = api.Class(DataCenter, "Core.DataCenter.Metadata.Spell", "SpellVariantData");
             variantClass = RequireField(variantData, "breedId", 0x14);
             kindsReady = true;
         } catch (const std::exception& error) { Log(std::string("STATS_SPELL_KINDS_DISABLED ") + error.what()); }
         try {
             auto dataCenter = api.Class(DataCenter, "Core.DataCenter", "DataCenterModule");
-            dungeonsRoot = api.FindVerified(dataCenter, "get_dungeonsDataRoot", 0, 0x7ADF40);
+            dungeonsRoot = api.FindVerified(dataCenter, "get_dungeonsDataRoot", 0, 0x7A5170);
             auto dungeonRoot = api.Class(DataCenter, WorldSpace, "DungeonsDataRoot");
             // DungeonsDataRoot has no lookup by id of its own, and its base's
             // (MetadataRoot<DungeonData>.GetObjectById, which 1.15.0 used) can
@@ -122,30 +122,30 @@ public:
             // the dungeon of an id is found in that list.
             const auto base = api.class_get_parent(dungeonRoot);
             if (!base || std::string(api.class_get_name(base)) != "MetadataRoot`1") throw std::runtime_error("Dungeon data root base changed");
-            dungeonList = api.FindVerified(base, "GetObjects", 0, 0x383CCB0);
+            dungeonList = api.FindVerified(base, "GetObjects", 0, 0x3434060);
             dungeonData = api.Class(DataCenter, WorldSpace, "DungeonData");
             dungeonId = RequireField(dungeonData, "id", 0x10);
-            dungeonName = api.FindVerified(dungeonData, "get_name", 0, 0x7B3C40);
+            dungeonName = api.FindVerified(dungeonData, "get_name", 0, 0x7AB050);
             dungeonsReady = true;
         } catch (const std::exception& error) { Log(std::string("STATS_DUNGEON_NAMES_DISABLED ") + error.what()); }
         try {
             worldData = api.Class(DataCenter, WorldSpace, "WorldMapData");
-            worldById = api.FindVerified(worldData, "GetWorldMapById", 1, 0x7C54D0);
-            worldName = api.FindVerified(worldData, "get_name", 0, 0x7C5560);
+            worldById = api.FindVerified(worldData, "GetWorldMapById", 1, 0x7BC6E0);
+            worldName = api.FindVerified(worldData, "get_name", 0, 0x7BC770);
             worldsReady = true;
         } catch (const std::exception& error) { Log(std::string("STATS_WORLD_NAMES_DISABLED ") + error.what()); }
     }
     int64_t Character(std::string& name, int& characterClass) override {
         characterClass = 0;
         if (!characterReady || !module) return 0;
-        Ref service(module->FindService("fng"));
+        Ref service(module->FindService("fpk"));
         if (!Is(service.get(), character)) return 0;
-        // zcx dereferences esg.dpzj: no character while it is null.
-        Ref base(api.Field(service.get(), "dpzj"));
+        // zcx dereferences eue.drvh: no character while it is null.
+        Ref base(api.Field(service.get(), "drvh"));
         if (!base.get()) return 0;
         const auto id = api.Value<int64_t>(api.Invoke(localId, service.get()));
         if (Is(base.get(), info)) {
-            auto text = api.String(api.Field(base.get(), "dbrm"));
+            auto text = api.String(api.Field(base.get(), "ddgk"));
             if (Printable(text)) name = std::move(text);
             if (classReady) {
                 const auto breed = Read<int32_t>(base.get(), classField);
@@ -249,7 +249,7 @@ private:
     }
     Klass character{}, info{}, spellData{}, variantData{}, dungeonData{}, worldData{}, listClass{};
     Method localId{}, spellById{}, spellName{}, spellVariant{}, dungeonsRoot{}, dungeonList{}, dungeonName{}, worldById{}, worldName{};
-    size_t dungeonId = 0, classField = 0, variantClass = 0;  // DungeonData.id, z.dbrp, SpellVariantData.breedId
+    size_t dungeonId = 0, classField = 0, variantClass = 0;  // DungeonData.id, z.ddgn, SpellVariantData.breedId
     bool characterReady = false, classReady = false, spellsReady = false, kindsReady = false, dungeonsReady = false, worldsReady = false;
     std::unordered_map<uint64_t, std::string> names;
     std::unordered_map<int, int> kinds;

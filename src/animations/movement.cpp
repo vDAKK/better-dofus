@@ -79,9 +79,9 @@ bool AllowLandingOverride(Obj behavior, Obj state) {
     const auto frame = Draining::current;
     if (!frame || !frame->allowLanding || frame->reentered || behavior != frame->behavior || !state ||
         api.object_get_class(state) != stateClass || Read<int>(behavior, 0x48) != 5 ||
-        (frame->state && state != frame->state) || Read<Obj>(state, 0x20) != frame->entity ||
-        Read<int64_t>(frame->entity, 0x1C8) != frame->id ||
-        Read<Obj>(state, 0x38) != frame->route || Read<Obj>(state, 0x30) != frame->callback) return false;
+        (frame->state && state != frame->state) || Read<Obj>(state, 0x28) != frame->entity ||
+        Read<int64_t>(frame->entity, 0x210) != frame->id ||
+        Read<Obj>(state, 0x40) != frame->route || Read<Obj>(state, 0x38) != frame->callback) return false;
     if (!frame->committed && (!InstantMovementEnabled() || !IsCurrentFightEntity(frame->entity) ||
         Read<bool>(frame->entity, 0xB8))) return false;
     const auto dictionary = Read<Obj>(behavior, 0x38);
@@ -100,8 +100,8 @@ bool CheckedLandingOverride(Obj behavior, Obj state) {
 bool LandingAt(int bone, Method method, uintptr_t caller) {
     const auto scope = LandingScope::current;
     if (scope && scope->allowed &&
-        (caller == gameBase + 0x25FCB9C || caller == gameBase + 0x25FD677)) {
-        if (caller == gameBase + 0x25FCB9C) scope->frame->committed = true;
+        (caller == gameBase + 0x26A806C || caller == gameBase + 0x26A8FB3)) {
+        if (caller == gameBase + 0x26A806C) scope->frame->committed = true;
         return false;
     }
     return originalLanding(bone, method);
@@ -125,10 +125,10 @@ bool SameState(Obj behavior, Obj dictionary, Method lookup, int64_t id,
                Obj state, Obj entity, Obj route, Obj callback, const Draining& frame) {
     return (frame.committed || (InstantMovementEnabled() && IsCurrentFightEntity(entity) &&
             (!frame.allowLanding || !Read<bool>(entity, 0xB8)))) &&
-        OrdinaryBehavior(behavior, entity, frame.allowLanding) && Read<int64_t>(entity, 0x1C8) == id &&
+        OrdinaryBehavior(behavior, entity, frame.allowLanding) && Read<int64_t>(entity, 0x210) == id &&
         Read<Obj>(behavior, 0x38) == dictionary &&
         FindState(dictionary, lookup, id) == state &&
-        Read<Obj>(state, 0x20) == entity && Read<Obj>(state, 0x38) == route && Read<Obj>(state, 0x30) == callback;
+        Read<Obj>(state, 0x28) == entity && Read<Obj>(state, 0x40) == route && Read<Obj>(state, 0x38) == callback;
 }
 
 void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
@@ -167,10 +167,10 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
         auto dictionary = Read<Obj>(behavior, 0x38);
         if (!dictionary) return;
         auto lookup = api.Find(api.object_get_class(dictionary), "TryGetValue", 2);
-        const auto id = Read<int64_t>(entity, 0x1C8);
+        const auto id = Read<int64_t>(entity, 0x210);
         auto state = FindState(dictionary, lookup, id);
-        if (!state || Read<Obj>(state, 0x20) != entity || Read<Obj>(state, 0x38) != route ||
-            Read<Obj>(state, 0x30) != callback) return;
+        if (!state || Read<Obj>(state, 0x28) != entity || Read<Obj>(state, 0x40) != route ||
+            Read<Obj>(state, 0x38) != callback) return;
         auto held = std::make_shared<std::array<Ref, 5>>();
         (*held)[0].reset(behavior); (*held)[1].reset(entity); (*held)[2].reset(route);
         (*held)[3].reset(dictionary); (*held)[4].reset(state);
@@ -183,8 +183,8 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
             // These are the exact terminal-progress operations in xq.Update
             // (2616D99..2616DE1). Native rfv updates cell registration, hitboxes
             // and position; rjr consumes the next route segment or calls rjw.
-            *reinterpret_cast<float*>(static_cast<char*>(state) + 0x28) = 1.0f;
-            finishCell(entity, Read<int>(entity, 0x348), Read<int>(state, 0x2C), 1.0f, nullptr);
+            *reinterpret_cast<float*>(static_cast<char*>(state) + 0x30) = 1.0f;
+            finishCell(entity, Read<int>(entity, 0x3B8), Read<int>(state, 0x34), 1.0f, nullptr);
             // Cell notifications can replace/cancel this movement synchronously.
             if (!SameState(behavior, dictionary, lookup, id, state, entity, route, callback, draining)) return;
             NextHook(behavior, state, true, nullptr);
@@ -210,22 +210,22 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
 // Installs without the fight entity check too: every walk then stays native
 // (IsCurrentFightEntity is false) and NextHook still feeds « Statistiques ».
 void InstallInstantMovement() {
-    walkClass = api.Class("Core.dll", "", "xq");
-    routeClass = api.Class("Core.dll", "", "enw");
-    stateClass = api.NestedClass(walkClass, "xm");
+    walkClass = api.Class("Core.dll", "", "xy");
+    routeClass = api.Class("Core.dll", "", "epw");
+    stateClass = api.NestedClass(walkClass, "xv");
     auto entityClass = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
     auto animatedClass = api.Class("Ankama.Dofus.Core.Characters.dll", "CoreAnimated", "Animated");
-    auto appearancesClass = api.Class("Ankama.Dofus.Core.Characters.dll", "", "mig");
-    api.Native(api.Find(walkClass, "rjn", 8), 0x25FC3C0);
-    finishCell = reinterpret_cast<PositionFn>(api.Native(api.Find(entityClass, "rfv", 3), 0x25DC8F0));
-    api.Native(api.Find(walkClass, "rjr", 2), 0x25FC970);
-    api.Native(api.Find(walkClass, "rjw", 1), 0x25FD560);
-    appearanceBone = reinterpret_cast<AppearanceFn>(api.Native(api.Find(animatedClass, "daxp", 0), 0x77B210));
-    api.Native(api.Find(appearancesClass, "dbdk", 1), 0x7883B0);
-    api.NativeAt(0x25FCB97);
-    api.NativeAt(0x25FD672);
-    AddNativeHook(0x7883B0, reinterpret_cast<void*>(LandingHook), reinterpret_cast<void**>(&originalLanding));
-    AddNativeHook(0x25FC970, reinterpret_cast<void*>(NextHook), reinterpret_cast<void**>(&originalNext));
-    AddNativeHook(0x25FD560, reinterpret_cast<void*>(FinishHook), reinterpret_cast<void**>(&originalFinish));
-    AddNativeHook(0x25FC3C0, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
+    auto appearancesClass = api.Class("Ankama.Dofus.Core.Characters.dll", "", "moh");
+    api.Native(api.Find(walkClass, "rtk", 8), 0x26A7830);
+    finishCell = reinterpret_cast<PositionFn>(api.Native(api.Find(entityClass, "rpp", 3), 0x26933F0));
+    api.Native(api.Find(walkClass, "rto", 2), 0x26A7DE0);
+    api.Native(api.Find(walkClass, "rtu", 1), 0x26A8E90);
+    appearanceBone = reinterpret_cast<AppearanceFn>(api.Native(api.Find(animatedClass, "dcjr", 0), 0x75A2A0));
+    api.Native(api.Find(appearancesClass, "dcqk", 1), 0x778BD0);
+    api.NativeAt(0x26A8067);
+    api.NativeAt(0x26A8FAE);
+    AddNativeHook(0x778BD0, reinterpret_cast<void*>(LandingHook), reinterpret_cast<void**>(&originalLanding));
+    AddNativeHook(0x26A7DE0, reinterpret_cast<void*>(NextHook), reinterpret_cast<void**>(&originalNext));
+    AddNativeHook(0x26A8E90, reinterpret_cast<void*>(FinishHook), reinterpret_cast<void**>(&originalFinish));
+    AddNativeHook(0x26A7830, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
 }

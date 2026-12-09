@@ -28,9 +28,9 @@ void ExpireScriptWaits(ULONGLONG now) {
 }
 bool ScriptWaitCaller(uintptr_t caller) {
     switch (caller - gameBase) {
-    case 0x26D696B: // SpellScriptRunner.uwu, absent script data fallback.
-    case 0x26D6A90: // SpellScriptRunner.uwv, same fallback.
-    case 0x26ED1FF: // dzh.uxc, dedicated visual pause step.
+    case 0x27895FB: // SpellScriptRunner.uwu, absent script data fallback.
+    case 0x2789720: // SpellScriptRunner.uwv, same fallback.
+    case 0x279F27F: // ebc.viu, dedicated visual pause step.
         return true;
     default: return false;
     }
@@ -108,7 +108,7 @@ void ScriptStartHook(Obj step, Method method) {
     try {
         // This native end path clears timer/stopwatch, calls ujq (not blye),
         // marks completed, and dispatches the sequence callback. A zero delay
-        // would instead leave gpa.blyg without any completion callback.
+        // would instead leave grw.bmsr without any completion callback.
         completeScriptWait(step, nullptr);
     } catch (...) {
         if (module) module->stopRequested.store(true);
@@ -123,13 +123,13 @@ void PumpScriptWaits(bool inCombat) {
     ExpireScriptWaits(GetTickCount64());
 }
 void InstallScriptWaits() {
-    scriptWaitClass = api.Class("Core.dll", "", "gqe");
-    scriptFightClass = api.Class("Core.dll", "", "fyb");
-    scriptContextClass = api.Class("Core.dll", "", "fws");
-    api.Native(api.Find(scriptWaitClass, ".ctor", 1), 0x206F840);
-    api.Native(api.Find(scriptWaitClass, "uia", 0), 0x206F920);
-    completeScriptWait = reinterpret_cast<ScriptStepFn>(api.Native(api.Find(scriptWaitClass, "blye", 0), 0x206F870));
-    for (auto rva : {0x26D6966, 0x26D6A8B, 0x26ED1FA}) api.NativeAt(rva);
-    AddNativeHook(0x206F840, reinterpret_cast<void*>(ScriptCtorHook), reinterpret_cast<void**>(&originalScriptCtor));
-    AddNativeHook(0x206F920, reinterpret_cast<void*>(ScriptStartHook), reinterpret_cast<void**>(&originalScriptStart));
+    scriptWaitClass = api.Class("Core.dll", "", "gtb");
+    scriptFightClass = api.Class("Core.dll", "", "gal");
+    scriptContextClass = api.Class("Core.dll", "", "fzb");
+    api.Native(api.Find(scriptWaitClass, ".ctor", 1), 0x211F050);
+    api.Native(api.Find(scriptWaitClass, "utl", 0), 0x211F130);
+    completeScriptWait = reinterpret_cast<ScriptStepFn>(api.Native(api.Find(scriptWaitClass, "bmsp", 0), 0x211F080));
+    for (auto rva : {0x27895F6, 0x278971B, 0x279F27A}) api.NativeAt(rva);
+    AddNativeHook(0x211F050, reinterpret_cast<void*>(ScriptCtorHook), reinterpret_cast<void**>(&originalScriptCtor));
+    AddNativeHook(0x211F130, reinterpret_cast<void*>(ScriptStartHook), reinterpret_cast<void**>(&originalScriptStart));
 }

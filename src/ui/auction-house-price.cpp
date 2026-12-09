@@ -45,7 +45,7 @@ void Field(Klass type, const char* name, size_t offset) {
 }
 int ItemGid(Obj wrapper) {
     if (!wrapper) return 0;
-    const auto result = api.Call(wrapper, "myn");
+    const auto result = api.Call(wrapper, "nfg");
     return result ? api.Value<int>(result) : 0;
 }
 // AuctionHouseSell stores the dropdown index in dd_quantity.selectedIndex / m_exchangeQuantity
@@ -135,18 +135,18 @@ void InstallAuctionHousePrice() {
         Field(card, "_inputPrice", CardInputPrice + 16);
         Field(card, "_dd_quantity", CardDropdownQuantity + 16);
         Field(api.Class("Core.dll", "Core.UILogic.Components.Figma", "Dropdown"), "selectedIndex", DropdownSelectedIndex);
-        const auto isSelected = api.FindVerified(sell, "ItemSelectedToBeRemoved", 1, 0x2835DB0);
+        const auto isSelected = api.FindVerified(sell, "ItemSelectedToBeRemoved", 1, 0x28FEB70);
         const auto lot = api.class_from_type(api.method_get_param(isSelected, 0));
         if (!lot || !api.class_is_valuetype(lot)) throw std::runtime_error("Auction house price lot type");
         Field(lot, "itemWrapper", LotItem + 16);
         Field(lot, "price", LotPrice + 16);
         Field(lot, "quantity", LotQuantity + 16);
         Field(lot, "isInit", 48);
-        api.FindVerified(api.Class("Core.dll", "", "mc"), "myn", 0, 0xF124C0);
-        setInputValue = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.Figma", "TextInput"), "SetValue", 1, 0x177E260);
-        AddHook(api.FindVerified(sell, "OnBidObjectListUpdate", 1, 0x28372E0), 0x28372E0,
+        api.FindVerified(api.Class("Core.dll", "", "me"), "nfg", 0, 0xF301A0);
+        setInputValue = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.Figma", "TextInput"), "SetValue", 1, 0x17DD460);
+        AddHook(api.FindVerified(sell, "OnBidObjectListUpdate", 1, 0x29000A0), 0x29000A0,
             reinterpret_cast<void*>(&BidListHook), reinterpret_cast<void**>(&originalBidList));
-        AddHook(api.FindVerified(sell, "OnCbQuantitySelected", 1, 0x2838930), 0x2838930,
+        AddHook(api.FindVerified(sell, "OnCbQuantitySelected", 1, 0x29016F0), 0x29016F0,
             reinterpret_cast<void*>(&QuantityHook), reinterpret_cast<void**>(&originalQuantity));
         installed = true;
         Log("AUCTION_PRICE_READY");

@@ -37,8 +37,8 @@ add_library(BetterDofus SHARED
   src/appearance/appearance-refresh.cpp
   src/glow/monster-glow.cpp src/glow/monster-glow-entities.cpp src/glow/monster-glow-ui.cpp
   src/glow/monster-glow-render.cpp src/glow/monster-glow-world.cpp src/glow/monster-glow-interactives.cpp
-  src/travel/chat-tp-links.cpp src/travel/chat-travel.cpp src/travel/follow-zaap.cpp src/souls/soul-group-menu.cpp
-  src/travel/chat-route.cpp src/travel/map-travel.cpp
+  src/travel/chat-tp-links.cpp src/travel/game-travel.cpp src/ui/chat-notice.cpp src/souls/soul-group-menu.cpp
+  src/travel/map-travel.cpp
   src/social/spouse-party-menu.cpp src/social/spouse-party-widget.cpp src/social/party-travel-widget.cpp
   src/metamob/metamob-data.cpp src/metamob/metamob-secret.cpp src/metamob/metamob-http.cpp
   src/metamob/metamob-sync.cpp src/metamob/trades-window.cpp src/souls/capture-detect.cpp
@@ -46,7 +46,7 @@ add_library(BetterDofus SHARED
   src/souls/chat-soul-status.cpp
   src/maps/resource-map-data.cpp src/maps/resource-map-policy.cpp src/maps/resource-map-ui.cpp
   src/maps/resource-map-render.cpp src/maps/resource-map-icons.cpp
-  src/maps/map-info.cpp src/ui/perf-overlay.cpp src/travel/route-graph.cpp src/travel/roublard-passage.cpp
+  src/maps/map-info.cpp src/ui/perf-overlay.cpp
   src/stats/stats.cpp src/stats/stats-travel.cpp src/stats/stats-economy.cpp src/stats/stats-fights.cpp
   src/stats/stats-store.cpp
   src/stats/stats-format.cpp src/stats/stats-window.cpp
@@ -198,18 +198,7 @@ dofus_test(ResourceMapRenderTests tests/maps/resource-map-render-tests.cpp src/m
 dofus_test(ArchiZonesTests tests/maps/archi-zones-tests.cpp)
 dofus_test(MapInfoTests tests/maps/map-info-tests.cpp)
 
-# Travel: chat coordinates, routes, TP links and the map autopilot.
-dofus_test(ChatRouteTests tests/travel/chat-route-tests.cpp src/travel/chat-route.cpp src/travel/route-graph.cpp)
-dofus_test(RouteGraphTests tests/travel/route-graph-tests.cpp src/travel/route-graph.cpp)
-# The route tests run on a synthetic world graph; on the game's own graph too when
-# its local fixture exists (derived from a game asset: never committed).
-get_filename_component(ROUTE_GRAPH_LOCAL_FIXTURE "${CMAKE_SOURCE_DIR}/../r112-analysis/world-graph-fixture.txt" ABSOLUTE)
-if(EXISTS "${ROUTE_GRAPH_LOCAL_FIXTURE}")
-  foreach(route IN ITEMS ChatRouteTests RouteGraphTests)
-    target_compile_definitions(${route} PRIVATE ROUTE_GRAPH_FIXTURE="${ROUTE_GRAPH_LOCAL_FIXTURE}")
-  endforeach()
-endif()
-dofus_test(RoublardPassageTests tests/travel/roublard-passage-tests.cpp)
+# Travel: chat coordinates, TP links, the game's autopilot and the maps' menus.
 # 1.15.0 « Statistiques »: the store and the three trackers.
 dofus_test(StatsStoreTests tests/stats/stats-store-tests.cpp src/stats/stats-store.cpp)
 dofus_test(StatsTravelTests tests/stats/stats-travel-tests.cpp)
@@ -222,8 +211,8 @@ dofus_test(StatsWindowTests tests/stats/stats-window-tests.cpp src/stats/stats-w
 dofus_test(ChatTpLinksTests tests/travel/chat-tp-links-tests.cpp src/travel/chat-tp-links.cpp)
 add_test(NAME ChatTpColorFallbackTests COMMAND ChatTpLinksTests --missing-color-layout)
 add_test(NAME ChatDimensionFallbackTests COMMAND ChatTpLinksTests --missing-dimension-layout)
-dofus_test(TravelActionsTests tests/travel/travel-actions-tests.cpp src/travel/chat-travel.cpp
-  src/travel/map-travel.cpp src/souls/soul-group-menu.cpp src/souls/soul-spell.cpp src/travel/roublard-passage.cpp)
+dofus_test(TravelActionsTests tests/travel/travel-actions-tests.cpp src/travel/game-travel.cpp src/ui/chat-notice.cpp
+  src/travel/map-travel.cpp src/souls/soul-group-menu.cpp src/souls/soul-spell.cpp)
 
 # Treasure hunts.
 dofus_test(TreasureDataTests tests/treasure/treasure-data-tests.cpp src/treasure/treasure-data.cpp
@@ -255,4 +244,3 @@ dofus_test(CraftListTests tests/jobs/craft-list-tests.cpp src/jobs/craft-list.cp
 dofus_test(SpousePartyMenuTests tests/social/spouse-party-menu-tests.cpp src/social/spouse-party-menu.cpp)
 # Travel button on the other party members (1.19.0).
 dofus_test(PartyTravelWidgetTests tests/social/party-travel-widget-tests.cpp)
-dofus_test(FollowZaapTests tests/travel/follow-zaap-tests.cpp)

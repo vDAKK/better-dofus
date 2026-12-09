@@ -1,6 +1,6 @@
 #include "travel/quest-travel.hpp"
 #include "travel/chat-tp-links.hpp"
-#include "travel/chat-travel.hpp"
+#include "travel/game-travel.hpp"
 #include "appearance/context-display.hpp"
 #include "core/module.hpp"
 #include "souls/soul-panel.hpp"
@@ -10,7 +10,7 @@ namespace {
 using namespace managed;
 constexpr const char* DataImage = "Ankama.Dofus.Core.DataCenter.dll";
 constexpr const char* WorldSpace = "Core.DataCenter.Metadata.World";
-constexpr uintptr_t BuilderRva = 0x29F97C0;
+constexpr uintptr_t BuilderRva = 0x2ACB120;
 constexpr int IconZaap = 336;
 using BuilderFn = void (*)(Obj, Obj, Obj, Method);
 BuilderFn originalBuilder = nullptr;
@@ -41,11 +41,11 @@ std::optional<ChatTpTarget> Target(Obj objective) {
     const auto coordsClass = api.object_get_class(coords.get());
     Field(coordsClass, "x", 16); Field(coordsClass, "y", 20);
     if (!api.Value<bool>(api.Call(coords.get(), "get_isValid"))) return std::nullopt;
-    Ref character(module->FindService("fng"));
+    Ref character(module->FindService("fpk"));
     if (!character.get()) return std::nullopt;
-    if (api.object_get_class(character.get()) != api.Class("Core.dll", "", "esg")) return std::nullopt;
+    if (api.object_get_class(character.get()) != api.Class("Core.dll", "", "eue")) return std::nullopt;
     Ref location(api.Invoke(currentMap, character.get()));
-    if (!location.get() || api.object_get_class(location.get()) != api.Class("Core.dll", "", "tk")) return std::nullopt;
+    if (!location.get() || api.object_get_class(location.get()) != api.Class("Core.dll", "", "tq")) return std::nullopt;
     const int64_t here = *static_cast<int64_t*>(api.FieldAddress(location.get(), "m_mapId"));
     const auto current = here > 0 ? OfMap(here) : std::nullopt;
     if (!current) return std::nullopt;
@@ -56,7 +56,7 @@ void AppendRow(Obj menu, const std::optional<ChatTpTarget>& target) {
     const std::string text = target ? "Voyager jusqu’à l’objectif [" + std::to_string(target->x) + "," + std::to_string(target->y) + "]" : "Voyager : position non indiquée par le jeu";
     Ref rows(api.Call(menu, "get_menuItems"));
     const int index = api.Value<int>(api.Call(rows.get(), "get_Count"));
-    Ref label(api.string_new(text.c_str())), help(api.string_new("Lance le trajet du mod vers la position de cet objectif.")), empty(api.string_new(""));
+    Ref label(api.string_new(text.c_str())), help(api.string_new("Lance l’autopilote du jeu vers la position de cet objectif.")), empty(api.string_new(""));
     Ref asset(api.object_new(api.class_from_type(api.method_get_param(append, 7))));
     Ref color(api.object_new(api.class_from_type(api.method_get_param(append, 10))));
     bool disabled = !target, close = true; unsigned delay = 1000; int style = 1, icon = IconZaap;
@@ -88,7 +88,7 @@ bool Clicked(Obj callback, Obj view) {
         if (!row.armed || !view || api.Call(view, "get_itemData") != row.item.get() || !Enabled()) return true;
         row.armed = false; // Before the trip, which may close the menu.
         Log("QUEST_TRAVEL x=" + std::to_string(row.target.x) + " y=" + std::to_string(row.target.y) + " world=" + std::to_string(row.target.world));
-        StartChatTravel(row.target);
+        StartGameTravel(row.target);
     } catch (const std::exception& error) { Log(std::string("QUEST_TRAVEL_ERROR ") + error.what()); }
     return true;
 }
@@ -96,18 +96,18 @@ bool Clicked(Obj callback, Obj view) {
 
 void InstallQuestTravel() {
     try {
-        // Its row starts the mod's trip and is clicked through context-display's dispatch.
-        if (!ChatTravelAvailable()) throw std::runtime_error("Chat travel unavailable");
+        // Its row starts the game's autopilot and is clicked through context-display's dispatch.
+        if (!GameTravelAvailable()) throw std::runtime_error("Game travel unavailable");
         if (!ContextMenuCallbacksAvailable()) throw std::runtime_error("Context menu callbacks unavailable");
         const auto objective = api.Class(DataImage, "Core.DataCenter.Metadata.Quest", "QuestObjectiveData");
         Field(objective, "id", 16); Field(objective, "typeId", 24); Field(objective, "coords", 40); Field(objective, "mapId", 48);
         const auto info = api.Class(DataImage, WorldSpace, "MapInformationData");
         Field(info, "posX", 24); Field(info, "posY", 26);
-        mapInfo = api.FindVerified(info, "GetMapInformationById", 1, 0x7B5980);
-        subArea = api.FindVerified(info, "get_subArea", 0, 0x7B5C30);
-        worldOf = api.FindVerified(api.Class(DataImage, WorldSpace, "SubAreaData"), "get_worldmapId", 0, 0x7C27C0);
-        currentMap = api.FindVerified(api.Class("Core.dll", "", "esg"), "zeo", 0, 0x18516B0);
-        append = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.ContextMenu", "DofusContextualMenu"), "AppendDefaultItem", 13, 0x16C8650);
+        mapInfo = api.FindVerified(info, "GetMapInformationById", 1, 0x7ACDD0);
+        subArea = api.FindVerified(info, "get_subArea", 0, 0x7AD080);
+        worldOf = api.FindVerified(api.Class(DataImage, WorldSpace, "SubAreaData"), "get_worldmapId", 0, 0x7B99B0);
+        currentMap = api.FindVerified(api.Class("Core.dll", "", "eue"), "zux", 0, 0x75B4F0);
+        append = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.ContextMenu", "DofusContextualMenu"), "AppendDefaultItem", 13, 0x1744C70);
         AddHook(api.FindVerified(api.Class("Core.dll", "Core.UILogic.Quest", "QuestList"), "ObjectiveContextMenuBuilder", 2, BuilderRva), BuilderRva,
             reinterpret_cast<void*>(&BuilderHook), reinterpret_cast<void**>(&originalBuilder));
         soul::SetAuxiliaryPanelMenus(NoPopulate, Clicked);

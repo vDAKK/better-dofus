@@ -10,9 +10,28 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.7.14.18 — VERSION 2.18.0
+BETTER DOFUS — Dofus Unity 3.8.2.5 — VERSION 2.19.0
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.19.0 : DOFUS 3.8.2.5, TRAJETS PAR L’AUTOPILOTE DU JEU
+- Le mod suit la mise à jour de Dofus du 9 décembre 2026 (3.8.2.5). Il reste lié à
+  cette version exacte du jeu.
+- Trajets : le calcul de trajet du mod (chemin le plus court avec prise de zaap) est
+  supprimé. Depuis Dofus 3.8, l’autopilote du jeu prend lui-même les zaaps : les
+  boutons de trajet du mod (carnet, liens du chat, quêtes, groupe, chasse au
+  trésor) lancent maintenant cet autopilote vers la position demandée.
+- Retirés avec lui : le zaap auto en suivi de groupe, le passage par le temple
+  Roublard, les zaaps du Havre-Sac ajoutés à la liste et les lignes « TP : … » du
+  chat. Leurs réglages disparaissent des options.
+- Statistiques : « Trajets du mod » compte les trajets demandés à l’autopilote.
+  Deux parties ne sont pas encore retrouvées dans Dofus 3.8 et restent à zéro en
+  attendant : les objets fabriqués, et le détail des combats lu dans les actions
+  (sorts lancés, part des éléments, plus gros coup, morts). Le reste des
+  statistiques continue. Ce qui est déjà enregistré est conservé.
+- Infobulle de la carte : le jeu n’y affiche plus le prix du zaap, le mod non plus.
+- Succès des monstres : la carte d’un succès terminé n’a plus sa couleur à part ;
+  le titre de sa section le dit toujours.
 
 VERSION 2.18.0 : HÔTEL DE VENTE, ZAAP EN SUIVI DE GROUPE, CARTES PLUS RAPIDES
 - Hôtel de vente : dans l’onglet Vente, le champ « Prix du lot » est pré-rempli avec

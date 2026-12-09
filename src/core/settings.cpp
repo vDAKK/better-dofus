@@ -66,7 +66,7 @@ constexpr Flag ExtraFlags[] = {
     {"perfOverlayDrag", &Settings::perfOverlayDrag}, {"perfOverlayButton", &Settings::perfOverlayButton},
     {"notebookSendButtons", &Settings::notebookSendButtons}, {"gaugeVerticalMenu", &Settings::gaugeVerticalMenu},
     {"partyTravelButton", &Settings::partyTravelButton}, {"customCursorGame", &Settings::customCursorGame},
-    {"presetModWindows", &Settings::presetModWindows}, {"reloginGuard", &Settings::reloginGuard}, {"recipeCard", &Settings::recipeCard}, {"questTravel", &Settings::questTravel}, {"itemSearchButton", &Settings::itemSearchButton}, {"craftListButton", &Settings::craftListButton}, {"bossAchievements", &Settings::bossAchievements}, {"combatAchievements", &Settings::combatAchievements}, {"monsterTooltip", &Settings::monsterTooltip}, {"auctionHouseAutoPrice", &Settings::auctionHouseAutoPrice}, {"followAutoZaap", &Settings::followAutoZaap}};
+    {"presetModWindows", &Settings::presetModWindows}, {"reloginGuard", &Settings::reloginGuard}, {"recipeCard", &Settings::recipeCard}, {"questTravel", &Settings::questTravel}, {"itemSearchButton", &Settings::itemSearchButton}, {"craftListButton", &Settings::craftListButton}, {"bossAchievements", &Settings::bossAchievements}, {"combatAchievements", &Settings::combatAchievements}, {"monsterTooltip", &Settings::monsterTooltip}, {"auctionHouseAutoPrice", &Settings::auctionHouseAutoPrice}};
 static_assert(std::size(ExtraFlags) == std::size(ExtraToggles));
 }
 
@@ -160,10 +160,8 @@ Settings Settings::Read(const std::filesystem::path& path, bool* autoLoadSpecifi
             else if (key == "chatOcreStatus" && (value == 0 || value == 1)) settings.chatOcreStatus = value != 0;
             else if (key == "chatMetamobStatus" && (value == 0 || value == 1)) settings.chatMetamobStatus = value != 0;
             else if (key == "archiZonesMap" && (value == 0 || value == 1)) settings.archiZonesMap = value != 0;
-            else if (key == "travelRoublardTemple" && (value == 0 || value == 1)) settings.travelRoublardTemple = value != 0;
             else if (key == "archiZonesMiniMap" && (value == 0 || value == 1)) settings.archiZonesMiniMap = value != 0;
             else if (key == "calendarKralamoure" && (value == 0 || value == 1)) settings.calendarKralamoure = value != 0;
-            else if (key == "mapTravelPlanner" && (value == 0 || value == 1)) settings.mapTravelPlanner = value != 0;
             else if (key == "mapMenuSettings" && (value == 0 || value == 1)) settings.mapMenuSettings = value != 0;
             else if (key == "perfOverlayCorner" && ValidPerfOverlayCorner(value)) settings.perfOverlayCorner = value;
             else if (key == "coordsWorldChatMode" && ValidCoordsWorldMode(value)) { settings.coordsWorldChatMode = value; chatModeRead = true; }
@@ -204,6 +202,9 @@ Settings Settings::Read(const std::filesystem::path& path, bool* autoLoadSpecifi
             else if (key == "preferredRoleplayMode" && value >= 1 && value <= 2) { settings.preferredRoleplayMode = value; preferredRoleplayRead = true; }
             // Legacy sizeMethod and per-category sizes are ignored. Miniatures
             // now always reduce, preserving the selected display modes.
+            // The three keys of the mod's former route planner (removed for the
+            // game's own autopilot) are ignored too, as any key this revision
+            // does not know: the next save drops them.
         }
     }
     // Revisions before 1.12.0 had one 0–3 animation mode: its toggles stand in
@@ -324,10 +325,8 @@ void Settings::Save(const std::filesystem::path& path, bool withMetamobSync) con
              << "\nchatOcreStatus=" << (chatOcreStatus ? 1 : 0)
              << "\nchatMetamobStatus=" << (chatMetamobStatus ? 1 : 0)
              << "\narchiZonesMap=" << (archiZonesMap ? 1 : 0)
-             << "\ntravelRoublardTemple=" << (travelRoublardTemple ? 1 : 0)
              << "\narchiZonesMiniMap=" << (archiZonesMiniMap ? 1 : 0)
-             << "\ncalendarKralamoure=" << (calendarKralamoure ? 1 : 0)
-             << "\nmapTravelPlanner=" << (mapTravelPlanner ? 1 : 0);
+             << "\ncalendarKralamoure=" << (calendarKralamoure ? 1 : 0);
         file << "\nmapMenuSettings=" << (mapMenuSettings ? 1 : 0); // 1.16.0: each map's settings in its right-click menu
         for (const auto& [name, field] : GlowFlags) file << '\n' << name << '=' << (this->*field ? 1 : 0);
         for (const auto& [name, field] : AppearanceFlags) file << '\n' << name << '=' << (this->*field ? 1 : 0);

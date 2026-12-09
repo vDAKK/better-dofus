@@ -44,11 +44,11 @@ std::vector<std::unique_ptr<Object>> objects;
 std::vector<std::unique_ptr<MethodData>> methods;
 std::map<GCHandle, Obj> handles;
 GCHandle handleId = 100;
-std::map<std::string, size_t> offsets{{"dzrv", 0x70}};
+std::map<std::string, size_t> offsets{{"ebrh", 0x68}};
 std::set<std::tuple<std::string, std::string, int, uintptr_t>> contracts;
 // The game's class chain, for the verified-call rule.
 const std::map<std::string, std::string> bases{{"Label", "TextElement"}, {"TextElement", "VisualElement"},
-    {"VisualElement", "Focusable"}, {"gmy", "VisualElement"}, {"UIDocumentRootElement", "VisualElement"},
+    {"VisualElement", "Focusable"}, {"UIDocumentRootElement", "VisualElement"},
     {"RuntimePanel", "BaseRuntimePanel"}, {"BaseRuntimePanel", "Panel"}, {"Panel", "BaseVisualElementPanel"}};
 std::vector<std::string> logs;
 // Failure injection: this method on this object throws (failCount times; -1:
@@ -238,7 +238,7 @@ int64_t FakeGcUsed() { ++measureReads; return heapUsed; }
 int64_t FakeGcHeap() { ++measureReads; return heapSize; }
 FARPROC FakeLookup(const char* name) {
     const std::string exported = name;
-    const uintptr_t rva = exported == "il2cpp_gc_get_used_size" ? 0x5B9400 : exported == "il2cpp_gc_get_heap_size" ? 0x5B93E0 : 0;
+    const uintptr_t rva = exported == "il2cpp_gc_get_used_size" ? 0x59B8B0 : exported == "il2cpp_gc_get_heap_size" ? 0x59B890 : 0;
     if (!rva) return nullptr;
     return reinterpret_cast<FARPROC>(gameBase + rva + (lookupMatches ? 0 : 0x10));
 }
@@ -261,13 +261,13 @@ void Setup() {
     api.class_get_field_from_name = [](Klass, const char* name) -> void* { const auto it = offsets.find(name); return it == offsets.end() ? nullptr : &it->second; };
     api.field_get_offset = [](void* f) { return *static_cast<size_t*>(f); };
 }
-// RootLayer (gmy) under the UIDocument root, with the ten native layers in
-// gmo's order; RootHigh already holds a game element.
+// RootLayer (a plain VisualElement, gpm.ebrh) under the UIDocument root, with
+// the ten native layers in gpm's order; RootHigh already holds a game element.
 void BuildInterface() {
     panel = Make("RuntimePanel");
     document = Element("UIDocumentRootElement", "RootUI-container");
     Get(document).fields["panel"] = panel;
-    host = Element("gmy", "RootLayer");
+    host = Element("VisualElement", "RootLayer");
     Add(document, host);
     for (const char* name : {"RootWorld", "RootLow", "RootMedium", "RootHigh", "RootTop", "RootMenu", "RootPopup", "RootTooltip",
                              "RootLoadingScreen", "RootCursor"}) {
@@ -277,8 +277,8 @@ void BuildInterface() {
     }
     gameHigh = Element("VisualElement", "GameHighWindow");
     Add(high, gameHigh);
-    service = Make("gmo");
-    Get(service).fields["dzrv"] = host;
+    service = Make("gpm");
+    Get(service).fields["ebrh"] = host;
 }
 }
 
@@ -305,21 +305,21 @@ void* Api::NativeAt(uintptr_t rva) const {
     fixture::Check(fixture::Guarded(rva), "Native helper without a guard");
     fixture::natives.insert(rva);
     if (rva == fixture::nativeMismatch) throw std::runtime_error("Loaded method bytes differ from snapshot");
-    if (rva == 0x5B9400) return reinterpret_cast<void*>(&fixture::FakeGcUsed);
-    if (rva == 0x5B93E0) return reinterpret_cast<void*>(&fixture::FakeGcHeap);
+    if (rva == 0x59B8B0) return reinterpret_cast<void*>(&fixture::FakeGcUsed);
+    if (rva == 0x59B890) return reinterpret_cast<void*>(&fixture::FakeGcHeap);
     // The code behind the export thunks: checked only, never called directly.
-    if (rva == 0x5FE510 || rva == 0x5FDCF0 || rva == 0x6196A0 || rva == 0x619680) return reinterpret_cast<void*>(gameBase + rva);
+    if (rva == 0x5E0890 || rva == 0x5E0070 || rva == 0x5FBA20 || rva == 0x5FBA00) return reinterpret_cast<void*>(gameBase + rva);
     throw std::runtime_error("Unexpected native helper");
 }
 Obj Api::Field(Obj obj, const char* name) const {
-    fixture::Check(std::string(name) == "dzrv", "Only the layer host field is read");
+    fixture::Check(std::string(name) == "ebrh", "Only the layer host field is read");
     return fixture::Get(obj).fields.at(name);
 }
 std::string Api::String(Obj obj) const { return obj ? fixture::Get(obj).text : std::string(); }
 Obj Api::New(Klass klass, std::initializer_list<void*> args) const {
     using namespace fixture;
     const auto name = static_cast<fixture::Class*>(klass)->name;
-    Check(name == "Length" && args.size() == 2 && contracts.contains({"Length", ".ctor", 2, 0x55E4BB0}), "Only verified Length values are built");
+    Check(name == "Length" && args.size() == 2 && contracts.contains({"Length", ".ctor", 2, 0x513D7E0}), "Only verified Length values are built");
     auto o = Make(name);
     size_t i = 0;
     for (auto arg : args) { std::memcpy(Get(o).bytes.data() + i * 4, arg, 4); ++i; }
@@ -339,9 +339,9 @@ Obj Api::Invoke(Method method, Obj self, std::initializer_list<void*> arguments)
     const std::vector<void*> args(arguments);
     Check(info.verified, "Native call not verified at install: " + info.type + "." + info.name);
     Check(info.argc == static_cast<int>(args.size()), "Managed invocation argument count: " + info.name);
-    if (info.type == "pq") {
+    if (info.type == "pv") {
         // As the game: the cached UIDocument root, or a NullReferenceException before any UIDocument.
-        Check(info.name == "pbs" && !self, "Static pq.pbs");
+        Check(info.name == "piw" && !self, "Static pv.piw");
         if (!document) throw std::runtime_error("System.NullReferenceException: Object reference not set to an instance of an object.");
         return document;
     }
@@ -453,7 +453,7 @@ Obj Api::Invoke(Method method, Obj self, std::initializer_list<void*> arguments)
 Module* module = nullptr;
 Module::Module(std::filesystem::path path) : folder(std::move(path)) {}
 managed::Obj Module::FindService(const char* name) const {
-    fixture::Check(std::string(name) == "fqp", "Only the layer service is looked up");
+    fixture::Check(std::string(name) == "fss", "Only the layer service is looked up");
     return fixture::service;
 }
 // As the module. Change: counted, to tell it never comes from the overlay.
@@ -1445,11 +1445,11 @@ void Install() {
     fakeFrequency = Frequency;
     // A field layout that is not the pinned one: disabled.
     ResetInstall();
-    offsets["dzrv"] = 0x78;
+    offsets["ebrh"] = 0x78;
     InstallPerfOverlay();
     Check(!installed && Logged("PERF_OVERLAY_DISABLED") == 2, "The layer host's offset is checked");
     Check(toolsFake::registrations.empty(), "Disabled: no top-bar button");
-    offsets["dzrv"] = 0x70;
+    offsets["ebrh"] = 0x68;
     module->settings.perfOverlay = true;
     for (int i = 0; i < 3; ++i) { Frame(); Tick(); }
     Check(Owned(high).empty() && ring.count == 0 && !sampling && !PerfOverlayCleanupPending(), "Disabled: nothing created, nothing measured");
@@ -1462,7 +1462,7 @@ void Install() {
     Check(installed && !n.gcUsed && !n.gcHeap && Logged("PERF_OVERLAY_HEAP_UNAVAILABLE") == 1, "Managed heap optional");
     lookupMatches = true;
     // The code behind the thunks differing from the snapshot: the same.
-    for (const uintptr_t body : {0x5FE510, 0x5FDCF0, 0x6196A0, 0x619680}) {
+    for (const uintptr_t body : {0x5E0890, 0x5E0070, 0x5FBA20, 0x5FBA00}) {
         ResetInstall();
         nativeMismatch = body;
         InstallPerfOverlay();
@@ -1474,7 +1474,7 @@ void Install() {
     InstallPerfOverlay();
     Check(installed && n.gcUsed == &FakeGcUsed && n.gcHeap == &FakeGcHeap && Logged("PERF_OVERLAY_HEAP_UNAVAILABLE") == 5 &&
         processors == 8 && frequency == Frequency, "Installed with the managed heap");
-    Check(natives == std::set<uintptr_t>{0x5B9400, 0x5B93E0, 0x5FE510, 0x5FDCF0, 0x6196A0, 0x619680},
+    Check(natives == std::set<uintptr_t>{0x59B8B0, 0x59B890, 0x5E0890, 0x5E0070, 0x5FBA20, 0x5FBA00},
         "The two export thunks and the four functions behind them are checked");
     // Its top-bar button (1.16.0), registered with the overlay, as the treasure
     // hunt's and the notebook's: no layouts, no window.
@@ -1485,30 +1485,30 @@ void Install() {
     const auto registered = toolsFake::registrations.size();
     // Every contract at its pinned RVA (an independent copy of the snapshot's).
     std::set<std::tuple<std::string, std::string, int, uintptr_t>> expected{
-        {"VisualElement", "get_parent", 0, 0x55BE960}, {"VisualElement", "get_panel", 0, 0x55BE950}, {"VisualElement", "get_name", 0, 0x31206D0},
-        {"VisualElement", "get_hierarchy", 0, 0x1851970}, {"VisualElement", "Insert", 2, 0x55ACEF0},
-        {"VisualElement", "RemoveFromHierarchy", 0, 0x55AF3B0}, {"VisualElement", "set_pickingMode", 1, 0x55C0F90},
-        {"VisualElement", "set_name", 1, 0x55C0E50}, {"VisualElement", "get_style", 0, 0x55BEC80}, {"VisualElement", "get_layout", 0, 0x55BE110},
-        {"Hierarchy", "get_childCount", 0, 0x55C7260}, {"Hierarchy", "get_Item", 1, 0x55C5E50}, {"Focusable", "set_focusable", 1, 0x573F6D0},
-        {"Label", ".ctor", 0, 0x56F0F40}, {"TextElement", "set_text", 1, 0x5612F60}, {"TextElement", "set_enableRichText", 1, 0x56129C0},
-        {"Length", ".ctor", 2, 0x55E4BB0}, {"BaseVisualElementPanel", "Pick", 1, 0x576B830}, {"pq", "pbs", 0, 0x2E5A350},
-        {"VisualElement", ".ctor", 0, 0x55BC890}, {"VisualElement", "set_visible", 1, 0x55C1950},
-        {"DofusCursor", "SetCursor", 4, 0x27C88D0}, {"DofusCursor", "RemoveCursor", 2, 0x27C8700},
-        {"TextElement", "MeasureTextSize", 5, 0x560D2D0}};
+        {"VisualElement", "get_parent", 0, 0x5117590}, {"VisualElement", "get_panel", 0, 0x5117580}, {"VisualElement", "get_name", 0, 0x4E9F260},
+        {"VisualElement", "get_hierarchy", 0, 0x18E9D90}, {"VisualElement", "Insert", 2, 0x5105B20},
+        {"VisualElement", "RemoveFromHierarchy", 0, 0x5107FE0}, {"VisualElement", "set_pickingMode", 1, 0x5119BC0},
+        {"VisualElement", "set_name", 1, 0x5119A80}, {"VisualElement", "get_style", 0, 0x51178B0}, {"VisualElement", "get_layout", 0, 0x5116D40},
+        {"Hierarchy", "get_childCount", 0, 0x511FE90}, {"Hierarchy", "get_Item", 1, 0x511EA80}, {"Focusable", "set_focusable", 1, 0x5298320},
+        {"Label", ".ctor", 0, 0x5249B30}, {"TextElement", "set_text", 1, 0x516BD30}, {"TextElement", "set_enableRichText", 1, 0x516B790},
+        {"Length", ".ctor", 2, 0x513D7E0}, {"BaseVisualElementPanel", "Pick", 1, 0x52C4480}, {"pv", "piw", 0, 0x2EFE6F0},
+        {"VisualElement", ".ctor", 0, 0x51154C0}, {"VisualElement", "set_visible", 1, 0x511A580},
+        {"DofusCursor", "SetCursor", 4, 0x28A7420}, {"DofusCursor", "RemoveCursor", 2, 0x28A7040},
+        {"TextElement", "MeasureTextSize", 5, 0x5166090}};
     const std::vector<std::tuple<std::string, uintptr_t, uintptr_t>> styles{
-        {"position", 0x5599210, 0x559C090}, {"left", 0x5598DF0, 0x559B690}, {"top", 0x55994B0, 0x559C750}, {"right", 0x55992A0, 0x559C140},
-        {"bottom", 0x5598970, 0x559AD10}, {"paddingLeft", 0x5599150, 0x559BEB0}, {"paddingRight", 0x5599190, 0x559BF50},
-        {"paddingTop", 0x55991D0, 0x559BFF0}, {"paddingBottom", 0x5599110, 0x559BE10}, {"borderTopLeftRadius", 0x55988E0, 0x559ABC0},
-        {"borderTopRightRadius", 0x5598920, 0x559AC20}, {"borderBottomLeftRadius", 0x5598770, 0x559A830},
-        {"borderBottomRightRadius", 0x55987B0, 0x559A890}, {"backgroundColor", 0x5598570, 0x559A380}, {"color", 0x55989B0, 0x559ADB0},
-        {"fontSize", 0x5598CE0, 0x559B4E0}, {"whiteSpace", 0x5599E90, 0x559DB50}, {"minWidth", 0x5599030, 0x559BBF0},
-        {"minHeight", 0x5598FF0, 0x559BB50}, {"unityTextAlign", 0x5599B90, 0x559D6B0}};
+        {"position", 0x50F1E40, 0x50F4CC0}, {"left", 0x50F1A20, 0x50F42C0}, {"top", 0x50F20E0, 0x50F5380}, {"right", 0x50F1ED0, 0x50F4D70},
+        {"bottom", 0x50F15A0, 0x50F3940}, {"paddingLeft", 0x50F1D80, 0x50F4AE0}, {"paddingRight", 0x50F1DC0, 0x50F4B80},
+        {"paddingTop", 0x50F1E00, 0x50F4C20}, {"paddingBottom", 0x50F1D40, 0x50F4A40}, {"borderTopLeftRadius", 0x50F1510, 0x50F37F0},
+        {"borderTopRightRadius", 0x50F1550, 0x50F3850}, {"borderBottomLeftRadius", 0x50F13A0, 0x50F3460},
+        {"borderBottomRightRadius", 0x50F13E0, 0x50F34C0}, {"backgroundColor", 0x50F11A0, 0x50F2FB0}, {"color", 0x50F15E0, 0x50F39E0},
+        {"fontSize", 0x50F1910, 0x50F4110}, {"whiteSpace", 0x50F2AC0, 0x50F6780}, {"minWidth", 0x50F1C60, 0x50F4820},
+        {"minHeight", 0x50F1C20, 0x50F4780}, {"unityTextAlign", 0x50F27C0, 0x50F62E0}};
     for (const auto& [property, get, set] : styles) {
         expected.insert({"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_" + property, 0, get});
         expected.insert({"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_" + property, 1, set});
     }
     Check(contracts == expected, "Exactly the pinned contracts: " + std::to_string(contracts.size()) + " of " + std::to_string(expected.size()));
-    for (const uintptr_t rva : {0x5B9400, 0x5B93E0, 0x5FE510, 0x5FDCF0, 0x6196A0, 0x619680, 0x576B830, 0x55BC890, 0x55C1950, 0x27C88D0, 0x27C8700, 0x560D2D0})
+    for (const uintptr_t rva : {0x59B8B0, 0x59B890, 0x5E0890, 0x5E0070, 0x5FBA20, 0x5FBA00, 0x52C4480, 0x51154C0, 0x511A580, 0x28A7420, 0x28A7040, 0x5166090})
         Check(Guarded(rva), "The GC exports, the code behind them, the panel's pick, the grip's elements, the game's cursor manager and the text measure are guarded");
     InstallPerfOverlay();
     Check(contracts == expected && Logged("PERF_OVERLAY_DISABLED") == 2 && toolsFake::registrations.size() == registered, "Installed once");
@@ -1538,10 +1538,17 @@ void Waiting() {
     Check(Owned(high).empty() && sampling && LoggedLine("PERF_OVERLAY_WAITING document") == 1, "No root: waits (logged once)");
     document = savedDocument;
     // The layer host replaced by something else, then RootHigh missing.
-    Get(service).fields["dzrv"] = gameHigh;
+    // The host is a plain VisualElement: an element that is not the document's
+    // child is refused, and so is a document's child that is not an element.
+    Get(service).fields["ebrh"] = gameHigh;
     Pump();
     Check(LoggedLine("PERF_OVERLAY_WAITING layer-host") == 1, "A foreign layer host: waits");
-    Get(service).fields["dzrv"] = host;
+    const auto notElement = Make("ForeignHost");
+    Get(notElement).fields["parent"] = document;
+    Get(service).fields["ebrh"] = notElement;
+    Pump();
+    Check(Owned(high).empty() && LoggedLine("PERF_OVERLAY_WAITING layer-host") == 1, "A layer host that is not an element: waits");
+    Get(service).fields["ebrh"] = host;
     Get(high).name = "RootHighRenamed";
     Pump();
     Check(Owned(high).empty() && LoggedLine("PERF_OVERLAY_WAITING layer") == 1, "No RootHigh: waits");
@@ -1711,11 +1718,11 @@ void Rebuilt() {
         "RootHigh replaced: recreated in the new one");
     // A new layer host while the old one stays attached: found by the 2 s check.
     const auto before = Overlay();
-    auto newHost = Element("gmy", "RootLayer");
+    auto newHost = Element("VisualElement", "RootLayer");
     Add(document, newHost);
     auto newHigh = Element("VisualElement", "RootHigh");
     Add(newHost, newHigh);
-    Get(service).fields["dzrv"] = newHost;
+    Get(service).fields["ebrh"] = newHost;
     Pump(9);
     Check(Overlay() == before, "Kept until the 2 s check");
     Pump(2);
@@ -3488,7 +3495,7 @@ int main() {
             "it leaves those frames), CPU share over the last two refreshes, Mo/Go and French decimals, three-line text and "
             "a fourth for the GPU and the disk, every native call verified and guarded (64 methods, 2 GC exports and the 4 "
             "functions behind them, the layer host's offset), inert when off or disabled, waits for its layer (loading screens, "
-            "pq.pbs throwing), first child of RootHigh, ignores clicks and focus without the mouse placement, rounded dark "
+            "pv.piw throwing), first child of RootHigh, ignores clicks and focus without the mouse placement, rounded dark "
             "background, its text from its top-left, never narrower or lower once laid out (its natural size from its items "
             "measured at its first layout with its own font, each shape once, never with a font drawn since), four corners "
             "(top right under the game menu), refreshed every second "

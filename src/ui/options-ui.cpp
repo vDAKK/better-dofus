@@ -51,13 +51,13 @@ constexpr const char* AnimationDescriptions[] = {
 // The checkboxes added in 1.13.0, 1.14.0, 1.16.0, 1.17.1, 1.18.0, 1.19.0, 1.20.0 and 1.20.2, in the order of Settings' ExtraToggles.
 enum ExtraRow : size_t { MiniMapBarRow, MiniMapZoneNameRow, NotebookPingRow, NotebookCopyRow, NotebookTravelRow, MapAddPositionRow,
     PerfOverlayRow, PerfGpuRow, PerfDiskRow, PerfDragRow, PerfButtonRow, NotebookSendRow, GaugeVerticalRow, PartyTravelRow, CursorGameRow,
-    PresetWindowsRow, ReloginGuardRow, RecipeCardRow, QuestTravelRow, ItemSearchRow, CraftListRow, BossAchievementsRow, CombatAchievementsRow, MonsterTooltipRow, AuctionHouseAutoPriceRow, FollowAutoZaapRow };
+    PresetWindowsRow, ReloginGuardRow, RecipeCardRow, QuestTravelRow, ItemSearchRow, CraftListRow, BossAchievementsRow, CombatAchievementsRow, MonsterTooltipRow, AuctionHouseAutoPriceRow };
 constexpr CheckRow ExtraRows[] = {
     {"Barre des ressources sur la mini-carte", "Affiche sur la mini-carte la barre des six métiers qui ouvre le choix des ressources. Décochée, la barre et sa liste disparaissent, mais les repères des ressources choisies restent affichés si « Ressources sur la mini-carte » est cochée ; le choix se fait alors depuis la grande carte. Activé par défaut."},
     {"Nom de la zone au survol de la mini-carte", "Sur la mini-carte, l’infobulle de la case survolée affiche le nom de sa zone au-dessus de ses coordonnées. Activé par défaut."},
     {"Bouton de repère à côté des positions", "Dans les positions du carnet, un petit bouton drapeau à droite de chaque nom place un repère sur cette position : le drapeau du jeu, visible sur la grande carte et la mini-carte. Le bouton reste enfoncé tant que le repère est affiché ; un second clic le retire. Décochée, le bouton disparaît ; le clic droit sur une position permet toujours d’afficher ou de retirer son repère. Activé par défaut."},
     {"Bouton de copie à côté des entrées", "Dans chaque onglet du carnet, un petit bouton à droite de chaque nom copie cette entrée dans le presse-papiers : les coordonnées d’une position, par exemple [-25,36], ou le texte d’une note ou d’un message. L’entrée sélectionnée et tes modifications en cours ne changent pas. Décochée, le bouton disparaît et le carnet ne propose plus de copier ses entrées ; un message peut encore être envoyé ou préparé dans le chat avec « Boutons d’envoi à côté des messages ». Activé par défaut."},
-    {"Bouton de voyage à côté des positions", "Dans les positions du carnet, un petit bouton zaap à droite de chaque nom lance le trajet du mod vers cette position : zaaps, bateaux puis /travel (indisponible en combat). L’entrée sélectionnée et tes modifications en cours ne changent pas. Décochée, le bouton disparaît ; le clic droit sur une position propose toujours « Voyager », qui lance le même trajet. Activé par défaut."},
+    {"Bouton de voyage à côté des positions", "Dans les positions du carnet, un petit bouton zaap à droite de chaque nom lance l’autopilote du jeu vers cette position (indisponible en combat). L’entrée sélectionnée et tes modifications en cours ne changent pas. Décochée, le bouton disparaît ; le clic droit sur une position propose toujours « Voyager », qui lance le même trajet. Activé par défaut."},
     {"« Ajouter aux positions » au clic droit sur les cartes", "Au clic droit sur une case de la grande carte ou de la mini-carte, ajoute l’entrée « Ajouter aux positions » : elle enregistre cette case (coordonnées, dimension et nom de la zone) dans les positions du carnet, même fermé, et le chat le confirme. Une case déjà enregistrée n’est pas ajoutée deux fois. Activé par défaut."},
     {"Afficher les FPS et la mémoire", "Ajoute à l’affichage des performances les images par seconde (FPS), la durée moyenne et la plus longue d’une image sur la dernière seconde, la mémoire utilisée par le jeu et sa part du processeur, mises à jour deux fois par seconde. L’affichage apparaît dès que cette case, « Charge du GPU » ou « Activité du disque » est cochée, avec seulement les mesures cochées, dans un coin de l’écran (en haut à gauche par défaut) jusqu’à ce que tu le déplaces ou le redimensionnes à la souris ; sa place et sa taille sont ensuite gardées. Son bouton dans la barre du haut le masque ou le réaffiche sans décocher ces cases. Le cadre ne capte jamais le clavier ; les menus, fenêtres de confirmation et infobulles du jeu passent au-dessus. Désactivé par défaut."},
     {"Charge du GPU", "Ajoute à l’affichage des performances la part de la carte graphique utilisée par le jeu, comme la colonne GPU du Gestionnaire des tâches : celle de son moteur le plus chargé (la 3D le plus souvent), mesurée une fois par seconde, par exemple « GPU 23 % ». Cette case suffit à faire apparaître l’affichage, même sans les FPS et la mémoire. Si Windows ne fournit pas cette mesure, elle n’apparaît pas. Désactivé par défaut."},
@@ -70,7 +70,7 @@ constexpr CheckRow ExtraRows[] = {
     {"Affichage vertical dans le menu … des jauges", "Ajoute la case « Afficher à la verticale » au menu … (les trois petits points) de chaque jauge : expérience du personnage, expérience de guilde, points d’honneur, pods, points d’énergie et expérience de chaque métier. Cochée dans ce menu, la jauge passe à la verticale : elle se remplit de bas en haut, son niveau en dessous ; elle se déplace comme avant, sa longueur se change en tirant son bord haut ou bas, et le mod garde sa longueur et sa place à la verticale ; décochée, elle revient à sa place et à sa taille d’avant. Décochée ici, la case disparaît des menus et toutes les jauges reviennent à l’horizontale ; le choix de chaque jauge est gardé. Activé par défaut."},
     // « Déplacements » (1.19.0): the travel button on the other party members'
     // slots (party-travel-widget.cpp), under « Téléportation au conjoint ».
-    {"Bouton de trajet sur les membres du groupe", "Ajoute un petit bouton zaap en haut de la case de chaque autre membre du groupe, ni ton personnage ni les compagnons ; ton conjoint garde son bouton de téléportation tant que « Téléportation au conjoint » est cochée. Son infobulle donne la dernière position de ce membre connue du jeu : ses coordonnées et sa zone. Un clic t’y emmène : avec « Remplacer l’autopilote du jeu » cochée, par le trajet du mod (zaaps, directs ou Havre-Sac, puis l’autopilote du jeu) ; décochée, par l’autopilote du jeu, comme « Voyager jusqu’à cette position ». Le bouton est grisé pendant un combat, quand la position du membre est inconnue, quand tu y es déjà ou quand le jeu ne connaît aucune carte à ces coordonnées. Rien ne part sans ton clic. Activé par défaut."},
+    {"Bouton de trajet sur les membres du groupe", "Ajoute un petit bouton zaap en haut de la case de chaque autre membre du groupe, ni ton personnage ni les compagnons ; ton conjoint garde son bouton de téléportation tant que « Téléportation au conjoint » est cochée. Son infobulle donne la dernière position de ce membre connue du jeu : ses coordonnées et sa zone. Un clic t’y emmène par l’autopilote du jeu, comme « Voyager jusqu’à cette position ». Le bouton est grisé pendant un combat, quand la position du membre est inconnue, quand tu y es déjà ou quand le jeu ne connaît aucune carte à ces coordonnées. Rien ne part sans ton clic. Activé par défaut."},
     // « Curseur » (1.19.0): the game's own icons drawn by the mod too
     // (custom-cursor.cpp), under « Curseur Dofus ».
     {"Curseurs du jeu aussi", "Avec « Curseur Dofus », les curseurs propres au jeu sont eux aussi dessinés par le mod, dans la couleur et la taille choisies : la bulle pour parler à un PNJ, l’engrenage des actions, la maison des portes et des habitations, le cadenas, le livre, le portail de téléportation, les outils de récolte (faux, hache, hameçon, pioche, ciseaux), la goutte de plongée, la loupe, l’épée sur les monstres, les repères de combat (cœur, crâne, épée, bouclier, cible, 1, 2, 3, épingle) et le point d’interrogation. Quand une action est indisponible, sa croix ou son sablier devient un badge sur le curseur. Un curseur que le mod ne connaît pas garde le dessin du jeu. Décochée, ces curseurs reprennent leur dessin habituel ; les autres curseurs du mod restent. Sans effet tant que « Curseur Dofus » est décoché. Activé par défaut."},
@@ -83,7 +83,7 @@ constexpr CheckRow ExtraRows[] = {
     // 2.2.0: an item's recipe in the game's pinned tooltip (recipe-card.cpp).
     {"Fiche de recette", "Ouvrir la recette d’un objet affiche l’infobulle du jeu, épinglée et déplaçable, avec ses ingrédients, ce que tu as au sac et en banque, et le prix moyen du craft. Les infobulles d’objets donnent aussi ce prix. Décochée, le jeu ouvre sa grande fenêtre de toutes les recettes liées. Un objet sans recette l’ouvre aussi."},
     // 2.4.0: quest-travel.cpp, item-search.cpp.
-    {"Trajet depuis les quêtes", "Le clic droit sur un objectif de la liste des quêtes suivies propose le trajet du mod vers sa position, quand les données du jeu lui en donnent une."},
+    {"Trajet depuis les quêtes", "Le clic droit sur un objectif de la liste des quêtes suivies propose l’autopilote du jeu vers sa position, quand les données du jeu lui en donnent une."},
     {"Recherche d’objets : bouton dans la barre du haut", "Ajoute à la barre du haut le bouton de la recherche d’objets, qui trouve un objet par son nom dans le sac et la banque et donne ce que le sac, la banque et le havre-sac en contiennent."},
     // 2.5.0: craft-list-panel.cpp.
     {"Liste de crafts : bouton dans la barre du haut", "Ajoute à la barre du haut le bouton de la liste de crafts, et à la fiche de recette son bouton Ajouter à la liste. La liste additionne les ressources de tes crafts, retire ce que tu as déjà et suit ce que tu fabriques ; à l’hôtel de vente, un clic sur une ressource l’y affiche."},
@@ -94,15 +94,11 @@ constexpr CheckRow ExtraRows[] = {
     // 2.11.0: boss-achievements.cpp, the game's tooltip of a group.
     {"Quêtes et succès au survol des monstres", "Au survol d’un groupe de monstres, son infobulle montre les quêtes actives qui le concernent et le succès qu’il fait avancer, et marque les monstres encore à vaincre. Pour les succès, le mod demande au serveur leur avancement, au plus une fois en dix minutes par succès."},
     // Auction house sell tab: auto-fill lowest active listing price minus 1 kama.
-    {"Pré-remplir le prix de vente (-1 kama)", "Dans l’onglet Vente de l’hôtel de vente, pré-remplit automatiquement le champ Prix du lot avec le prix le plus bas actuellement en vente pour la quantité choisie, moins 1 kama (ou à l’identique si tu détiens déjà le lot le moins cher). Se met à jour dès que tu changes la quantité du lot. Activé par défaut."},
-    // follow-zaap.cpp: auto-zaap when following a party member who teleports far away.
-    {"Zaap auto en suivi de groupe", "Quand ton personnage suit un membre du groupe et que celui-ci s’éloigne fortement (au moins 8 cartes ou autre monde, par exemple après un zaap), le mod compare automatiquement la marche et tes zaaps connus. Si un zaap est plus rapide, il te téléporte au meilleur zaap puis laisse le suivi du jeu terminer le trajet. Sans effet en combat ou dans le Havre-Sac. Désactivé par défaut."}};
+    {"Pré-remplir le prix de vente (-1 kama)", "Dans l’onglet Vente de l’hôtel de vente, pré-remplit automatiquement le champ Prix du lot avec le prix le plus bas actuellement en vente pour la quantité choisie, moins 1 kama (ou à l’identique si tu détiens déjà le lot le moins cher). Se met à jour dès que tu changes la quantité du lot. Activé par défaut."}};
 // « Dimension avec les coordonnées » on the big map, the mini-map and in the
 // chat: the same three choices, each id the saved mode (Settings'
 // coordsWorld*Mode), « Oui, sauf dans le Monde des Douze » by default.
 constexpr const char* DimensionChoices[] = {"Non", "Oui, sauf dans le Monde des Douze", "Oui"};
-constexpr const char* TempleTitle = "Passage secret et temple des Roublards";
-constexpr const char* TempleDescription = "Le trajet du mod peut emprunter le passage secret des Roublards : Bad Aboum, dans la crypte sous la vieille chapelle de la Cité d’Astrub [5,-15], conduit au temple Roublard [10,16] et au village d’Amakna [3,3], et en revient. Quand c’est plus court, l’autopilote du jeu le rejoint, puis le mod lui parle et choisit la destination comme un clic, sans jamais rien payer ; si Bad Aboum ne propose pas ce trajet à ton personnage, le trajet continue sans lui et ce refus est retenu. Le trajet peut aussi traverser le temple ; sa statue reste réservée aux Roublards par le jeu. Décoché, le mod n’emprunte ni le passage ni le temple. Activé par défaut.";
 static_assert(std::size(ExtraRows) == std::size(ExtraToggles) &&
     std::tuple_size_v<decltype(OptionsUi::extraSources)> == std::size(ExtraToggles) && std::size(DimensionChoices) == 3);
 static_assert(std::size(CombatMiniatureRows) == std::size(CombatMiniatureToggles) &&
@@ -241,7 +237,7 @@ bool IsGeneral(Obj page) {
 }
 Obj BindingGet(Obj page, const char* getter) {
     auto binding = api.Class("Core.dll", "Core.UILogic.Bindings", "OptionTabBinding");
-    return api.Invoke(api.Find(binding, getter, 0), api.FieldAddress(page, "dzyi"));
+    return api.Invoke(api.Find(binding, getter, 0), api.FieldAddress(page, "ebxm"));
 }
 void Describe(Obj option, const char* title, const char* description) {
     Ref text(api.string_new(title));
@@ -269,7 +265,7 @@ bool ModelsLoaded(const OptionsUi& ui) {
         return true;
     };
     return loaded(ui.modeSource) && loaded(ui.roleplayModeSource) && allLoaded(ui.combatMiniatureSources) &&
-        allLoaded(ui.roleplayMiniatureSources) && allLoaded(ui.animationSources) && loaded(ui.autoLoadSource) && loaded(ui.soulSource) && loaded(ui.soulAutoSource) && loaded(ui.glowSource) && allLoaded(ui.glowCategorySources) && loaded(ui.transitionsSource) && loaded(ui.preloadSource) && loaded(ui.spouseSource) && loaded(ui.resourcesSource) && loaded(ui.resourcesMiniSource) && loaded(ui.miniCenterSource) && loaded(ui.githubSource) && loaded(ui.metamobSyncSource) && loaded(ui.travelPlannerSource) && loaded(ui.chatTravelSource) && loaded(ui.chatSoulSource) && loaded(ui.chatOcreSource) && loaded(ui.chatMetamobSource) && loaded(ui.archiZonesSource) && loaded(ui.archiZonesMiniSource) && loaded(ui.mapMenuSource) && loaded(ui.calendarKraloveSource) && loaded(ui.templeSource) &&
+        allLoaded(ui.roleplayMiniatureSources) && allLoaded(ui.animationSources) && loaded(ui.autoLoadSource) && loaded(ui.soulSource) && loaded(ui.soulAutoSource) && loaded(ui.glowSource) && allLoaded(ui.glowCategorySources) && loaded(ui.transitionsSource) && loaded(ui.preloadSource) && loaded(ui.spouseSource) && loaded(ui.resourcesSource) && loaded(ui.resourcesMiniSource) && loaded(ui.miniCenterSource) && loaded(ui.githubSource) && loaded(ui.metamobSyncSource) && loaded(ui.chatTravelSource) && loaded(ui.chatSoulSource) && loaded(ui.chatOcreSource) && loaded(ui.chatMetamobSource) && loaded(ui.archiZonesSource) && loaded(ui.archiZonesMiniSource) && loaded(ui.mapMenuSource) && loaded(ui.calendarKraloveSource) &&
         allLoaded(ui.extraSources) && loaded(ui.chatCoordsSource) && loaded(ui.mapCoordsSource) && loaded(ui.miniMapCoordsSource) &&
         loaded(ui.statsSource) && loaded(ui.statsButtonSource) &&
         loaded(ui.soulButtonSource) && loaded(ui.treasureButtonSource) && loaded(ui.notebookButtonSource) &&
@@ -308,7 +304,6 @@ void ApplySettings(OptionsUi& ui, const Settings& settings, bool notify) {
     SetSource(ui.resourcesMiniSource.get(), settings.resourceMiniMapEnabled, notify);
     SetSource(ui.miniCenterSource.get(), settings.miniMapCenterButton, notify);
     SetSource(ui.metamobSyncSource.get(), settings.metamobSync, notify);
-    SetSource(ui.travelPlannerSource.get(), settings.mapTravelPlanner, notify);
     SetSource(ui.chatTravelSource.get(), settings.chatTravelLinks, notify);
     SetSource(ui.chatSoulSource.get(), settings.chatSoulInventory, notify);
     SetSource(ui.chatOcreSource.get(), settings.chatOcreStatus, notify);
@@ -317,7 +312,6 @@ void ApplySettings(OptionsUi& ui, const Settings& settings, bool notify) {
     SetSource(ui.archiZonesMiniSource.get(), settings.archiZonesMiniMap, notify);
     SetSource(ui.mapMenuSource.get(), settings.mapMenuSettings, notify);
     SetSource(ui.calendarKraloveSource.get(), settings.calendarKralamoure, notify);
-    SetSource(ui.templeSource.get(), settings.travelRoublardTemple, notify);
     for (size_t i = 0; i < ui.extraSources.size(); ++i)
         SetSource(ui.extraSources[i].get(), settings.*ExtraToggles[i], notify);
     SetSource(ui.chatCoordsSource.get(), settings.coordsWorldChatMode, notify);
@@ -455,7 +449,6 @@ bool EnsureModels(OptionsUi& ui, Obj page) {
     prepared.resourcesMiniSource.reset(api.New(booleanType, {&defaults.resourceMiniMapEnabled, &readOnly}));
     prepared.miniCenterSource.reset(api.New(booleanType, {&defaults.miniMapCenterButton, &readOnly}));
     prepared.metamobSyncSource.reset(api.New(booleanType, {&defaults.metamobSync, &readOnly}));
-    prepared.travelPlannerSource.reset(api.New(booleanType, {&defaults.mapTravelPlanner, &readOnly}));
     prepared.chatTravelSource.reset(api.New(booleanType, {&defaults.chatTravelLinks, &readOnly}));
     prepared.chatSoulSource.reset(api.New(booleanType, {&defaults.chatSoulInventory, &readOnly}));
     prepared.chatOcreSource.reset(api.New(booleanType, {&defaults.chatOcreStatus, &readOnly}));
@@ -464,14 +457,13 @@ bool EnsureModels(OptionsUi& ui, Obj page) {
     prepared.archiZonesMiniSource.reset(api.New(booleanType, {&defaults.archiZonesMiniMap, &readOnly}));
     prepared.mapMenuSource.reset(api.New(booleanType, {&defaults.mapMenuSettings, &readOnly}));
     prepared.calendarKraloveSource.reset(api.New(booleanType, {&defaults.calendarKralamoure, &readOnly}));
-    prepared.templeSource.reset(api.New(booleanType, {&defaults.travelRoublardTemple, &readOnly}));
     // « Statistiques »: the counting checkbox and the window's top-bar button.
     prepared.statsSource.reset(api.New(booleanType, {&defaults.statsEnabled, &readOnly}));
     prepared.statsButtonSource.reset(api.New(booleanType, {&defaults.statsButton, &readOnly}));
     if (!ModelsLoaded(prepared)) return false;
     // Native reset uses constructor defaults, independently of persisted values.
     ApplySettings(prepared, module->settings, false);
-    Ref tooltip(api.Call(page, "blrl"));
+    Ref tooltip(api.Call(page, "bmlx"));
     if (!tooltip.get()) throw std::runtime_error("Native options tooltip service unavailable");
     Choices modes;
     Choices glowModes;
@@ -542,12 +534,9 @@ bool EnsureModels(OptionsUi& ui, Obj page) {
     // « Réglages des cartes au clic droit » (1.16.0): the rows above in each map's own right-click menu (map-travel).
     prepared.mapMenuOption.reset(MakeBoolOption(prepared.mapMenuSource.get(), current.get(), tooltip.get(), "Réglages des cartes au clic droit",
         "Au clic droit sur la grande carte ou la mini-carte, ajoute sous les entrées du jeu les réglages du mod pour cette carte, les mêmes qu’ici : sur la mini-carte, les ressources, leur barre, le bouton de recentrage, le nom de la zone au survol, les archimonstres manquants et la dimension avec les coordonnées ; sur la grande carte, les ressources, les archimonstres manquants et la dimension avec les coordonnées. Un clic s’applique aussitôt, sans fermer le menu. Hors combat. Activé par défaut."));
-    prepared.travelPlannerOption.reset(MakeBoolOption(prepared.travelPlannerSource.get(), current.get(), tooltip.get(), "Remplacer l’autopilote du jeu",
-        "Le double-clic sur la grande carte ou la mini-carte et l’entrée « Voyager jusqu’à cette position » de leur clic droit lancent le trajet du mod : zaaps, directs ou par le Havre-Sac, puis l’autopilote du jeu. Ctrl + double-clic, le menu d’un point de repère et la commande /travel gardent l’autopilote du jeu. Décoché, le double-clic et cette entrée lancent directement l’autopilote du jeu. Activé par défaut."));
-    prepared.templeOption.reset(MakeBoolOption(prepared.templeSource.get(), current.get(), tooltip.get(), TempleTitle, TempleDescription));
     // Section « Chat »: each addition next to positions and monster groups shared in chat.
     prepared.chatTravelOption.reset(MakeBoolOption(prepared.chatTravelSource.get(), current.get(), tooltip.get(), "Bouton TP dans le chat",
-        "Ajoute TP à côté des positions et des groupes de monstres partagés dans le chat, et fait des coordonnées écrites [x,y] des liens de position. Un clic lance le trajet du mod : zaaps, directs ou par le Havre-Sac, puis l’autopilote du jeu (indisponible en combat). Activé par défaut."));
+        "Ajoute TP à côté des positions et des groupes de monstres partagés dans le chat, et fait des coordonnées écrites [x,y] des liens de position. Un clic lance l’autopilote du jeu vers cette position (indisponible en combat). Activé par défaut."));
     prepared.chatSoulOption.reset(MakeBoolOption(prepared.chatSoulSource.get(), current.get(), tooltip.get(), "Âme en sac dans le chat",
         "À côté d’un archimonstre ou d’un boss de L’éternelle moisson partagé dans le chat, indique si une de ses âmes est dans le sac de ce personnage : Âme en sac ou Pas en sac (Sac : ? tant que le sac n’est pas lu). La banque et le coffre ne sont pas consultés ; décoché, le sac n’est plus lu. Activé par défaut."));
     prepared.chatOcreOption.reset(MakeBoolOption(prepared.chatOcreSource.get(), current.get(), tooltip.get(), "Avancement Ocre dans le chat",
@@ -580,7 +569,7 @@ bool EnsureModels(OptionsUi& ui, Obj page) {
     // Section « À propos »: credits, then « Dossier du mod », owned text buttons (see TextButtonHook).
     const std::string creditsTitle = std::string(ModDisplayName) + " " + ModSemanticVersion + " — par DAKK";
     const std::string creditsText = std::string("Version de DAKK, d’après le mod créé par Altansar. Code source, versions et signalements : ") + ProjectUrl +
-        " (Dofus 3.7.14.18). Le bouton ouvre la page du projet dans le navigateur.";
+        " (Dofus 3.8.2.5). Le bouton ouvre la page du projet dans le navigateur.";
     prepared.creditsOption.reset(MakeTextButtonOption(tooltip.get(), creditsTitle.c_str(), creditsText.c_str(), "Ouvrir GitHub", 0, prepared.creditsMarker));
     // Then « Dossier du mod »: the folder of this version, named as installed.
     const std::string modFolderText = std::string("Ouvre dans l’Explorateur de Windows le dossier de cette version du mod, "
@@ -609,8 +598,6 @@ bool EnsureModels(OptionsUi& ui, Obj page) {
     ui.resourcesMiniOption = std::move(prepared.resourcesMiniOption);
     ui.miniCenterSource = std::move(prepared.miniCenterSource);
     ui.miniCenterOption = std::move(prepared.miniCenterOption);
-    ui.travelPlannerSource = std::move(prepared.travelPlannerSource);
-    ui.travelPlannerOption = std::move(prepared.travelPlannerOption);
     ui.chatTravelSource = std::move(prepared.chatTravelSource);
     ui.chatTravelOption = std::move(prepared.chatTravelOption);
     ui.chatSoulSource = std::move(prepared.chatSoulSource);
@@ -627,8 +614,6 @@ bool EnsureModels(OptionsUi& ui, Obj page) {
     ui.mapMenuOption = std::move(prepared.mapMenuOption);
     ui.calendarKraloveSource = std::move(prepared.calendarKraloveSource);
     ui.calendarKraloveOption = std::move(prepared.calendarKraloveOption);
-    ui.templeSource = std::move(prepared.templeSource);
-    ui.templeOption = std::move(prepared.templeOption);
     ui.extraSources = std::move(prepared.extraSources);
     ui.extraOptions = std::move(prepared.extraOptions);
     ui.chatCoordsSource = std::move(prepared.chatCoordsSource);
@@ -1098,62 +1083,62 @@ void InitHook(Obj self, bool justCreated, bool connected, int category, Method m
 void OptionsUi::Install() {
     generalClass = api.Class("Core.dll", Config, "OptionGeneralUi");
     auto tab = api.Class("Core.dll", Config, "OptionTabUi");
-    AddHook(api.Find(generalClass, "OnEnable", 0), 0x2D46820,
+    AddHook(api.Find(generalClass, "OnEnable", 0), 0x2E38F40,
             reinterpret_cast<void*>(EnableHook), reinterpret_cast<void**>(&originalEnable));
-    AddHook(api.Find(tab, "Init", 3), 0x2D4B270,
+    AddHook(api.Find(tab, "Init", 3), 0x2E3D990,
             reinterpret_cast<void*>(InitHook), reinterpret_cast<void**>(&originalInit));
     auto textButton = api.Class("Core.dll", Config, "TextButtonOptionElement");
-    textButtonModelGetter = api.FindVerified(textButton, "get_m_textButtonOption", 0, 0x2D4ECE0);
-    openUrl = api.FindVerified(api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Application"), "OpenURL", 1, 0x5374230);
-    AddHook(api.Find(textButton, "<Init>b__3_0", 1), 0x2D4EBB0,
+    textButtonModelGetter = api.FindVerified(textButton, "get_m_textButtonOption", 0, 0x2E422D0);
+    openUrl = api.FindVerified(api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Application"), "OpenURL", 1, 0x4ED3DE0);
+    AddHook(api.Find(textButton, "<Init>b__3_0", 1), 0x2E421A0,
             reinterpret_cast<void*>(TextButtonHook), reinterpret_cast<void**>(&originalTextButton));
     // Metamob key row: the game's masked TextInput, buttons and label, kept in the row view.
-    AddHook(api.FindVerified(textButton, "Init", 1, 0x2D4E950), 0x2D4E950,
+    AddHook(api.FindVerified(textButton, "Init", 1, 0x2E41F40), 0x2E41F40,
             reinterpret_cast<void*>(TextButtonInitHook), reinterpret_cast<void**>(&originalTextButtonInit));
     auto inputClass = api.Class("Core.dll", Figma, "TextInput");
-    api.FindVerified(inputClass, ".ctor", 0, 0x177F8D0);
-    api.FindVerified(inputClass, "get_text", 0, 0x177F9E0);
-    api.FindVerified(inputClass, "set_text", 1, 0x1780890);
-    api.FindVerified(inputClass, "set_placeholderText", 1, 0x17806E0);
-    api.FindVerified(inputClass, "set_maxLength", 1, 0x17805F0);
-    setPassword = api.FindVerified(inputClass, "set_isPassword", 1, 0x1780530);
+    api.FindVerified(inputClass, ".ctor", 0, 0x17DEA60);
+    api.FindVerified(inputClass, "get_text", 0, 0x17DEB70);
+    api.FindVerified(inputClass, "set_text", 1, 0x17DFA20);
+    api.FindVerified(inputClass, "set_placeholderText", 1, 0x17DF870);
+    api.FindVerified(inputClass, "set_maxLength", 1, 0x17DF780);
+    setPassword = api.FindVerified(inputClass, "set_isPassword", 1, 0x17DF6C0);
     // The saved key's stars: a disabled field (DofusVisualElement hides VisualElement.SetEnabled).
     auto dofusElementClass = api.Class("Core.dll", Figma, "DofusVisualElement");
-    setEnabled = api.FindVerified(dofusElementClass, "SetEnabled", 1, 0x1713290);
+    setEnabled = api.FindVerified(dofusElementClass, "SetEnabled", 1, 0x17A0350);
     auto elementClass = api.Class(UiModule, UiSpace, "VisualElement");
-    api.FindVerified(elementClass, ".ctor", 0, 0x55BC890);
-    api.FindVerified(elementClass, "Add", 1, 0x55A72B0);
-    api.FindVerified(elementClass, "get_parent", 0, 0x55BE960);
-    api.FindVerified(elementClass, "IndexOf", 1, 0x55ACD90);
-    api.FindVerified(elementClass, "Insert", 2, 0x55ACEF0);
-    api.FindVerified(elementClass, "RemoveFromHierarchy", 0, 0x55AF3B0);
-    api.FindVerified(elementClass, "get_style", 0, 0x55BEC80);
+    api.FindVerified(elementClass, ".ctor", 0, 0x51154C0);
+    api.FindVerified(elementClass, "Add", 1, 0x50FFEE0);
+    api.FindVerified(elementClass, "get_parent", 0, 0x5117590);
+    api.FindVerified(elementClass, "IndexOf", 1, 0x51059C0);
+    api.FindVerified(elementClass, "Insert", 2, 0x5105B20);
+    api.FindVerified(elementClass, "RemoveFromHierarchy", 0, 0x5107FE0);
+    api.FindVerified(elementClass, "get_style", 0, 0x51178B0);
     // Inline styles of the row's controls, and the native Enregistrer button's display, kept and put back.
     auto styleClass = api.Class(UiModule, UiSpace, "InlineStyleAccess");
-    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.get_display", 0, 0x5598A50);
-    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.set_display", 1, 0x559AFD0);
-    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.get_flexDirection", 0, 0x5598BA0);
-    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.set_flexDirection", 1, 0x559B260);
-    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.get_alignItems", 0, 0x5598440);
-    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.set_alignItems", 1, 0x559A050);
-    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.get_whiteSpace", 0, 0x5599E90);
-    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.set_whiteSpace", 1, 0x559DB50);
+    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.get_display", 0, 0x50F1680);
+    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.set_display", 1, 0x50F3C00);
+    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.get_flexDirection", 0, 0x50F17D0);
+    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.set_flexDirection", 1, 0x50F3E90);
+    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.get_alignItems", 0, 0x50F1070);
+    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.set_alignItems", 1, 0x50F2C80);
+    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.get_whiteSpace", 0, 0x50F2AC0);
+    api.FindVerified(styleClass, "UnityEngine.UIElements.IStyle.set_whiteSpace", 1, 0x50F6780);
     auto buttonClass = api.Class("Core.dll", Figma, "DofusButtonCustom");
-    api.FindVerified(buttonClass, ".ctor", 0, 0x16FF0E0);
-    api.FindVerified(buttonClass, "set_size", 1, 0x16FFD20);
-    api.FindVerified(buttonClass, "set_mainStyle", 1, 0x16FFC00);
-    api.FindVerified(buttonClass, "set_status", 1, 0x16FFDF0);
-    api.FindVerified(buttonClass, "set_icon", 1, 0x16FF9D0);
-    api.FindVerified(buttonClass, "set_text", 1, 0x16FFFE0);
+    api.FindVerified(buttonClass, ".ctor", 0, 0x1793D60);
+    api.FindVerified(buttonClass, "set_size", 1, 0x1794A50);
+    api.FindVerified(buttonClass, "set_mainStyle", 1, 0x1794930);
+    api.FindVerified(buttonClass, "set_status", 1, 0x1794B20);
+    api.FindVerified(buttonClass, "set_icon", 1, 0x1794700);
+    api.FindVerified(buttonClass, "set_text", 1, 0x1794D10);
     auto labelClass = api.Class("Core.dll", "Core.UILogic.Components", "DofusLabel");
-    api.FindVerified(labelClass, ".ctor", 0, 0x1585540);
-    api.FindVerified(labelClass, "set_text", 1, 0x1586170);
+    api.FindVerified(labelClass, ".ctor", 0, 0x15F4AE0);
+    api.FindVerified(labelClass, "set_text", 1, 0x15F5710);
     // Clicks on the row's own buttons (the key status indicator, trash, « Oui », « Non »).
     nativeClick::AddHandler(KeyButtonClick);
     // « Défaut (…) » renamed on screen at once (1.18.1). Without its contract,
     // the new label shows at the row's next view only.
     try {
-        setNeedRebuild = api.FindVerified(api.Class("Core.dll", Elements, "MultipleChoiceOption"), "set_needRebuild", 1, 0x2D69DB0);
+        setNeedRebuild = api.FindVerified(api.Class("Core.dll", Elements, "MultipleChoiceOption"), "set_needRebuild", 1, 0x2E5EDC0);
     } catch (const std::exception& error) {
         setNeedRebuild = nullptr;
         Log(std::string("UI_CURSOR_THEME_REBUILD_UNAVAILABLE ") + error.what());
@@ -1211,8 +1196,7 @@ bool OptionsUi::Attach(Obj page) {
             notebookButtonOption.get()}},
         // « Chasse au trésor » (1.16.1): its panel's top-bar button, its only option.
         {"Chasse au trésor", {treasureButtonOption.get()}},
-        {"Déplacements", {transitionsOption.get(), preloadOption.get(), spouseOption.get(), extra(PartyTravelRow), extra(FollowAutoZaapRow), travelPlannerOption.get(),
-            templeOption.get(), extra(QuestTravelRow)}},
+        {"Déplacements", {transitionsOption.get(), preloadOption.get(), spouseOption.get(), extra(PartyTravelRow), extra(QuestTravelRow)}},
         {"Pierre d’âme", {soulOption.get(), soulAutoOption.get(), soulButtonOption.get(), metamobSyncOption.get(), metamobKeyOption.get()}},
         {"Chat", {chatTravelOption.get(), chatSoulOption.get(), chatOcreOption.get(), chatMetamobOption.get(), chatCoordsOption.get()}},
         {"Calendrier", {calendarKraloveOption.get()}},
@@ -1251,7 +1235,7 @@ void OptionsUi::Tick() {
             return item.owner.get() == page && Contains(api.Field(page, "m_options"), item.category.get());
         });
         if (!attached) {
-            Ref root(api.Call(page, "blqu"));
+            Ref root(api.Call(page, "bmlg"));
             if (root.get() && api.Call(root.get(), "get_panel")) {
                 Ref list(BindingGet(page, "get_gd_category"));
                 Ref displayed(api.Field(page, "m_optionsDisplayed"));
@@ -1303,7 +1287,6 @@ void OptionsUi::Tick() {
     next.resourceMiniMapEnabled = api.Value<bool>(api.Call(resourcesMiniSource.get(), "get_property"));
     next.miniMapCenterButton = api.Value<bool>(api.Call(miniCenterSource.get(), "get_property"));
     next.metamobSync = api.Value<bool>(api.Call(metamobSyncSource.get(), "get_property"));
-    next.mapTravelPlanner = api.Value<bool>(api.Call(travelPlannerSource.get(), "get_property"));
     next.chatTravelLinks = api.Value<bool>(api.Call(chatTravelSource.get(), "get_property"));
     next.chatSoulInventory = api.Value<bool>(api.Call(chatSoulSource.get(), "get_property"));
     next.chatOcreStatus = api.Value<bool>(api.Call(chatOcreSource.get(), "get_property"));
@@ -1312,7 +1295,6 @@ void OptionsUi::Tick() {
     next.archiZonesMiniMap = api.Value<bool>(api.Call(archiZonesMiniSource.get(), "get_property"));
     next.mapMenuSettings = api.Value<bool>(api.Call(mapMenuSource.get(), "get_property"));
     next.calendarKralamoure = api.Value<bool>(api.Call(calendarKraloveSource.get(), "get_property"));
-    next.travelRoublardTemple = api.Value<bool>(api.Call(templeSource.get(), "get_property"));
     for (size_t i = 0; i < extraSources.size(); ++i)
         next.*ExtraToggles[i] = api.Value<bool>(api.Call(extraSources[i].get(), "get_property"));
     // « Performances »: a part ticked here, or its top-bar button removed,
@@ -1411,7 +1393,6 @@ void OptionsUi::Restore() {
     resourcesOption.reset();
     resourcesMiniSource.reset(); resourcesMiniOption.reset();
     miniCenterSource.reset(); miniCenterOption.reset();
-    travelPlannerSource.reset(); travelPlannerOption.reset();
     chatTravelSource.reset(); chatTravelOption.reset();
     chatSoulSource.reset(); chatSoulOption.reset();
     chatOcreSource.reset(); chatOcreOption.reset();
@@ -1419,7 +1400,6 @@ void OptionsUi::Restore() {
     archiZonesSource.reset(); archiZonesOption.reset(); archiZonesMiniSource.reset(); archiZonesMiniOption.reset();
     mapMenuSource.reset(); mapMenuOption.reset();
     calendarKraloveSource.reset(); calendarKraloveOption.reset();
-    templeSource.reset(); templeOption.reset();
     for (auto& ref : extraSources) ref.reset();
     for (auto& ref : extraOptions) ref.reset();
     chatCoordsSource.reset(); chatCoordsOption.reset();

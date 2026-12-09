@@ -74,7 +74,7 @@ void FinishPush(const std::shared_ptr<PushFinish>& context) {
             // 2620DE4 sets progress=1; 2620E0C calls rfv; 2620E2D calls rkv.
             // xy has no tween to kill and does not turn the pushed character.
             *reinterpret_cast<float*>(static_cast<char*>(state) + 0x34) = 1.0f;
-            finishCell(entity, Read<int>(entity, 0x348), Read<int>(state, 0x38), 1.0f, nullptr);
+            finishCell(entity, Read<int>(entity, 0x3B8), Read<int>(state, 0x38), 1.0f, nullptr);
             if (active.reentered || !SameState(behavior, dictionary, context->lookup, context->id,
                                                state, entity, route, callback, context->easing)) return;
             // rkv chooses the next cell, or rkz removes the state and invokes
@@ -123,14 +123,14 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
         auto dictionary = Read<Obj>(behavior, 0x28);
         if (!dictionary) return;
         auto lookup = api.Find(api.object_get_class(dictionary), "TryGetValue", 2);
-        const auto id = Read<int64_t>(entity, 0x1C8);
+        const auto id = Read<int64_t>(entity, 0x210);
         auto state = FindState(dictionary, lookup, id);
         if (!state || Read<Obj>(state, 0x28) != entity || Read<Obj>(state, 0x48) != route ||
             Read<Obj>(state, 0x40) != callback || Read<int>(state, 0x10) != easing) return;
         auto context = std::make_shared<PushFinish>(behavior, entity, route, callback, dictionary, state,
                                                   lookup, id, segmentCount, easing);
         // Capture this exact xw now, but finish only after native rfw has run
-        // child/follower propagation and the entity's +358 start notification.
+        // child/follower propagation and the entity's +3C8 start notification.
         // A rejected queue request leaves the registered movement fully native.
         DeferInstantMovement([context] { FinishPush(context); });
     } catch (const std::exception& error) {
@@ -146,11 +146,11 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
 
 void InstallInstantPushMovement() {
     if (!FightEntityCheckAvailable()) throw std::runtime_error("Fight entity check unavailable");
-    pushClass = api.Class("Core.dll", "", "xy");
-    routeClass = api.Class("Core.dll", "", "enw");
+    pushClass = api.Class("Core.dll", "", "yg");
+    routeClass = api.Class("Core.dll", "", "epw");
     auto entityClass = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
-    api.Native(api.Find(pushClass, "rjn", 8), 0x2604CF0);
-    finishCell = reinterpret_cast<PositionFn>(api.Native(api.Find(entityClass, "rfv", 3), 0x25DC8F0));
-    nextCell = reinterpret_cast<NextFn>(api.Native(api.Find(pushClass, "rkv", 1), 0x26052D0));
-    AddNativeHook(0x2604CF0, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
+    api.Native(api.Find(pushClass, "rtk", 8), 0x26B27B0);
+    finishCell = reinterpret_cast<PositionFn>(api.Native(api.Find(entityClass, "rpp", 3), 0x26933F0));
+    nextCell = reinterpret_cast<NextFn>(api.Native(api.Find(pushClass, "ruu", 1), 0x26B2D90));
+    AddNativeHook(0x26B27B0, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
 }
