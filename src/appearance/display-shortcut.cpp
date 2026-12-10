@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <vector>
 
 namespace display_shortcut_detail {
@@ -41,6 +42,7 @@ struct State {
     bool lastValid = false, lastCombat = false;
     int lastMode = -1;
     std::string waitReason; // The last reason the shortcut is not attached, logged once per change.
+    uint64_t readyAt = 0; bool layoutLogged = false; // One measure of the toolbar, a second after attaching.
 };
 State state;
 using OwnerFn = void(*)(Obj, Method);
@@ -493,7 +495,42 @@ void Attach(Obj owner, Obj root) {
     api.Call(hierarchy.get(), "Add", {state.dropdown.get()});
     SyncSelection(module->InCombat(), ActiveDisplayMode(module->settings, module->InCombat()));
     state.waitReason.clear();
+    state.readyAt = GetTickCount64(); state.layoutLogged = false;
     Log("DISPLAY_SHORTCUT_READY native-dropdown=1");
+}
+
+// The toolbar's measured layout, once: its width changes with the game's
+// versions, and the selector's cell must fit in the row it is given.
+std::string Box(Obj element) {
+    if (!element) return "null";
+    const auto b = Bounds(element);
+    char text[96];
+    std::snprintf(text, sizeof text, "%.0f,%.0f %.0fx%.0f", b[0], b[1], b[2], b[3]);
+    return text;
+}
+std::string Children(Obj element) {
+    std::string out;
+    Ref hierarchy(Hierarchy(element));
+    const int count = api.Value<int>(api.Call(hierarchy.get(), "get_childCount"));
+    for (int index = 0; index < count && index < 24; ++index) {
+        Ref child(api.Call(hierarchy.get(), "get_Item", {&index}));
+        if (!child.get()) continue;
+        Ref name(api.Call(child.get(), "get_name"));
+        out += std::string(out.empty() ? "" : "|") + (name.get() ? api.String(name.get()) : std::string("?")) + "=" + Box(child.get());
+    }
+    return out;
+}
+void LogLayout() {
+    Obj owner = state.owner.get();
+    Ref group(BindingElement(owner, "get_ctr_buttonsToHide"));
+    Ref toolbar(BindingElement(owner, "get_ctr_buttons"));
+    Ref screen(BindingElement(owner, "get_MapInfoScreenContainer"));
+    Ref wrapper(toolbar.get() ? api.Call(toolbar.get(), "get_parent") : nullptr);
+    Log("DISPLAY_SHORTCUT_LAYOUT screen=" + Box(screen.get()) + " wrapper=" + Box(wrapper.get()) + " toolbar=" + Box(toolbar.get()) +
+        " group=" + Box(group.get()) + " cell=" + Box(state.root.get()) + " dropdown=" + Box(state.dropdown.get()));
+    if (toolbar.get()) Log("DISPLAY_SHORTCUT_LAYOUT toolbar-children " + Children(toolbar.get()));
+    if (group.get()) Log("DISPLAY_SHORTCUT_LAYOUT group-children " + Children(group.get()));
+    if (wrapper.get()) Log("DISPLAY_SHORTCUT_LAYOUT wrapper-children " + Children(wrapper.get()));
 }
 
 void EnableHook(Obj owner, Method method) {
@@ -594,6 +631,10 @@ void TickDisplayShortcut(uint64_t nowMs) {
         }
         if (!state.dropdown.get()) return;
         if (!MatchesSession(state.owner.get())) { RestoreOwned(); return; }
+        if (!state.layoutLogged && GetTickCount64() >= state.readyAt + 1000) {
+            state.layoutLogged = true;
+            try { LogLayout(); } catch (const std::exception& error) { Log(std::string("DISPLAY_SHORTCUT_LAYOUT error ") + error.what()); }
+        }
         if (CreatureButton(state.owner.get()) != state.root.get()) {
             Ref owner(state.owner.get());
             RestoreOwned();

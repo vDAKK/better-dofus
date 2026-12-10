@@ -10,9 +10,14 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.8.2.5 — VERSION 2.19.2
+BETTER DOFUS — Dofus Unity 3.8.2.5 — VERSION 2.19.3
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.19.3 : MESURE DE LA BARRE DE LA CARTE
+- Le sélecteur d’affichage s’installe, mais passe sous la barre de la carte au lieu
+  de remplacer l’icône des créatures. module.log relève une fois les dimensions de
+  cette barre (lignes DISPLAY_SHORTCUT_LAYOUT) pour corriger sa place ensuite.
 
 VERSION 2.19.2 : DIAGNOSTIC DU SÉLECTEUR D’AFFICHAGE
 - Sur Dofus 3.8, le sélecteur d’affichage (à la place de l’œil, dans la barre
