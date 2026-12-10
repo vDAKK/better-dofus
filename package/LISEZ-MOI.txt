@@ -10,9 +10,14 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.8.2.5 — VERSION 2.19.1
+BETTER DOFUS — Dofus Unity 3.8.2.5 — VERSION 2.19.2
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.19.2 : DIAGNOSTIC DU SÉLECTEUR D’AFFICHAGE
+- Sur Dofus 3.8, le sélecteur d’affichage (à la place de l’œil, dans la barre
+  de la carte) ne s’installe pas. module.log dit maintenant pourquoi (ligne
+  DISPLAY_SHORTCUT_WAIT), pour le corriger dans la version suivante.
 
 VERSION 2.19.1 : ICÔNES ET CIBLAGE DES MONSTRES
 - Icônes : Dofus 3.8 a ajouté quatre icônes au milieu de sa liste, ce qui décalait

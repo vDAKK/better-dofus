@@ -141,6 +141,7 @@ Obj Resolve(Obj object) {
 }
 void InitializeApi() {
     api.object_get_class = [](Obj object) -> Klass { return Get(Resolve(object)).klass; };
+    api.class_get_name = [](Klass klass) -> const char* { return static_cast<Class*>(klass)->name.c_str(); };
     api.class_is_valuetype = [](Klass klass) {
         const auto& name = static_cast<Class*>(klass)->name;
         return name == "StyleLength" || name == "StyleEnum" || name == "StyleFloat" || name == "StyleColor" || name == "Length" || name == "Hierarchy" ||

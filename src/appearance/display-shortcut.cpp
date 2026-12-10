@@ -40,6 +40,7 @@ struct State {
     bool installed = false, failed = false, busy = false, openRequested = false;
     bool lastValid = false, lastCombat = false;
     int lastMode = -1;
+    std::string waitReason; // The last reason the shortcut is not attached, logged once per change.
 };
 State state;
 using OwnerFn = void(*)(Obj, Method);
@@ -53,6 +54,14 @@ struct BusyGuard {
     ~BusyGuard() { state.busy = previous; }
 };
 
+// Why the shortcut is still not attached, logged when it changes: the toolbar is
+// the game's, so a condition that stays false otherwise leaves no trace at all.
+void Wait(const std::string& reason) {
+    if (reason == state.waitReason) return;
+    state.waitReason = reason;
+    if (!reason.empty()) Log("DISPLAY_SHORTCUT_WAIT " + reason);
+}
+std::string ClassOf(Obj value) { return value ? api.class_get_name(api.object_get_class(value)) : std::string("null"); }
 bool Available() {
     return state.installed && !state.failed && module && !module->stopped && !module->stopRequested.load();
 }
@@ -224,6 +233,13 @@ void ReserveReadableCell(Obj owner, Obj root) {
         OwnLayoutStyle(root, property, StyleKind::Length, SelectorWidth);
     OwnLayoutStyle(root, "flexShrink", StyleKind::Float, 0);
 }
+std::string SessionMismatch(Obj owner) {
+    if (!owner) return "owner=null";
+    if (!module->cached.get()) return "cached=null";
+    Ref service(api.Call(owner, "bmlz"));
+    if (service.get() == module->cached.get()) return {};
+    return "session owner-service=" + ClassOf(service.get()) + " cached=" + ClassOf(module->cached.get());
+}
 bool MatchesSession(Obj owner) {
     return owner && module && module->servicesReady && module->cached.get() &&
         api.Call(owner, "bmlz") == module->cached.get();
@@ -307,14 +323,14 @@ void DiscoverExisting(uint64_t nowMs) {
     if (nowMs < state.nextDiscovery) return;
     state.nextDiscovery = nowMs + 250;
     Ref hub(module->FindService("fsz"));
-    if (!hub.get() || api.object_get_class(hub.get()) != state.hubClass) return;
+    if (!hub.get() || api.object_get_class(hub.get()) != state.hubClass) { Wait("hub=" + ClassOf(hub.get())); return; }
     int mapInfo = 4; // fqw.PersistentWindows.MapInfo in the pinned metadata.
     Obj found = nullptr;
     // gkx.bgjm only looks up an existing window; it does not open/reload one.
     if (!api.Value<bool>(api.Invoke(state.findExisting, hub.get(), {&mapInfo, &found})) ||
-        !found || api.object_get_class(found) != state.mapClass) return;
+        !found || api.object_get_class(found) != state.mapClass) { Wait("mapinfo=" + ClassOf(found)); return; }
     Ref owner(found);
-    if (!MatchesSession(owner.get())) return;
+    if (!MatchesSession(owner.get())) { Wait(SessionMismatch(owner.get())); return; }
     state.pendingOwner.reset(owner.get());
     Log("DISPLAY_SHORTCUT_DISCOVERED existing-mapinfo=1");
 }
@@ -476,6 +492,7 @@ void Attach(Obj owner, Obj root) {
     Ref hierarchy(Hierarchy(root));
     api.Call(hierarchy.get(), "Add", {state.dropdown.get()});
     SyncSelection(module->InCombat(), ActiveDisplayMode(module->settings, module->InCombat()));
+    state.waitReason.clear();
     Log("DISPLAY_SHORTCUT_READY native-dropdown=1");
 }
 
@@ -559,8 +576,11 @@ void TickDisplayShortcut(uint64_t nowMs) {
         if (auto pending = state.pendingOwner.get()) {
             Ref owner(pending);
             state.pendingOwner.reset();
-            if (MatchesSession(owner.get())) {
+            if (!MatchesSession(owner.get())) Wait(SessionMismatch(owner.get()));
+            else {
                 Ref root(CreatureButton(owner.get()));
+                if (!root.get()) Wait("creature-button=null");
+                else if (!api.Call(root.get(), "get_panel") || !api.Call(root.get(), "get_parent")) Wait("creature-button=detached");
                 if (root.get() && api.Call(root.get(), "get_panel") && api.Call(root.get(), "get_parent")) {
                     if (owner.get() != state.owner.get() || root.get() != state.root.get() ||
                         !state.dropdown.get() || !api.Call(state.dropdown.get(), "get_panel")) {
