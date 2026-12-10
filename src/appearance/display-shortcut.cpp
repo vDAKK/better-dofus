@@ -218,18 +218,20 @@ void ReserveReadableCell(Obj owner, Obj root) {
         api.Call(wrapper.get(), "get_parent") != screen.get())
         throw std::runtime_error("Native MapInfo toolbar hierarchy changed");
 
-    // Pinned MapInfo USS has two auto-sized flex rows inside an align-self:start
-    // wrapper, within a 500px screen container. Constrain the WHOLE flow before
-    // widening our real cell. Wrapping keeps neighbours in layout, not underneath
-    // an absolute label. Width remains intrinsic when the controls already fit.
+    // MapInfo has two auto-sized flex rows inside an align-self:start wrapper.
+    // In 3.8.2.5 the screen container spans the whole screen, but the wrapper's
+    // measured width leaves the button group a few pixels short of the widened
+    // cell, so a wrapping group put the selector under the toolbar (measured:
+    // group 236 px for about 240). The rows stay on one line and do not shrink:
+    // the toolbar grows by the cell's width, as wide as the screen allows.
     for (auto element : {wrapper.get(), toolbar.get(), group.get()}) {
         OwnLayoutStyle(element, "maxWidth", StyleKind::Length, 100, 1);
         OwnLayoutStyle(element, "minWidth", StyleKind::Length, 0);
     }
     OwnLayoutStyle(wrapper.get(), "flexShrink", StyleKind::Float, 0);
     for (auto element : {toolbar.get(), group.get()}) {
-        OwnLayoutStyle(element, "flexWrap", StyleKind::Enum, 1); // Wrap.Wrap.
-        OwnLayoutStyle(element, "flexShrink", StyleKind::Float, 1);
+        OwnLayoutStyle(element, "flexWrap", StyleKind::Enum, 0); // Wrap.NoWrap.
+        OwnLayoutStyle(element, "flexShrink", StyleKind::Float, 0);
     }
     for (const auto* property : {"width", "minWidth", "maxWidth"})
         OwnLayoutStyle(root, property, StyleKind::Length, SelectorWidth);

@@ -663,8 +663,8 @@ void NativeAppearanceAndRestoration() {
     Check(Style(f.root,"width").pixels==128.0f&&Style(f.root,"minWidth").pixels==128.0f&&Style(f.root,"maxWidth").pixels==128.0f&&Style(f.root,"flexShrink").pixels==0,
         "Selector must reserve a readable nonshrinking cell in native layout");
     for(auto group:{f.parent,f.toolbar})
-        Check(Style(group,"flexWrap").value==1&&Style(group,"flexShrink").pixels==1&&Style(group,"maxWidth").pixels==100&&Style(group,"maxWidth").value==1&&Style(group,"minWidth").pixels==0,
-            "Both native rows must reflow within their parent's width");
+        Check(Style(group,"flexWrap").value==0&&Style(group,"flexShrink").pixels==0&&Style(group,"maxWidth").pixels==100&&Style(group,"maxWidth").value==1&&Style(group,"minWidth").pixels==0,
+            "Both native rows stay on one line and do not shrink, within their parent's width");
     Check(Style(f.wrapper,"maxWidth").pixels==100&&Style(f.wrapper,"maxWidth").value==1&&Style(f.wrapper,"flexShrink").pixels==0,
         "Intrinsic toolbar wrapper must be constrained and retain the reflowed row height");
     Check(Style(dropdown,"width").pixels==100&&Style(dropdown,"width").value==1&&Style(dropdown,"minWidth").pixels==0&&Style(dropdown,"overflow").value==1,
@@ -721,21 +721,19 @@ void ReadableChoicesAndReflowContract() {
         Check(Get(Get(dropdown).refs.at("choiceText")).text==Get(dropdown).choices.at(mode).second,
             "Every selected mode must show the same complete label as its popup choice");
     }
-    // Exercise the production-provided native flow contract at roomy and narrow
-    // widths. This is a packing fixture, not a Unity renderer or font screenshot.
-    for(float available:{500.0f,200.0f,140.0f}){
+    // The production flow contract on one line (3.8.2.5 measured a 236 px group
+    // for about 240 px of content): a packing fixture, not a Unity renderer.
+    {
         const auto group=f.parent;
-        Check(Style(group,"flexDirection").value==2&&Style(group,"flexWrap").value==1,"Native group must remain a wrapping row");
-        float x=0,y=0;std::vector<std::array<float,4>> cells;
+        Check(Style(group,"flexDirection").value==2&&Style(group,"flexWrap").value==0,"Native group must stay a single row");
+        float x=0;std::vector<std::array<float,4>> cells;
         for(auto item:Get(group).children){
             const float width=item==f.root?Style(item,"minWidth").pixels:43.0f;
-            if(x>0&&x+width>available){x=0;y+=36;}
-            Check(width<=available,"Readable cell does not fit the constrained native flow");
-            cells.push_back({x,y,width,32});x+=width+4;
+            cells.push_back({x,0,width,32});x+=width+4;
         }
-        for(size_t a=0;a<cells.size();++a)for(size_t b=a+1;b<cells.size();++b)
-            Check(cells[a][1]!=cells[b][1]||cells[a][0]+cells[a][2]<=cells[b][0],"Reflowed native neighbours overlap");
-        Check(cells.at(1)[2]==128,"Selector lost its readable width during reflow");
+        for(size_t a=0;a+1<cells.size();++a)
+            Check(cells[a][0]+cells[a][2]<=cells[a+1][0],"Native neighbours overlap on the row");
+        Check(cells.at(1)[2]==128,"Selector lost its readable width");
     }
 }
 void DeferredCaptureAndIdempotence() {
