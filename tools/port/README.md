@@ -77,3 +77,9 @@ done by hand before step 6:
   with certainty, turn its part off (it logs its `..._DISABLED` line) rather than
   read a guessed offset.
 - Comments quoting names, addresses or offsets.
+- Game enums written as numbers (FigmaIcons above all, also styles and
+  statuses): a new value inserted in the middle shifts the following ones. Compare
+  the declaration order of each enum the mod uses and translate by name.
+- Folded getters: several classes share one tiny getter body. `port_check.py`
+  accepts an address if any class has a method of that name there, so check the
+  owner class of each getter, not only the name.
