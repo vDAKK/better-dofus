@@ -31,7 +31,7 @@ constexpr const char* UntargetTip = "Ne plus cibler ce monstre";
 // A row's button, the monster its row shows now (the list reuses its rows), and the
 // status of the row's own buttons, given back when the monster is not targeted.
 struct RowButton { Ref button, tooltip, stripe; const char* tip = nullptr; int shownAs = -1; int monster = 0, baseStatus = 0; };
-constexpr int IconTarget = 303; // FigmaIcons.target: the row's own link button already shows the archimonster.
+constexpr int IconTarget = 307; // FigmaIcons.target: the row's own link button already shows the archimonster.
 constexpr float RowGap = 6.f;   // As between the row's own buttons.
 struct Vec2 { float x, y; };
 struct Vec3 { float x, y, z; };
@@ -446,7 +446,7 @@ void InstallMonsterTarget() {
         Field(api.Class("Ankama.Dofus.Core.DataCenter.dll", "Core.DataCenter.Metadata.Monster", "MonsterData"), "id", MonsterId);
         buttonClass = api.Class("Core.dll", Figma, "DofusButtonCustom");
         api.FindVerified(buttonClass, ".ctor", 0, 0x1793D60); api.FindVerified(buttonClass, "set_icon", 1, 0x1794700);
-        api.FindVerified(buttonClass, "set_size", 1, 0x1794A50); api.FindVerified(buttonClass, "get_size", 0, 0x1794370);
+        api.FindVerified(buttonClass, "set_size", 1, 0x1794A50); api.FindVerified(buttonClass, "get_size", 0, 0x1794360);
         api.FindVerified(buttonClass, "set_mainStyle", 1, 0x1794930); api.FindVerified(buttonClass, "get_mainStyle", 0, 0x177E070);
         api.FindVerified(buttonClass, "set_status", 1, 0x1794B20); api.FindVerified(buttonClass, "get_status", 0, 0x1794370);
         itemsSource = api.FindVerified(api.Class(Ui, UiSpace, "BaseVerticalCollectionView"), "get_itemsSource", 0, 0x50D7880);

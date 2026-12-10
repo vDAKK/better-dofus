@@ -493,7 +493,7 @@ void ChoicesAndNativeIsolation() {
             std::find(rows.begin(), rows.end(), f.original) == rows.end(), "Only native creature row must be replaced");
         Check(Get(rows[2]).text == "Affichage" && Get(rows[3]).text == "Animations" && Items(f.Submenu()).size() == 4 + f.CategoryCount() &&
             Items(f.Submenu("Animations")).size() == AnimationCount, "Expected adjacent Affichage (modes, then categories) and Animations submenus");
-        Check(Get(rows[2]).numbers.at("iconLeft") == 136 && Get(rows[3]).numbers.at("iconLeft") == 226,
+        Check(Get(rows[2]).numbers.at("iconLeft") == 136 && Get(rows[3]).numbers.at("iconLeft") == 228,
             "Display and animation submenus must use the native eye and play icons");
         Check(rows[4] == f.Glow() && Get(rows[4]).numbers.at("iconLeft") == 136,
             "Glow submenu must follow Animations with native eye icon");

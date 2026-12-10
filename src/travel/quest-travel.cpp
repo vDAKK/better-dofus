@@ -11,7 +11,7 @@ using namespace managed;
 constexpr const char* DataImage = "Ankama.Dofus.Core.DataCenter.dll";
 constexpr const char* WorldSpace = "Core.DataCenter.Metadata.World";
 constexpr uintptr_t BuilderRva = 0x2ACB120;
-constexpr int IconZaap = 336;
+constexpr int IconZaap = 340;
 using BuilderFn = void (*)(Obj, Obj, Obj, Method);
 BuilderFn originalBuilder = nullptr;
 Method mapInfo = nullptr, subArea = nullptr, worldOf = nullptr, append = nullptr, currentMap = nullptr;

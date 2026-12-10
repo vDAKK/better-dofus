@@ -132,7 +132,7 @@ int main(){
         soul::Panel{}.Install(Equip,Save,HideModule);nativeClick::Install();toolsUi::Install();InstallNotebookPanel();TickNotebookPanel();
         Check(Get(middle).children.empty(),"No panel until explicit open");
         // Its top-bar button, the notebook's only shortcut, follows notebookButton (1.16.1), read on the fly.
-        Check(toolsUi::Shortcuts().size()==1&&toolsUi::Shortcuts()[0].key=="notebook"&&toolsUi::Shortcuts()[0].icon==225,"The notebook's top-bar button, shown by default");
+        Check(toolsUi::Shortcuts().size()==1&&toolsUi::Shortcuts()[0].key=="notebook"&&toolsUi::Shortcuts()[0].icon==227,"The notebook's top-bar button, shown by default");
         owner.settings.notebookButton=false;Check(toolsUi::Shortcuts().empty(),"Unticked, the button leaves the top bar");
         owner.settings.notebookButton=true;Check(toolsUi::Shortcuts().size()==1,"Ticked again, it comes back");
         OpenNotebookPanel();TickNotebookPanel();auto window=latestWindow;auto inputs=Inputs(window);
@@ -167,7 +167,7 @@ int main(){
         Check(!travels&&!prepares,"Saving never travels or sends/prepares");
         auto row=FindText(window,"[-25,36]  Mon zaap <b>littéral</b>");
         Check(row&&Get(Get(row).fields["m_textLabel"]).enums["set_enableRichText"]==0,"User text displayed literally");
-        Check(Get(row).enums["set_listElementStyle"]==0&&Get(row).enums["set_icon"]==225&&Get(row).enums["set_isActivated"]==1&&NoCounter(window)&&
+        Check(Get(row).enums["set_listElementStyle"]==0&&Get(row).enums["set_icon"]==227&&Get(row).enums["set_isActivated"]==1&&NoCounter(window)&&
             !Shown(Paging(window))&&!Shown(Notice(window)),"Choice row with the position icon, activated for the saved entry; no counter, no paging, no empty notice");
         Check(!FindText(window,"Voyager")&&!FindText(window,"Copier")&&!FindText(window,"Envoyer")&&!FindText(window,"Préparer dans le chat"),
             "The form has no « Voyager », « Copier », « Envoyer » nor « Préparer dans le chat »: an entry is used from its own line");
@@ -178,7 +178,7 @@ int main(){
         Click(LineButton(row,CopyButton));Check(copies==1&&copied=="[-25,36]","The line's copy button copies the coordinates, as « Copier » did");
         Check(IndexIn(Get(row).fields.at("parent"),LineButton(row,TravelButton))<IndexIn(Get(row).fields.at("parent"),LineButton(row,PinButton))&&
             IndexIn(Get(row).fields.at("parent"),LineButton(row,PinButton))<IndexIn(Get(row).fields.at("parent"),LineButton(row,CopyButton))&&
-            Get(LineButton(row,TravelButton)).enums["set_icon"]==336&&Get(LineButton(row,CopyButton)).enums["set_icon"]==99,
+            Get(LineButton(row,TravelButton)).enums["set_icon"]==340&&Get(LineButton(row,CopyButton)).enums["set_icon"]==99,
             "A position's line reads travel, map pin, copy");
         Click(row);Check(travels==1,"A click after another button is a first click: it selects");
         Click(row);Check(travels==2&&travelled.x==-25&&FindText(window,"Trajet demandé vers [-25,36]."),"A double-click on a position's line travels there");
@@ -200,7 +200,7 @@ int main(){
         Click(FindText(window,"Enregistrer"));
         auto salut=FindType(window,"ListElementBasic","Salut");
         Check(salut&&!Shown(Notice(window))&&Shown(LineButton(salut,SendButton))&&Shown(LineButton(salut,PrepareButton))&&Shown(LineButton(salut,CopyButton))&&
-            !Shown(LineButton(salut,PinButton))&&!Shown(LineButton(salut,TravelButton))&&Get(LineButton(salut,SendButton)).enums["set_icon"]==262&&
+            !Shown(LineButton(salut,PinButton))&&!Shown(LineButton(salut,TravelButton))&&Get(LineButton(salut,SendButton)).enums["set_icon"]==266&&
             Get(LineButton(salut,PrepareButton)).enums["set_icon"]==78&&Get(LineButton(salut,CopyButton)).enums["set_icon"]==99&&
             Tip(LineButton(salut,SendButton))=="Envoyer ce message dans le chat (canal actuel)."&&
             Tip(LineButton(salut,PrepareButton))=="Placer ce message dans le brouillon du chat, sans l’envoyer."&&
@@ -472,7 +472,7 @@ int main(){
                     Get(button).dimensions["flexShrink"]==0,"The line buttons are small, flat and icon only, like the pin");
             Check(Shown(LineButton(entryRow,PinButton))&&Shown(LineButton(entryRow,CopyButton))&&Shown(LineButton(entryRow,TravelButton))&&
                 !Shown(LineButton(entryRow,SendButton))&&!Shown(LineButton(entryRow,PrepareButton)),"A position's line shows its pin, copy and travel buttons");
-            Check(Get(LineButton(entryRow,CopyButton)).enums["set_icon"]==99&&Get(LineButton(entryRow,TravelButton)).enums["set_icon"]==336&&
+            Check(Get(LineButton(entryRow,CopyButton)).enums["set_icon"]==99&&Get(LineButton(entryRow,TravelButton)).enums["set_icon"]==340&&
                 Tip(LineButton(entryRow,CopyButton))=="Copier les coordonnées de cette position dans le presse-papiers."&&
                 Tip(LineButton(entryRow,TravelButton))=="Lancer l’autopilote du jeu vers cette position.",
                 "The copy icon, then the zaap icon, each with its tooltip");

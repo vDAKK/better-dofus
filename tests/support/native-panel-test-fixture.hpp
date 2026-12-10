@@ -211,7 +211,7 @@ Obj Invoke(Method method,Obj self,std::initializer_list<void*> arguments) {
         Get(obj.fields.at("menuItems")).children.push_back(item);return nullptr;
     }
     if(m.name=="RemoveMenu") {Check(!*static_cast<bool*>(args[0]),"Close native menu immediately");Detach(self);return nullptr;}
-    if(m.name=="set_headerIconRight") {Check(*static_cast<int*>(args[0])==202,"Native three dots");obj.enums[m.name]=202;return nullptr;}
+    if(m.name=="set_headerIconRight") {Check(*static_cast<int*>(args[0])==204,"Native three dots");obj.enums[m.name]=204;return nullptr;}
     if(m.name=="set_showRightButton") {Check(*static_cast<bool*>(args[0]),"Keep three dots visible");obj.enums[m.name]=1;return nullptr;}
     if(m.name=="bghz") return obj.fields.at("cached");
     if(m.name=="get_dofusOptionsContainer") return obj.fields.at("options");
@@ -295,7 +295,7 @@ Obj Invoke(Method method,Obj self,std::initializer_list<void*> arguments) {
     if(m.name=="set_text") { obj.text=Get(args.at(0)).text;return nullptr; }
     if(m.name=="set_name") { obj.name=Get(args.at(0)).text;return nullptr; }
     if(m.name=="set_headerTitle") { obj.text=Get(args.at(0)).text;return nullptr; }
-    if(m.name=="set_headerIcon") { const int icon=*static_cast<int*>(args.at(0));Check(icon==(notebookFixture?225:treasureFixture?317:128),"Use the native panel icon in the window title");obj.enums[m.name]=icon;return nullptr; }
+    if(m.name=="set_headerIcon") { const int icon=*static_cast<int*>(args.at(0));Check(icon==(notebookFixture?227:treasureFixture?321:128),"Use the native panel icon in the window title");obj.enums[m.name]=icon;return nullptr; }
     if(m.name=="set_headerShowCloseButton") { Check(*static_cast<bool*>(args[0])==(notebookFixture||treasureFixture),"Only the notebook and treasure windows show the native close button");obj.enums[m.name]=*static_cast<bool*>(args[0])?1:0;return nullptr; }
     if(m.name=="set_verticalResizable"||m.name=="set_horizontalResizable"||m.name=="set_cornerResizable") {
         // The soul-stone widget stays compact; the notebook and treasure windows resize like the game's own windows.

@@ -18,7 +18,7 @@ constexpr const char* Ui = "UnityEngine.UIElementsModule.dll";
 constexpr const char* UiSpace = "UnityEngine.UIElements";
 constexpr const char* Figma = "Core.UILogic.Components.Figma";
 constexpr const char* Key = "craftlist";
-constexpr int IconLines = 185;
+constexpr int IconLines = 187;
 constexpr int TertiaryStyle = 2, SlotXSmall = 0, PickingIgnore = 1, AlignRight = 5;
 constexpr float StockWidth = 64, PriceWidth = 84;
 constexpr uint64_t RefreshMs = 1500, ObserveMs = 2000, SettleMs = 10000;

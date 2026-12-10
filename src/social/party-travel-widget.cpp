@@ -33,7 +33,7 @@ constexpr const char* Figma = "Core.UILogic.Components.Figma";
 constexpr const char* Tooltips = "Core.UILogic.Components.Tooltips";
 constexpr const char* DataImage = "Ankama.Dofus.Core.DataCenter.dll";
 constexpr const char* WorldSpace = "Core.DataCenter.Metadata.World";
-constexpr int IconZaap = 336; // FigmaIcons.zaap
+constexpr int IconZaap = 340; // FigmaIcons.zaap
 struct Position {
     int x = 0, y = 0, world = -1, subArea = 0;
     std::string zone;

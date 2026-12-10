@@ -20,7 +20,7 @@ constexpr size_t Rows = 4;
 // FigmaIcons used by the panel: treasureMap (window, hunt step, result rows),
 // playerStanding and player (start), magnifier (search), lines (results),
 // zaap (journey), arrowLeft/arrowRight (pages).
-constexpr int IconTreasure=317,IconStart=229,IconPlayer=228,IconSearch=194,IconList=185,IconZaap=336,IconPrevious=44,IconNext=45;
+constexpr int IconTreasure=321,IconStart=231,IconPlayer=230,IconSearch=196,IconList=187,IconZaap=340,IconPrevious=44,IconNext=45;
 constexpr int Directions[4]={6,4,2,0};
 constexpr const char* DirectionNames[4]={"Nord","Ouest","Sud","Est"};
 struct Job {

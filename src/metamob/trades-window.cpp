@@ -27,7 +27,7 @@ constexpr const char* MessagesPage = "https://www.metamob.fr/messages";
 // FigmaIcons (values of the pinned snapshot): exchange for the window, its
 // header and its top-bar button; reset for « Actualiser », bellOn and bellOff
 // for « Notifications », external for « Ouvrir Metamob ».
-constexpr int IconExchange = 129, IconRefresh = 249, IconBellOn = 56, IconBellOff = 55, IconExternal = 135;
+constexpr int IconExchange = 129, IconRefresh = 251, IconBellOn = 56, IconBellOff = 55, IconExternal = 135;
 // Enums of the pinned snapshot, as the statistics window's.
 constexpr int DisplayNone = 1, RowDirection = 2, AlignCenter = 2, WrapLines = 1, WrapText = 0, Absolute = 1;
 constexpr int HeaderLarge = 1, ButtonSmall = 0, StyleSecondary = 1, DividerSimple = 0, Horizontal = 0;

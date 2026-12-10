@@ -59,7 +59,7 @@ constexpr Color KralamoureColor{138 / 255.f, 92 / 255.f, 246 / 255.f, 1};
 // opening takes the game's disabled grey (white 15 %), dimmed.
 constexpr float CardAlpha = .3f, PastOpacity = .6f;
 constexpr Color PastColor{1, 1, 1, .15f};
-constexpr int KralamoureIcon = 329;
+constexpr int KralamoureIcon = 333;
 // Geometry (px) of the calendar's UXML and of CalendarCard.SetCardWidthAndPosition:
 // a line 138 high (146 with its margin: gd_events' fixed item height), its
 // banner 80; a one-day card 136 wide, one day every 144 px from the line's

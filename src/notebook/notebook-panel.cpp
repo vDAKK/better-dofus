@@ -21,7 +21,7 @@ constexpr size_t Rows=6;
 // trash, zaap (the travel button of a position's line), copy (the copy button
 // of every line), send (the send button of a message's line), playerStanding,
 // lines, edit, flag (the map pin of a position).
-constexpr int IconPin=225,IconText=305,IconChat=78,IconPlus=230,IconSave=148,IconTrash=316,IconZaap=336,IconCopy=99,IconPlayer=229,IconList=185,IconEdit=124,IconPrevious=44,IconNext=45,IconSend=262,IconChannel=193,IconFlag=145;
+constexpr int IconPin=227,IconText=309,IconChat=78,IconPlus=232,IconSave=148,IconTrash=320,IconZaap=340,IconCopy=99,IconPlayer=231,IconList=187,IconEdit=124,IconPrevious=44,IconNext=45,IconSend=266,IconChannel=195,IconFlag=145;
 // While the panel is open, the notebook file and the map pins are checked
 // every half second (TickNotebookPanel runs at the module's pump, about every
 // 200 ms); CheckNotebookPanel checks at once.

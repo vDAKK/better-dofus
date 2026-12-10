@@ -15,7 +15,7 @@ constexpr const char* Ui = "UnityEngine.UIElementsModule.dll";
 constexpr const char* UiSpace = "UnityEngine.UIElements";
 constexpr const char* Figma = "Core.UILogic.Components.Figma";
 constexpr const char* Key = "itemsearch";
-constexpr int IconMagnifier = 194;
+constexpr int IconMagnifier = 196;
 constexpr size_t MaxRows = 12;
 constexpr uint64_t RefreshMs = 2000;
 struct RowView { Ref line, name, stock; };

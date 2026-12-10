@@ -92,7 +92,7 @@ int main() {
         nativeClick::Install();toolsUi::Install();InstallTreasurePanel();TickTreasurePanel();
         Check(Get(middle).children.empty()&&fetches==0,"Opening settings must not start a panel or query");
         // Its top-bar button, the panel's only shortcut, follows treasureButton (1.16.1), read on the fly.
-        Check(toolsUi::Shortcuts().size()==1&&toolsUi::Shortcuts()[0].key=="treasure"&&toolsUi::Shortcuts()[0].icon==317,"The panel's top-bar button, shown by default");
+        Check(toolsUi::Shortcuts().size()==1&&toolsUi::Shortcuts()[0].key=="treasure"&&toolsUi::Shortcuts()[0].icon==321,"The panel's top-bar button, shown by default");
         owner.settings.treasureButton=false;Check(toolsUi::Shortcuts().empty(),"Unticked, the button leaves the top bar");
         owner.settings.treasureButton=true;Check(toolsUi::Shortcuts().size()==1,"Ticked again, it comes back");
         OpenTreasureOverlay({});TickTreasurePanel();
@@ -109,7 +109,7 @@ int main() {
         Get(inputs[0]).text="-25";Get(inputs[1]).text="-36";Get(inputs[2]).text="epee";
         Click(FindText(window,"Rechercher les indices"));AwaitResult();
         Check(fetches==1,"Exactly one explicit request");
-        auto result=FindText(window,"Épée\n[-24,-36] · 1 carte(s)");Check(!!result&&Get(result).type->name=="ListElementBasic"&&Get(result).enums["set_icon"]==317,"Native result row must show next coordinates with the treasure icon");
+        auto result=FindText(window,"Épée\n[-24,-36] · 1 carte(s)");Check(!!result&&Get(result).type->name=="ListElementBasic"&&Get(result).enums["set_icon"]==321,"Native result row must show next coordinates with the treasure icon");
         Check(FindText(window,"1 indice")!=nullptr,"Result counter");
         Click(result);Check(Get(inputs[0]).text=="-24"&&Get(inputs[1]).text=="-36","Selection prepares next start");
         Check(fetches==1,"Selecting result must not automate the next search");

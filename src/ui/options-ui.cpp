@@ -165,7 +165,7 @@ constexpr const char* ProjectUrl = "https://github.com/vDAKK/better-dofus";
 constexpr const char* ModFolderTitle = "Dossier du mod";
 constexpr const char* ModFolderButton = "Ouvrir";
 // Metamob rows. The key never goes to Settings, a log, a notice or an exception.
-constexpr int IconSave = 148, IconTrash = 316; // FigmaIcons.floppy, trash
+constexpr int IconSave = 148, IconTrash = 320; // FigmaIcons.floppy, trash
 constexpr int KeyMaxLength = 256;
 // DisplayStyle.Flex/None, FlexDirection.Row, Align.Center, WhiteSpace.Normal.
 constexpr int DisplayFlex = 0, DisplayNone = 1, RowDirection = 2, AlignCenter = 2, WrapText = 0;

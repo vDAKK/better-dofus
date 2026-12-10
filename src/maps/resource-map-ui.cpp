@@ -29,7 +29,7 @@ constexpr float CenterSize=40;
 constexpr float MiniTabSize=32;
 constexpr float MiniTabGap=4;
 constexpr float MiniPad=6;
-constexpr int PlayerIcon=228; // FigmaIcons.player
+constexpr int PlayerIcon=230; // FigmaIcons.player
 // Big map « Ressources » mode, made as the game's own Anomalies and Conquête
 // (CartographyMapUI, fhi):
 // - its square is a mode button of ctr_worldmapButtons, right after
@@ -49,7 +49,7 @@ constexpr int PlayerIcon=228; // FigmaIcons.player
 // mode with fjo.bfau(0), the game's own way back to its world map mode (its
 // windows hidden, its world map layers back), where the resource markers
 // belong; a game mode chosen closes ours. Nothing of the game's is restyled.
-constexpr int ResourcesIcon=247; // FigmaIcons.resources
+constexpr int ResourcesIcon=249; // FigmaIcons.resources
 constexpr int SecondaryStyle=1;  // DofusButtonCustom and HeaderWindow ComponentStyleEnum.secondary
 constexpr int WorldMapMode=0;    // fhi+fgq: 0 world map, 1 anomalies, 2 conquest
 constexpr int TipTopLeft=0,TipTopRight=2,TipOut=1; // TooltipPositioning+Location; TooltipManipulatorBehavior.Out

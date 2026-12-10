@@ -247,11 +247,11 @@ void WidgetCases() {
       Check(!SpousePartyWidgetCleanupPending() && Get(f.portrait).items.size() == 3, "Disabled cleanup retries without touching native portrait children"); }
     { WidgetFixture f; f.Show(); auto button = f.button; f.Tick();
       Check(f.button == button && !teleports, "No duplicate UI or automatic teleport");
-      Check(Get(button).numbers["set_mainStyle"] == 2 && Get(button).numbers["set_toggleSize"] == 1 && Get(button).numbers["set_iconValue"] == 304, "Match actual native party button style and teleport icon");
+      Check(Get(button).numbers["set_mainStyle"] == 2 && Get(button).numbers["set_toggleSize"] == 1 && Get(button).numbers["set_iconValue"] == 308, "Match actual native party button style and teleport icon");
       auto oldTip = Get(button).fields["nativeTooltip"];
       Check(Get(oldTip).text.find("12 cases") != std::string::npos, "Native hover tooltip carries distance");
       f.Tick(); Check(Get(button).fields["nativeTooltip"] == oldTip, "Unchanged distance keeps the same hover registration");
-      Check(state.size == 26 && Get(state.heart.get()).numbers["set_icon"] == 166 && Get(state.border.get()).numbers["set_pickingMode"] == 1, "Spouse decoration never steals portrait clicks");
+      Check(state.size == 26 && Get(state.heart.get()).numbers["set_icon"] == 167 && Get(state.border.get()).numbers["set_pickingMode"] == 1, "Spouse decoration never steals portrait clicks");
       Get(f.root).numbers["small"] = 1; MapInfo(200, -5, -6); f.Tick();
       Check(state.size == 14 && Get(Get(button).fields["nativeTooltip"]).text.find("1 case") != std::string::npos && Get(oldTip).numbers["hidden"] == 1, "Moving spouse refresh replaces and closes only the owned tooltip");
       Check(!HandleSpousePartyWidgetToggle(Make("ForeignToggle")), "Foreign group toggles remain native");
@@ -353,7 +353,7 @@ int main() { using namespace fake; try {
       TickSpousePartyMenu(); Check(Rows() == 2, "Disable removes only the owned spouse row");
       f.owner.settings.spouseTeleport = true; f.Open(); f.Click(); Check(teleports == 1, "Re-enable restores explicit menu action"); }
     { Fixture f; f.Open(); Check(originalCalls == 1 && Rows() == 3 && teleports == 0, "Opening menu must only append one item without teleporting");
-      Check(Get(Item()).text == "Se téléporter au conjoint — 12 cases" && Get(Item()).numbers["icon"] == 304, "French distance label and native teleport icon");
+      Check(Get(Item()).text == "Se téléporter au conjoint — 12 cases" && Get(Item()).numbers["icon"] == 308, "French distance label and native teleport icon");
       TickSpousePartyMenu(); Check(teleports == 0, "Tick never triggers travel"); reenter = true; f.Click(); f.Click();
       Check(teleports == 1 && invokedMaker == f.maker, "Explicit click dispatches once, even on reentry"); }
     { Fixture f; MapInfo(200, -5, -7); f.Open(); Check(Get(Item()).text.ends_with("0 case"), "Same coordinates display zero"); }

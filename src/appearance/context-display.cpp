@@ -22,7 +22,7 @@ constexpr const char* MakerNamespace = "Core.UILogic.Components.ContextMenu.Cont
 constexpr const char* Labels[] = {"Normal", "Cr\xC3\xA9" "atures", "Miniatures"};
 // Core.UILogic.Components.Figma.FigmaIcons in the pinned 3.7.11.11 metadata.
 constexpr int DisplayIcon = 136; // eye
-constexpr int AnimationIcon = 226; // play
+constexpr int AnimationIcon = 228; // play
 struct Choice { Ref item, callback; };
 // « Animations »: one native checkbox per toggle, in the options block's order.
 constexpr size_t AnimationToggleCount = AnimationToggleLabels.size();

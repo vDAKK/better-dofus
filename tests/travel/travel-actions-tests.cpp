@@ -306,7 +306,7 @@ void MapTravelTests() {
     for(const char* type:{"CartographyBannerView","CartographyMapView"})run([type](Fixture& f){
         PositionReset(std::string("Zone ")+type);resolvedMaps={83104256,82313729};
         auto owner=f.MapOwner(1,type);auto menu=f.MapMenu(owner);auto& rows=Get(Get(menu).fields["rows"]).items;
-        Check(nativeMenus==1&&rows.size()==3&&Get(rows.back()).text=="Ajouter aux positions"&&Get(rows.back()).numbers["icon"]==225&&!Get(rows.back()).numbers["disabled"],
+        Check(nativeMenus==1&&rows.size()==3&&Get(rows.back()).text=="Ajouter aux positions"&&Get(rows.back()).numbers["icon"]==227&&!Get(rows.back()).numbers["disabled"],
             "The game's own fragment, then « Ajouter aux positions »");
         Check(addedPositions.empty()&&autopilots.empty()&&notices.empty(),"Opening the menu adds and starts nothing");
         auto callback=Get(rows.back()).fields["callback"];auto view=lastView;

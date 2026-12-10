@@ -131,14 +131,14 @@ void Create(Obj hub, Obj display, Obj slot, Obj member, Obj root, Obj portrait) 
     for (auto edge : {"borderLeftWidth", "borderRightWidth", "borderTopWidth", "borderBottomWidth"}) Style(state.border.get(), edge, 2.0f);
     api.Call(portrait, "Add", {state.border.get()});
     state.heart.reset(api.New(iconClass)); Name(state.heart.get(), "better_dofus_spouse_heart");
-    int heart = 166; api.Call(state.heart.get(), "set_icon", {&heart}); api.Call(state.heart.get(), "set_color", {const_cast<float*>(pink.data())});
+    int heart = 167; api.Call(state.heart.get(), "set_icon", {&heart}); api.Call(state.heart.get(), "set_color", {const_cast<float*>(pink.data())});
     // Placed (left and top or bottom) with its size by Refresh: party-slot-layout.hpp.
     Ignore(state.heart.get()); Style(state.heart.get(), "position", 1);
     api.Call(portrait, "Add", {state.heart.get()});
     state.button.reset(api.New(toggleClass)); Name(state.button.get(), "better_dofus_spouse_teleport");
     // Same native secondary component as party auto-follow/join/ready, out of
     // their column on the right edge (a fourth item would overflow it).
-    int icon = 304, style = 2, medium = 1;
+    int icon = 308, style = 2, medium = 1;
     api.Call(state.button.get(), "set_iconValue", {&icon}); api.Call(state.button.get(), "set_mainStyle", {&style});
     api.Call(state.button.get(), "set_toggleSize", {&medium});
     Style(state.button.get(), "position", 1);

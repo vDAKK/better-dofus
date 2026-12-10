@@ -128,7 +128,7 @@ Obj Invoke(Method method,Obj self,std::initializer_list<void*> arguments){
     if(m.name=="get_disabled")return Box(object.disabled);
     if(m.name=="get_enabledInHierarchy")return Box(object.enabled);
     if(m.name=="get_headerWidget")return object.fields.at("header");
-    if(m.name=="set_headerIconRight"){Check(*static_cast<int*>(args[0])==202,"Native ellipsis icon");return nullptr;}
+    if(m.name=="set_headerIconRight"){Check(*static_cast<int*>(args[0])==204,"Native ellipsis icon");return nullptr;}
     if(m.name=="set_showRightButton"){Check(*static_cast<bool*>(args[0]),"Header button shown");return nullptr;}
     if(m.name=="SetHeaderSize"){Check(object.type->name=="Window"||object.type->name.starts_with("SoulWindow"),"Header size goes to a panel window");object.small=*static_cast<bool*>(args[0]);++object.headerSizes;return nullptr;}
     if(m.name=="set_isOn"){object.on=*static_cast<bool*>(args[0]);return nullptr;}
@@ -269,7 +269,7 @@ void ToolButtonFollowsItsOption(){
 }
 void ToolbarUsesRegisteredActions(){
     Fixture f;auto shortcuts=toolsUi::Shortcuts();
-    Check(shortcuts.size()==2&&shortcuts[0].key=="notebook"&&shortcuts[0].title=="Carnet"&&shortcuts[0].icon==225,
+    Check(shortcuts.size()==2&&shortcuts[0].key=="notebook"&&shortcuts[0].title=="Carnet"&&shortcuts[0].icon==227,
         "Toolbar descriptors share the registered menu identity and native icon");
     Check(toolsUi::Toggle("notebook")&&toolsUi::Visible("notebook")&&notebookToggles==1,"Toolbar opens the registered panel");
     refuseNotebook=true;Check(!toolsUi::Toggle("notebook")&&toolsUi::Visible("notebook"),"Toolbar honors dirty-note close refusal");refuseNotebook=false;
@@ -489,9 +489,9 @@ void RestoreClosesSubMenu(){
 int main(){
     try{
         fake::Initialize();
-        toolsUi::Register("notebook","Carnet",225,fake::NotebookVisible,fake::ToggleNotebook,
+        toolsUi::Register("notebook","Carnet",227,fake::NotebookVisible,fake::ToggleNotebook,
             {{{"Version complète","Grande fenêtre."},{"Version compacte","Fenêtre étroite."}},fake::CompactLayout,fake::ChooseCompact});
-        toolsUi::Register("treasure","Chasse au trésor",317,fake::TreasureVisible,fake::ToggleTreasure);
+        toolsUi::Register("treasure","Chasse au trésor",321,fake::TreasureVisible,fake::ToggleTreasure);
         toolsUi::Register("notebook","Ignored duplicate",999,fake::NotebookVisible,fake::ToggleNotebook);
         // A tool whose top-bar button follows an option: no button while it is off,
         // the panel itself still opens (options, menus).

@@ -149,7 +149,7 @@ Obj CreateHook(Obj maker, Method method) {
         Ref asset(api.object_new(api.class_from_type(api.method_get_param(append, 7))));
         Ref color(api.object_new(api.class_from_type(api.method_get_param(append, 10))));
         bool disabled = !next->online, close = true;
-        unsigned delay = 500; int style = 1, icon = 304; // FigmaIcons.teleport
+        unsigned delay = 500; int style = 1, icon = 308; // FigmaIcons.teleport
         Ref rows(api.Call(result, "get_menuItems")); int index = Count(rows.get());
         owned = std::move(next); owned->created = GetTickCount64();
         // Null native action: detached/stale rows cannot dispatch after our owner is released.

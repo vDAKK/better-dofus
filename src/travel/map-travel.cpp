@@ -20,7 +20,7 @@ MenuFn originalMenu{};
 BuildFn originalMiniMapMenu{}, originalBigMapMenu{};
 Method currentWorld{}, resolve{}, append{};
 // FigmaIcons.pin: the owned row of the notebook's positions.
-constexpr int IconPosition=225;
+constexpr int IconPosition=227;
 bool installed=false;
 // « Réglages des cartes au clic droit » (Settings::mapMenuSettings, on by
 // default, read at each right-click): below everything the game puts in the

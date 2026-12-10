@@ -422,7 +422,7 @@ constexpr const char* LayerName = "better_dofus_ocre";
 // on top of the map content).
 constexpr int WaitingLayer = 27;
 // FigmaIcons: archimonster, boss, magnifier.
-constexpr int IconArchimonster = 10, IconBoss = 61, IconMagnifier = 194;
+constexpr int IconArchimonster = 10, IconBoss = 61, IconMagnifier = 196;
 // Work per pump: monsters and zones read, shapes created, removed and checked,
 // rows built and rows written.
 constexpr size_t GoalBudget = 48, ZoneBudget = 24, CreateBudget = 12, RemoveBudget = 32, WatchBudget = 8, RowBudget = 8,

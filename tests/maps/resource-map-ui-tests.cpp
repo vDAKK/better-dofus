@@ -426,7 +426,7 @@ void TabLikeTheGame(){
     auto tab=f.Tab(),window=f.Resources();
     const std::vector<Obj> order{f.worldButton,f.divider,f.anomaly,tab,f.conquest};
     Check(tab&&Get(f.buttons).children==order,"« Ressources » right after « Anomalie » in the game's mode column, the game's squares untouched and in order");
-    Check(Get(tab).type->name=="DofusButtonCustom"&&Get(tab).size==247&&Get(tab).ints.at("mainStyle")==1&&Get(tab).ints.at("enableRichText")==0,
+    Check(Get(tab).type->name=="DofusButtonCustom"&&Get(tab).size==249&&Get(tab).ints.at("mainStyle")==1&&Get(tab).ints.at("enableRichText")==0,
         "The game's mode square: secondary style, the game's « resources » icon, no rich text");
     Check(Get(tab).styles.at("marginBottom")==4&&Get(tab).units.at("marginBottom")==0&&Get(tab).text.empty()&&!Get(tab).fields["tooltip"],
         "4 px above the next square, as btn_anomaly; no caption and no unused VisualElement tooltip");
@@ -613,8 +613,8 @@ Obj FindUnder(Obj root,const char* type,const char* text=nullptr){
     return nullptr;
 }
 Obj MiniDrawer(){for(auto child:Get(miniRoot).children)if(Get(child).owned&&Get(child).type->name=="VisualElement"&&FindUnder(child,"ScrollView"))return child;return nullptr;}
-Obj MiniCenter(){for(auto child:Get(miniRoot).children)if(Get(child).owned&&Get(child).type->name=="VisualElement"){auto b=FindUnder(child,"DofusButtonCustom");if(b&&Get(b).size==228)return child;}return nullptr;}
-Obj MiniToggle(){for(auto child:Get(miniRoot).children)if(Get(child).owned&&Get(child).type->name=="VisualElement"){auto b=FindUnder(child,"DofusButtonCustom");if(b&&Get(b).size==247)return child;}return nullptr;}
+Obj MiniCenter(){for(auto child:Get(miniRoot).children)if(Get(child).owned&&Get(child).type->name=="VisualElement"){auto b=FindUnder(child,"DofusButtonCustom");if(b&&Get(b).size==230)return child;}return nullptr;}
+Obj MiniToggle(){for(auto child:Get(miniRoot).children)if(Get(child).owned&&Get(child).type->name=="VisualElement"){auto b=FindUnder(child,"DofusButtonCustom");if(b&&Get(b).size==249)return child;}return nullptr;}
 void ClickCenter(Obj center){auto button=FindUnder(center,"DofusButtonCustom");Check(button&&nativeClick::handler&&nativeClick::handler(button),"The native button click reaches the mini-map center handler");}
 void ClickToggle(Obj toggle){auto button=FindUnder(toggle,"DofusButtonCustom");Check(button&&nativeClick::handler&&nativeClick::handler(button),"The native button click reaches the mini-map resources toggle handler");}
 void CheckPickable(Obj element){Check(Get(element).notifications==0,"Native button subtree stays pickable for hover, cursor and tooltip");for(auto child:Get(element).children)CheckPickable(child);}
@@ -640,8 +640,8 @@ void MiniMapSelectionAndLifetime(){
     Check(Get(center).text.empty()&&!Get(center).fields["m_rightLabel"],"Center button shows no caption");
     auto nativeButton=FindUnder(center,"DofusButtonCustom");
     auto resButton=FindUnder(toggle,"DofusButtonCustom");
-    Check(nativeButton&&Get(nativeButton).owned&&Get(nativeButton).size==228,"Center uses the native button component with the full map's player icon");
-    Check(resButton&&Get(resButton).owned&&Get(resButton).size==247,"Resources toggle uses the official Ankama resources icon");
+    Check(nativeButton&&Get(nativeButton).owned&&Get(nativeButton).size==230,"Center uses the native button component with the full map's player icon");
+    Check(resButton&&Get(resButton).owned&&Get(resButton).size==249,"Resources toggle uses the official Ankama resources icon");
     CheckPickable(nativeButton);
     CheckPickable(resButton);
     Check(Get(nativeButton).fields["tooltip"]&&Get(Get(nativeButton).fields["tooltip"]).text=="Recentrer la mini-carte sur mon personnage","Native button carries the hover tooltip");

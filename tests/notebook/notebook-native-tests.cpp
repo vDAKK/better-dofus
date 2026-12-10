@@ -345,7 +345,7 @@ void RowMenuTests(){
         rowEntry=Position(5,-8,42,2,"Mon zaap");
         auto menu=Event();Check(populate(manipulator,menu.event)&&rowAsked==row,"The row's own menu asks the panel for its position");
         auto items=Items(menu);
-        Check(items.size()==3&&Get(items[0]).text=="Mon zaap [-8,42]"&&Get(items[1]).text=="Voyager"&&Get(items[2]).text=="Afficher sur la carte"&&Get(items[1]).icon==336&&Get(items[2]).icon==145&&!stoppedEvents,
+        Check(items.size()==3&&Get(items[0]).text=="Mon zaap [-8,42]"&&Get(items[1]).text=="Voyager"&&Get(items[2]).text=="Afficher sur la carte"&&Get(items[1]).icon==340&&Get(items[2]).icon==145&&!stoppedEvents,
             "Its title, then Voyager and Afficher sur la carte; the menu is shown");
         Check(Click(items[2])&&added.size()==1&&notebook::PinShown(rowEntry),"Afficher sur la carte places the game's flag");
         Check(done.size()==1&&done[0].first==5&&done[0].second=="Repère placé sur la carte en [-8,42] : grande carte et mini-carte."&&closedMenus==1,"The panel is told and the menu closes");

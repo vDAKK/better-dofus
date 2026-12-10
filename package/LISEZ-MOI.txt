@@ -10,9 +10,16 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.8.2.5 — VERSION 2.19.0
+BETTER DOFUS — Dofus Unity 3.8.2.5 — VERSION 2.19.1
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.19.1 : ICÔNES ET CIBLAGE DES MONSTRES
+- Icônes : Dofus 3.8 a ajouté quatre icônes au milieu de sa liste, ce qui décalait
+  la plupart des icônes du mod (zaap, carnet, chasse au trésor, poubelle, fenêtre
+  des statistiques, succès…). Elles sont de nouveau les bonnes.
+- Monstres ciblés : la fonction se désactivait au démarrage sur Dofus 3.8 (une
+  méthode du jeu mal retrouvée). Elle fonctionne de nouveau.
 
 VERSION 2.19.0 : DOFUS 3.8.2.5, TRAJETS PAR L’AUTOPILOTE DU JEU
 - Le mod suit la mise à jour de Dofus du 9 décembre 2026 (3.8.2.5). Il reste lié à

@@ -25,7 +25,7 @@ Klass manipulatorClass{};
 Method manipulatorCtor{}, addManipulator{}, removeManipulator{}, menuOf{}, appendTitle{}, appendItem{}, itemCallback{}, stopPropagation{};
 bool rowMenusReady = false;
 // FigmaIcons of the row menu: zaap (travel), flag (show the pin), eyeSlashed (hide it).
-constexpr int IconTravel = 336, IconShow = 145, IconHide = 137;
+constexpr int IconTravel = 340, IconShow = 145, IconHide = 137;
 // System.ReadOnlySpan<char>: a managed char pointer and a length, passed by value.
 struct CharSpan { const wchar_t* data; int32_t length; };
 void Ready() {

@@ -208,7 +208,7 @@ Obj Invoke(Method method, Obj self, std::initializer_list<void*> arguments) {
         Get(obj.fields.at("menuItems")).children.push_back(item); return nullptr;
     }
     if (m.name == "RemoveMenu") { Check(!*static_cast<bool*>(args[0]), "The menu closes at once"); Detach(self); ++closedMenus; return nullptr; }
-    if (m.name == "set_headerIconRight") { Check(*static_cast<int*>(args[0]) == 202, "The header's ⋯ (moreActions)"); obj.enums[m.name] = 202; return nullptr; }
+    if (m.name == "set_headerIconRight") { Check(*static_cast<int*>(args[0]) == 204, "The header's ⋯ (moreActions)"); obj.enums[m.name] = 204; return nullptr; }
     if (m.name == "set_showRightButton") { obj.enums[m.name] = *static_cast<bool*>(args[0]) ? 1 : 0; return nullptr; }
     // The native window.
     if (m.name == "get_headerWidget") return obj.fields.at("header");
@@ -607,7 +607,7 @@ void OpensAsANativeWindow() {
         "Resizable like the game's windows");
     Check(window.lengths.at("width") == 900 && window.lengths.at("minWidth") == 560 && window.lengths.at("minHeight") == 360 && window.enums.at("position") == 1,
         "As wide as three columns, never under two");
-    Check(Get(latestWindow).enums.at("set_headerIconRight") == 202 && Get(Get(Header()).fields.at("rightButton")).fields["manipulator"] != nullptr,
+    Check(Get(latestWindow).enums.at("set_headerIconRight") == 204 && Get(Get(Header()).fields.at("rightButton")).fields["manipulator"] != nullptr,
         "The header's ⋯ opens the tools' menu");
     Check(window.enums.at("SetHeaderSize") == 0, "« Réduire les titres des modules » off: the full header");
     Check(std::find(logs.begin(), logs.end(), "STATS_WINDOW_OPEN native=true") != logs.end(), "Logged once open");
@@ -624,7 +624,7 @@ void OpensAsANativeWindow() {
         "Whose statistics, since when (never rich text)");
     // The sections: the game's section headers, three columns in reading order.
     const char* titles[] = {"Temps et déplacements", "Progression", "Kamas", "Récolte et artisanat", "Combats", "Sorts et éléments", "Téléportations"};
-    const int icons[] = {172, 134, 180, 179, 103, 284, 336};
+    const int icons[] = {173, 134, 181, 180, 103, 288, 340};
     Check(All(Body(), "SectionHeader").size() == 7, "Seven native sections");
     for (size_t index = 0; index < stats::PartCount; ++index) {
         const auto section = Section(titles[index]);
@@ -655,7 +655,7 @@ void OpensAsANativeWindow() {
         "Spot checks: the figures, the names, a rank not cast yet hidden");
     // The reset, at the bottom.
     const auto& reset = Get(ResetButton());
-    Check(reset.text == "Réinitialiser" && reset.enums.at("set_icon") == 249 && reset.enums.at("set_mainStyle") == 1 &&
+    Check(reset.text == "Réinitialiser" && reset.enums.at("set_icon") == 251 && reset.enums.at("set_mainStyle") == 1 &&
         reset.tooltip.find("Confirmer dans les 10 secondes") != std::string::npos && Footer() == "Réinitialiser les statistiques de ce personnage",
         "Réinitialiser, with the game's reset icon, says what it would erase");
 }
@@ -742,7 +742,7 @@ void ResetAsksFirst() {
     const auto caption = [] { return Get(ResetButton()).text; };
     const auto icon = [] { return Get(ResetButton()).enums.at("set_icon"); };
     Click(ResetButton());
-    Check(Footer() == question && caption() == "Confirmer" && icon() == 316 && Get(ResetButton()).enums.at("set_status") == 1 && statsFake.clears.empty(),
+    Check(Footer() == question && caption() == "Confirmer" && icon() == 320 && Get(ResetButton()).enums.at("set_status") == 1 && statsFake.clears.empty(),
         "The first click asks, naming the character; Confirmer with the trash, negative");
     Click(ResetButton()); Wait(999); Click(ResetButton());
     Check(Footer() == question && statsFake.clears.empty(), "Clicks within the second after the question erase nothing");
@@ -750,7 +750,7 @@ void ResetAsksFirst() {
     const auto reads = statsFake.shown;
     Click(ResetButton());
     Check(statsFake.clears == std::vector<bool>{false} && Footer() == "Statistiques d’Altansar effacées." && caption() == "Réinitialiser" &&
-        icon() == 249 && Get(ResetButton()).enums.at("set_status") == 0 && statsFake.shown == reads + 1, "Confirmer erases this character's, says so and shows at once");
+        icon() == 251 && Get(ResetButton()).enums.at("set_status") == 0 && statsFake.shown == reads + 1, "Confirmer erases this character's, says so and shows at once");
     Wait(5999); Tick();
     Check(Footer() == "Statistiques d’Altansar effacées.", "The outcome stays six seconds");
     Wait(1); Tick();

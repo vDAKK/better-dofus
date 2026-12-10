@@ -101,7 +101,7 @@ constexpr int KeyRightControl = 305, KeyLeftControl = 306, KeyRightAlt = 307, Ke
 Method keyHeld = nullptr;
 bool ctrlHeld = false, altHeld = false;
 constexpr int AlignLeft = 3, AlignStart = 1; // TextAnchor.MiddleLeft, Align.FlexStart.
-constexpr int IconTick = 307, IconTrophy = 300, IconExclamation = 130; // FigmaIcons: tick, success, exclamationMark.
+constexpr int IconTick = 311, IconTrophy = 304, IconExclamation = 130; // FigmaIcons: tick, success, exclamationMark.
 using AnswerFn = void (*)(Obj, Obj, Method);
 // ffb's five copies of the achievement details' handler (miv): the build's obfuscation
 // keeps them apart, and which ones the game subscribes is not visible in the files.

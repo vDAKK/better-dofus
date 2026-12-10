@@ -24,8 +24,8 @@ constexpr const char* Title = "Statistiques";
 // experience, kamas, job (récolte et artisanat), crossedSwords, spell, zaap
 // (téléportations); the reset's: reset, then trash for Confirmer, as the
 // options' reset in 1.15.0.
-constexpr int IconChart = 77, IconReset = 249, IconTrash = 316;
-constexpr int PartIcons[stats::PartCount] = {172, 134, 180, 179, 103, 284, 336};
+constexpr int IconChart = 77, IconReset = 251, IconTrash = 320;
+constexpr int PartIcons[stats::PartCount] = {173, 134, 181, 180, 103, 288, 340};
 // Enums of the pinned snapshot: DisplayStyle, FlexDirection.Row, Align.FlexStart
 // and Center, Justify.FlexEnd, Wrap.Wrap, WhiteSpace.Normal, Position.Absolute,
 // TextAnchor.MiddleRight; HeaderWidget.ComponentSizeEnum.large, DofusTab.TabSize.medium

@@ -649,7 +649,7 @@ void Entry() {
     const auto item = Find(row, "ctr_calendarFilterItem"), checkbox = Find(row, "chbx_filterName"), drag = Find(row, "tx_drag"),
         square = Find(row, "colorSquare");
     Check(item && Parent(item) == row && checkbox == state.checkbox.get(), "The game's filter template");
-    Check(Get(checkbox).rightText == "Kralamoure" && Get(checkbox).iconValue == 329 && Get(checkbox).value, "Kralamoure, its icon, checked");
+    Check(Get(checkbox).rightText == "Kralamoure" && Get(checkbox).iconValue == 333 && Get(checkbox).value, "Kralamoure, its icon, checked");
     Check(EnumStyle(drag, "display") == 1 && !Styled(item, "display"), "No reordering handle, as the game's entries");
     Check(Get(square).color == "8A5CF6" && !Get(square).selectable, "Its colour, without the colour picker");
     Check(Get(checkbox).cursor && Get(enterMap).keys.contains(checkbox) && !Get(square).cursor && !Get(enterMap).keys.contains(square),
@@ -666,7 +666,7 @@ void Loads() {
         "One line, never shrunk");
     const auto& line = state.lines[0];
     Check(Parent(line.root.get()) == block && Find(line.root.get(), "calendarLine") == line.line.get(), "The game's line template");
-    Check(Near(ColorStyle(line.border.get(), "unityBackgroundImageTintColor"), Violet) && Get(line.icon.get()).icon == 329 &&
+    Check(Near(ColorStyle(line.border.get(), "unityBackgroundImageTintColor"), Violet) && Get(line.icon.get()).icon == 333 &&
         Get(line.banner.get()).visible, "Banner tinted with the Kralamoure colour, with its icon");
     Check(Pixels(line.line.get(), "height") == 80, "A line of a status: as high as its banner");
     const auto status = state.status.get();
@@ -688,7 +688,7 @@ void CheckCard(const Card* card, size_t line, size_t day, const std::string& sta
     Check(Get(inner).classes == std::set<std::string>{"calendarCard", "small", "start"}, "Small, starting that day, not the template's almanax");
     Check(Title(card) == "Ouverture Kralamoure" && Start(card) == start && End(card) == end && !Get(PartOf(card, "lbl_title")).rich &&
         !Get(PartOf(card, "lbl_start")).rich && !Get(PartOf(card, "lbl_end")).rich, "Card texts: " + start);
-    Check(Get(PartOf(card, "tx_icon")).icon == 329, "Kralamoure icon");
+    Check(Get(PartOf(card, "tx_icon")).icon == 333, "Kralamoure icon");
     Check(Near(ColorStyle(PartOf(card, "colorLine"), "backgroundColor"), past ? Grey : Violet) &&
         Near(ColorStyle(inner, "backgroundColor"), past ? Grey : VioletCard), "Card colours");
     Check(past ? FloatStyle(root, "opacity") == .6f : !Styled(root, "opacity"), "Past openings dimmed");

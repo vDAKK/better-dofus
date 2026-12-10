@@ -379,7 +379,7 @@ void Create(Obj root, int x, int y) {
     state.compositor.reset(module->compositor.get());
     state.contextService.reset(module->FindService("fsc"));
     if (!state.contextService.get()) throw std::runtime_error("Soul panel context menu service unavailable");
-    int more = 202; // Native three-dot icon, FigmaIcons.moreActions.
+    int more = 204; // Native three-dot icon, FigmaIcons.moreActions.
     api.Call(state.window.get(), "set_headerIconRight", {&more});
     api.Call(state.header.get(), "set_showRightButton", {&yes});
     state.menuButton.reset(api.Field(state.header.get(), "rightButton"));

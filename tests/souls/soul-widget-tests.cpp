@@ -106,7 +106,7 @@ Obj Api::Field(Obj o,const char* n)const{return fake::Get(o).fields[n];}
 }
 namespace toolsUi {
 // The tools whose top-bar button is on (an option can switch one off).
-std::vector<Shortcut> tools{{"treasure","Chasse au trésor · DofusDB",317},{"notebook","Carnet personnel",225}};
+std::vector<Shortcut> tools{{"treasure","Chasse au trésor · DofusDB",321},{"notebook","Carnet personnel",227}};
 std::vector<Shortcut> Shortcuts(){return tools;}
 bool Visible(const char* key){return std::string(key)=="notebook"?fake::notebook:fake::treasure;}
 bool Toggle(const char* key){
@@ -132,7 +132,7 @@ int main(){using namespace fake;try{Init();InstallSoulWidget();{
     Check(!Get(b).fields.contains("set_tooltip"),"Do not rely on unused Unity tooltip property");
     auto treasureButton=Get(root).children[2],noteButton=Get(root).children[3];
     for(auto c:{treasureButton,noteButton})Check(Get(c).dimensions["width"]==36&&Get(c).floatValue==0,"Tool buttons match native size without shrinking");
-    Check(Get(treasureButton).ints["set_iconValue"]==317&&Get(noteButton).ints["set_iconValue"]==225&&
+    Check(Get(treasureButton).ints["set_iconValue"]==321&&Get(noteButton).ints["set_iconValue"]==227&&
         Get(TooltipFor(noteButton)).text.find("Carnet personnel")!=std::string::npos,"Registered native tool icons and tooltip captions");
     toggle(noteButton,nullptr);Check(notebook&&!treasure&&Get(noteButton).ints["isOn"]&&changes==0,"Notebook toggles without changing soul preference");
     refuseNotebook=true;toggle(noteButton,nullptr);Check(notebook&&Get(noteButton).ints["isOn"]&&toolToggles==1,"Dirty notebook close refusal preserves selected button");
@@ -159,10 +159,10 @@ int main(){using namespace fake;try{Init();InstallSoulWidget();{
     {   // A tool's button switched off in the options leaves the bar at the next
         // refresh; switched back on, it returns in its place.
         auto notebookTool=toolsUi::tools.back();toolsUi::tools.pop_back();TickSoulWidget();
-        Check(Get(root).children.size()==5&&Get(Get(root).children[2]).ints["set_iconValue"]==317&&Get(root).children[3]==menuToggle,
+        Check(Get(root).children.size()==5&&Get(Get(root).children[2]).ints["set_iconValue"]==321&&Get(root).children[3]==menuToggle,
             "A tool button switched off leaves the bar, the others keep their place");
         toolsUi::tools.push_back(notebookTool);TickSoulWidget();
-        Check(Get(root).children.size()==6&&Get(Get(root).children[3]).ints["set_iconValue"]==225&&Get(root).children[4]==menuToggle,
+        Check(Get(root).children.size()==6&&Get(Get(root).children[3]).ints["set_iconValue"]==227&&Get(root).children[4]==menuToggle,
             "Switched back on, the button returns beside the others");
         auto stale=Get(root).children[3];toolsUi::tools.pop_back();const int before=toolToggles;toggle(stale,nullptr);
         Check(toolToggles==before,"A button switched off but not yet removed opens nothing");
@@ -177,8 +177,8 @@ int main(){using namespace fake;try{Init();InstallSoulWidget();{
         owner.settings.soulButton=false;toggle(soul,nullptr);
         Check(changes==settingChanges&&owner.settings.soulReminder==reminder&&foreign==natives,"Capture d’âme switched off but not yet removed toggles nothing");
         int adds=tooltipAdds;TickSoulWidget();
-        Check(Get(root).children.size()==5&&Get(root).children[0]==nativeToggle&&Get(Get(root).children[1]).ints["set_iconValue"]==317&&
-            Get(Get(root).children[2]).ints["set_iconValue"]==225&&Get(root).children[3]==menuToggle&&Get(root).children[4]==nativeItem,
+        Check(Get(root).children.size()==5&&Get(root).children[0]==nativeToggle&&Get(Get(root).children[1]).ints["set_iconValue"]==321&&
+            Get(Get(root).children[2]).ints["set_iconValue"]==227&&Get(root).children[3]==menuToggle&&Get(root).children[4]==nativeItem,
             "Capture d’âme hidden: the tool buttons keep their order right before Menu");
         Check(tooltipAdds==adds+2&&!Get(soul).fields["parent"]&&owner.settings.soulReminder==reminder&&changes==settingChanges,
             "The bar is rebuilt without Capture d’âme; the alert stays as it is");
