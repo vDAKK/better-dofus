@@ -400,9 +400,9 @@ void InstallMapTravel() {
         return api.FindVerified(api.Class("Core.dll","",type),name,argc,rva);
     };
     currentWorld=verify("fkb","bfhq",0,0x6654F0);
-    resolve=verify("eue","zym",3,0x1929560);
-    append=api.FindVerified(api.Class("Core.dll","Core.UILogic.Components.ContextMenu","DofusContextualMenu"),"AppendDefaultItem",13,0x1744C70);
-    AddHook(verify("fkb","bfkp",3,0x1C63E90),0x1C63E90,reinterpret_cast<void*>(&MenuHook),reinterpret_cast<void**>(&originalMenu));
+    resolve=verify("eue","zym",3,0x192C4D0);
+    append=api.FindVerified(api.Class("Core.dll","Core.UILogic.Components.ContextMenu","DofusContextualMenu"),"AppendDefaultItem",13,0x173EBC0);
+    AddHook(verify("fkb","bfkp",3,0x1C6C760),0x1C6C760,reinterpret_cast<void*>(&MenuHook),reinterpret_cast<void**>(&originalMenu));
     installed=true;
     // « Réglages des cartes au clic droit »: both maps' menu builders, the two
     // views (exact classes, as map-info checks them) and the native rows that
@@ -420,17 +420,17 @@ void InstallMapTravel() {
         itemViewClass=api.NestedClass(item,"ContextMenuItemView");
         callbackClass=api.NestedClass(item,"ClickCallbackHandler");
         const auto root=api.NestedClass(menuClass,"DofusContextualMenuRoot");
-        api.FindVerified(menuClass,".ctor",0,0x1746CD0);
-        appendSeparator=api.FindVerified(menuClass,"AppendSeparator",0,0x17456B0);
-        appendCheckbox=api.FindVerified(menuClass,"AppendCheckboxItem",9,0x17443E0);
-        appendRadio=api.FindVerified(menuClass,"AppendRadioButtonItem",12,0x17452A0);
-        appendSubMenu=api.FindVerified(menuClass,"AppendSubMenu",6,0x1745CE0);
-        setItemOn=api.FindVerified(item,"set_isOn",1,0x11FC200);
-        setViewOn=api.FindVerified(itemViewClass,"set_isOn",1,0x1732EC0);
-        childViews=api.FindVerified(root,"GetChildItemsInMenu",0,0x173F8E0);
-        AddHook(api.FindVerified(miniMapView,"beul",1,0x1C020D0),0x1C020D0,
+        api.FindVerified(menuClass,".ctor",0,0x1740C20);
+        appendSeparator=api.FindVerified(menuClass,"AppendSeparator",0,0x173F600);
+        appendCheckbox=api.FindVerified(menuClass,"AppendCheckboxItem",9,0x173E330);
+        appendRadio=api.FindVerified(menuClass,"AppendRadioButtonItem",12,0x173F1F0);
+        appendSubMenu=api.FindVerified(menuClass,"AppendSubMenu",6,0x173FC30);
+        setItemOn=api.FindVerified(item,"set_isOn",1,0x11F57A0);
+        setViewOn=api.FindVerified(itemViewClass,"set_isOn",1,0x172CE10);
+        childViews=api.FindVerified(root,"GetChildItemsInMenu",0,0x1739830);
+        AddHook(api.FindVerified(miniMapView,"beul",1,0x1C08C80),0x1C08C80,
             reinterpret_cast<void*>(&MiniMapMenuHook),reinterpret_cast<void**>(&originalMiniMapMenu));
-        AddHook(verify("fkb","beul",1,0x1C59070),0x1C59070,reinterpret_cast<void*>(&BigMapMenuHook),reinterpret_cast<void**>(&originalBigMapMenu));
+        AddHook(verify("fkb","beul",1,0x1C619E0),0x1C619E0,reinterpret_cast<void*>(&BigMapMenuHook),reinterpret_cast<void**>(&originalBigMapMenu));
         settingsInstalled=true;
     } catch (const std::exception& e) { Log(std::string("MAP_MENU_SETTINGS_UNAVAILABLE ")+e.what()); }
 }

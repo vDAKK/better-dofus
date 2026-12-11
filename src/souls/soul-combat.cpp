@@ -87,27 +87,27 @@ CombatSnapshot Snapshot(CombatState status, int level = 0) {
 
 void InstallCombat() {
     if (state.installed) return;
-    methods.inCombat = Verified("Core.dll", "", "fzl", "bgqu", 0, 0x716A80);
-    methods.information = Verified("Core.dll", "", "fzl", "bgqx", 0, 0x11F72F0);
-    methods.phase = Verified("Core.dll", "", "fzs", "bipx", 0, 0x93EA40);
-    methods.flags = Verified("Core.dll", "", "fzs", "bipv", 0, 0x93EA20);
-    methods.fightType = Verified("Core.dll", "", "fzs", "bipz", 0, 0x72C010);
-    methods.localId = Verified("Core.dll", "", "eue", "zta", 0, 0x1926D90);
-    methods.findEntity = Verified("Core.dll", "", "exu", "bbcq", 2, 0x19C0F70);
-    methods.entities = Verified("Core.dll", "", "exu", "bbcp", 0, 0x19C0EE0);
+    methods.inCombat = Verified("Core.dll", "", "fzl", "bgqu", 0, 0x719C80);
+    methods.information = Verified("Core.dll", "", "fzl", "bgqx", 0, 0x11F0890);
+    methods.phase = Verified("Core.dll", "", "fzs", "bipx", 0, 0x937720);
+    methods.flags = Verified("Core.dll", "", "fzs", "bipv", 0, 0x937700);
+    methods.fightType = Verified("Core.dll", "", "fzs", "bipz", 0, 0x72F210);
+    methods.localId = Verified("Core.dll", "", "eue", "zta", 0, 0x1929C10);
+    methods.findEntity = Verified("Core.dll", "", "exu", "bbcq", 2, 0x19D0680);
+    methods.entities = Verified("Core.dll", "", "exu", "bbcp", 0, 0x19D05F0);
     constexpr const char* ns = "Core.Services.Entities.EntityInformationServices";
-    methods.flagsTest = Verified("Core.dll", ns, "EntityInfo", "bazw", 1, 0x19BBCB0);
-    methods.teamTryGet = Verified("Core.dll", ns, "EntityInfo", "bbac", 2, 0x19BBF20);
-    methods.boolGet = Verified("Core.dll", ns, "EntityInfo", "bbai", 1, 0x19BC170);
-    methods.intTryGet = Verified("Core.dll", ns, "EntityInfo", "bbaw", 2, 0x19BC6F0);
+    methods.flagsTest = Verified("Core.dll", ns, "EntityInfo", "bazw", 1, 0x19CBB00);
+    methods.teamTryGet = Verified("Core.dll", ns, "EntityInfo", "bbac", 2, 0x19CBD70);
+    methods.boolGet = Verified("Core.dll", ns, "EntityInfo", "bbai", 1, 0x19CBFC0);
+    methods.intTryGet = Verified("Core.dll", ns, "EntityInfo", "bbaw", 2, 0x19CC540);
     constexpr const char* data = "Ankama.Dofus.Core.DataCenter.dll";
     methods.monsters.Install();
-    methods.currentMap = Verified("Core.dll", "", "eue", "zux", 0, 0x75B4F0);
+    methods.currentMap = Verified("Core.dll", "", "eue", "zux", 0, 0x73E870);
     constexpr const char* worldNs = "Core.DataCenter.Metadata.World";
     methods.mapId = Verified(data, worldNs, "WorldPoint", "get_mapId", 0, 0x6702A0);
-    methods.mapById = Verified(data, worldNs, "MapInformationData", "GetMapInformationById", 1, 0x7ACDD0);
-    methods.mapCaptureAllowed = Verified(data, worldNs, "MapInformationData", "get_allowSoulCapture", 0, 0x7ACF30);
-    AddHook(api.Find(api.Class("Core.dll", "", "fzs"), "biql", 0), 0x1E97C70,
+    methods.mapById = Verified(data, worldNs, "MapInformationData", "GetMapInformationById", 1, 0x7A5A40);
+    methods.mapCaptureAllowed = Verified(data, worldNs, "MapInformationData", "get_allowSoulCapture", 0, 0x7A5BA0);
+    AddHook(api.Find(api.Class("Core.dll", "", "fzs"), "biql", 0), 0x1EA2AA0,
         reinterpret_cast<void*>(PhaseHook), reinterpret_cast<void**>(&originalPhase));
     state.installed = true;
 }

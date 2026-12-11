@@ -122,12 +122,12 @@ Method Api::Find(Klass klass, const char* name, int argc) const {
 void* Api::Native(Method method, uintptr_t rva) const {
     const auto& m = *static_cast<const fake::MethodInfo*>(method);
     static const std::map<std::string, std::pair<uintptr_t, int>> expected{
-        {"fzl.bgqu", {0x716A80, 0}}, {"fzl.bgqx", {0x11F72F0, 0}},
-        {"fzs.bipx", {0x93EA40, 0}}, {"fzs.bipv", {0x93EA20, 0}},
-        {"eue.zta", {0x1926D90, 0}}, {"exu.bbcq", {0x19C0F70, 2}},
-        {"EntityInfo.bazw", {0x19BBCB0, 1}}, {"EntityInfo.bbai", {0x19BC170, 1}},
-        {"EntityInfo.bbac", {0x19BBF20, 2}}, {"edo.wcj", {0x27E9130, 0}},
-        {"FightState.wib", {0x27FC050, 2}}
+        {"fzl.bgqu", {0x719C80, 0}}, {"fzl.bgqx", {0x11F0890, 0}},
+        {"fzs.bipx", {0x937720, 0}}, {"fzs.bipv", {0x937700, 0}},
+        {"eue.zta", {0x1929C10, 0}}, {"exu.bbcq", {0x19D0680, 2}},
+        {"EntityInfo.bazw", {0x19CBB00, 1}}, {"EntityInfo.bbai", {0x19CBFC0, 1}},
+        {"EntityInfo.bbac", {0x19CBD70, 2}}, {"edo.wcj", {0x27B6680, 0}},
+        {"FightState.wib", {0x27BC4C0, 2}}
     };
     auto it = expected.find(m.klass->name + "." + m.name);
     fake::Check(it != expected.end() && it->second.first == rva && it->second.second == m.argc,

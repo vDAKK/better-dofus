@@ -30,7 +30,7 @@ struct Object {
 };
 struct MethodInfo { std::string name; uintptr_t rva; };
 struct NativeFailure {};
-MethodInfo start{"rtk", 0x26AF2F0}, advance{"rum", 0x26B0260}, next{"ruh", 0x26AFAA0},
+MethodInfo start{"rtk", 0x267D820}, advance{"rum", 0x267E9F0}, next{"ruh", 0x267DFD0},
     lookup{"TryGetValue", 0};
 std::map<std::string, Type> classes;
 std::vector<std::unique_ptr<Object>> objects;
@@ -174,7 +174,7 @@ void* Api::Native(Method method, uintptr_t rva) const {
     Check(rva == next.rva, "Unexpected native target"); return reinterpret_cast<void*>(Next);
 }
 void* Api::NativeAt(uintptr_t rva) const {
-    fake::Check(rva == 0x26A77D0, "Unexpected native clock RVA");
+    fake::Check(rva == 0x26783C0, "Unexpected native clock RVA");
     return reinterpret_cast<void*>(fake::Clock);
 }
 Obj Api::Invoke(Method method, Obj self, std::initializer_list<void*> args) const {
@@ -197,10 +197,10 @@ bool DeferInstantMovement(std::function<void()> finish) {
     return true;
 }
 void AddNativeHook(uintptr_t rva, void* replacement, void** original) {
-    if (rva == 0x26AF2F0) {
+    if (rva == 0x267D820) {
         fake::hook = reinterpret_cast<fake::StartFn>(replacement); *original = reinterpret_cast<void*>(fake::Original);
     } else {
-        fake::Check(rva == 0x26AFAA0, "Unexpected jump hook target");
+        fake::Check(rva == 0x267DFD0, "Unexpected jump hook target");
         fake::nextHook = reinterpret_cast<fake::NextFn>(replacement); *original = reinterpret_cast<void*>(fake::Next);
     }
 }

@@ -176,9 +176,9 @@ Method Api::FindVerified(Klass klass, const char* name, int argc, uintptr_t rva)
     auto& type = *static_cast<fake::Class*>(klass);
     const auto key = type.name + "." + name;
     static const std::map<std::string, std::pair<int, uintptr_t>> expected{
-        {"eue.zta", {0, 0x1926D90}}, {"me.nfg", {0, 0xF301A0}}, {"me.nfh", {0, 0x8A19A0}}, {"me.nfu", {0, 0x2B09BF0}},
-        {"me.nfq", {0, 0x2B09B80}}, {"MonsterData.GetById", {1, 0x7CFC60}}, {"MonsterData.get_isBoss", {0, 0x7ACF90}},
-        {"MonsterData.get_isMiniBoss", {0, 0x7ACF80}}, {"MonsterData.get_name", {0, 0x7CFFE0}}};
+        {"eue.zta", {0, 0x1929C10}}, {"me.nfg", {0, 0xF29740}}, {"me.nfh", {0, 0x89A680}}, {"me.nfu", {0, 0x29A4AF0}},
+        {"me.nfq", {0, 0x29A4A80}}, {"MonsterData.GetById", {1, 0x7C88D0}}, {"MonsterData.get_isBoss", {0, 0x7A5C00}},
+        {"MonsterData.get_isMiniBoss", {0, 0x7A5BF0}}, {"MonsterData.get_name", {0, 0x7C8C50}}};
     if (key == fake::fail) throw std::runtime_error("Verified method unavailable");
     const auto found = expected.find(key);
     fake::Check(found != expected.end() && found->second == std::pair(argc, rva), "Capture native outside the pinned contract");
@@ -297,7 +297,7 @@ void InstallContract() {
     Check(layouts == std::set<std::string>{"eze.dtdp", "fzl.<dxxl>k__BackingField", "gby.dyov", "gbs.dymv", "gbx.dynx", "gbx.dynz",
         "gbx.dyoc", "gbz.dypa", "eue.drvh", "z.ddgk", "ItemData.possibleEffects", "EffectInstanceData.actionId", "EffectInstanceInteger.value"},
         "Every field read by name has its pinned offset checked");
-    Check(guarded == std::set<uintptr_t>{0x1926D90, 0xF301A0, 0x8A19A0, 0x2B09BF0, 0x2B09B80, 0x7CFC60, 0x7ACF90, 0x7ACF80, 0x7CFFE0},
+    Check(guarded == std::set<uintptr_t>{0x1929C10, 0xF29740, 0x89A680, 0x29A4AF0, 0x29A4A80, 0x7C88D0, 0x7A5C00, 0x7A5BF0, 0x7C8C50},
         "Exactly the soul-inventory item accessors, eue.zta and MonsterData, each behind a signature guard");
     InstallCaptureDetect(Sink);
     Check(verifications == 9 && logs.empty(), "A second installation only replaces the sink");

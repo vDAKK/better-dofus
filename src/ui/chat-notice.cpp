@@ -29,8 +29,8 @@ void PostChatNotice(const std::string& message) {
 void InstallChatNotice() {
     const auto verify=[](const char* type,const char* name,int argc,uintptr_t rva) { return api.FindVerified(api.Class("Core.dll","",type),name,argc,rva); };
     noticeClass=api.Class("Core.dll","","cxx");chatClass=api.Class("Core.dll","","hdk");
-    noticeCtor=verify("cxx",".ctor",12,0x26EA3D0);
-    noticeConvert=verify("hdx","bnyc",1,0x21B52D0);
-    noticeDisplay=verify("hdk","bntg",1,0x21A6700);
+    noticeCtor=verify("cxx",".ctor",12,0x26BDA70);
+    noticeConvert=verify("hdx","bnyc",1,0x21BFA90);
+    noticeDisplay=verify("hdk","bntg",1,0x21B0850);
     installed=true;
 }

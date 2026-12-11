@@ -564,17 +564,17 @@ void InstallMapPreload() {
     vertexClass = api.Class("Core.dll", "Core.PathFinding.WorldPathfinding", "Vertex");
     auto implementation = api.Class("Unity.Addressables.dll", "UnityEngine.AddressableAssets", "AddressablesImpl");
     auto resourceManager = api.Class("Unity.ResourceManager.dll", "UnityEngine.ResourceManagement", "ResourceManager");
-    locate = api.FindVerified(implementation, "GetResourceLocations", 3, 0x489F9B0);
-    provide = api.FindVerified(resourceManager, "ProvideResource", 3, 0x4DA2BA0);
-    release = api.FindVerified(resourceManager, "Release", 1, 0x4DA3B60);
-    getManager = api.FindVerified(addressesClass, "get_ResourceManager", 0, 0x48AA360);
-    isValid = api.FindVerified(handleClass, "IsValid", 0, 0x4D93800);
-    isDone = api.FindVerified(handleClass, "get_IsDone", 0, 0x4D93EB0);
-    status = api.FindVerified(handleClass, "get_Status", 0, 0x4D94150);
-    result = api.FindVerified(handleClass, "get_Result", 0, 0x4D93A00);
-    mapReady = api.FindVerified(mapServiceClass, "xzx", 0, 0x18C8C70);
-    mapData = api.FindVerified(mapServiceClass, "xzr", 0, 0x11FC190);
-    routeActive = api.FindVerified(routeClass, "bcto", 0, 0x7C9E60);
+    locate = api.FindVerified(implementation, "GetResourceLocations", 3, 0x4877F70);
+    provide = api.FindVerified(resourceManager, "ProvideResource", 3, 0x4D7B160);
+    release = api.FindVerified(resourceManager, "Release", 1, 0x4D7C120);
+    getManager = api.FindVerified(addressesClass, "get_ResourceManager", 0, 0x4882920);
+    isValid = api.FindVerified(handleClass, "IsValid", 0, 0x4D6BDC0);
+    isDone = api.FindVerified(handleClass, "get_IsDone", 0, 0x4D6C470);
+    status = api.FindVerified(handleClass, "get_Status", 0, 0x4D6C710);
+    result = api.FindVerified(handleClass, "get_Result", 0, 0x4D6BFC0);
+    mapReady = api.FindVerified(mapServiceClass, "xzx", 0, 0x18CE1A0);
+    mapData = api.FindVerified(mapServiceClass, "xzr", 0, 0x11F5730);
+    routeActive = api.FindVerified(routeClass, "bcto", 0, 0x7C2AD0);
     installed = true;
 }
 void TickMapPreload() {

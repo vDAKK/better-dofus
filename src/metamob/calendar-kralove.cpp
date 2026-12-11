@@ -342,8 +342,8 @@ void Uncache(Obj root) {
     const auto enterType = api.object_get_class(enter.get()), leaveType = api.object_get_class(leave.get());
     if (std::string(api.class_get_name(enterType)) != "Dictionary`2" || std::string(api.class_get_name(leaveType)) != "Dictionary`2")
         throw std::runtime_error("Calendar cursor cache type");
-    const auto has = api.FindVerified(enterType, "ContainsKey", 1, 0x384BBF0);
-    const auto enterRemove = api.FindVerified(enterType, "Remove", 1, 0x384DE90), leaveRemove = api.FindVerified(leaveType, "Remove", 1, 0x384DE90);
+    const auto has = api.FindVerified(enterType, "ContainsKey", 1, 0x38241F0);
+    const auto enterRemove = api.FindVerified(enterType, "Remove", 1, 0x3826490), leaveRemove = api.FindVerified(leaveType, "Remove", 1, 0x3826490);
     for (const auto element : Tree(root)) {
         if (!api.Value<bool>(api.Invoke(has, enter.get(), {element}))) continue;
         api.Invoke(n.removeCursor, nullptr, {element});
@@ -793,78 +793,78 @@ void InstallCalendarKralove() {
         // the generic definition's metadata has no offset; CalendarUI.OnEnable
         // and OnDisable pass this + 0x10 to its getters.
         if (api.field_get_offset(api.FieldInfo(calendar, "ebxm")) != 0x10) throw std::runtime_error("Calendar binding layout");
-        api.FindVerified(binding, "get_ctr_days", 0, 0x2F5D5D0);
-        api.FindVerified(binding, "get_gd_events", 0, 0x2F5DAC0);
-        api.FindVerified(binding, "get_gd_calendarFilters", 0, 0x2F5DA10);
+        api.FindVerified(binding, "get_ctr_days", 0, 0x2F394D0);
+        api.FindVerified(binding, "get_gd_events", 0, 0x2F399C0);
+        api.FindVerified(binding, "get_gd_calendarFilters", 0, 0x2F39910);
         // The calendar's own templates, as CalendarUI.MakeItem, MakeFilterItem and the CalendarCard constructor clone them.
         const auto settings = api.Class("Core.dll", "Core.UILogic.Components", "DofusUISettings");
-        n.settings = api.FindVerified(settings, "GetSettings", 0, 0x15F91D0);
-        n.lineAsset = api.FindVerified(settings, "get_calendarLine", 0, 0x15FACB0);
-        n.cardAsset = api.FindVerified(settings, "get_calendarCard", 0, 0x15FABF0);
-        n.filterAsset = api.FindVerified(settings, "get_calendarFilterItem", 0, 0x15FAC70);
-        n.cloneTree = api.FindVerified(api.Class(Ui, UiSpace, "VisualTreeAsset"), "CloneTree", 1, 0x519E7F0);
+        n.settings = api.FindVerified(settings, "GetSettings", 0, 0x15F3BF0);
+        n.lineAsset = api.FindVerified(settings, "get_calendarLine", 0, 0x15F56D0);
+        n.cardAsset = api.FindVerified(settings, "get_calendarCard", 0, 0x15F5610);
+        n.filterAsset = api.FindVerified(settings, "get_calendarFilterItem", 0, 0x15F5690);
+        n.cloneTree = api.FindVerified(api.Class(Ui, UiSpace, "VisualTreeAsset"), "CloneTree", 1, 0x5176DB0);
         n.element = api.Class(Ui, UiSpace, "VisualElement");
-        api.FindVerified(n.element, ".ctor", 0, 0x51154C0);
-        api.FindVerified(n.element, "Add", 1, 0x50FFEE0);
-        api.FindVerified(n.element, "Insert", 2, 0x5105B20);
-        api.FindVerified(n.element, "IndexOf", 1, 0x51059C0);
-        api.FindVerified(n.element, "get_parent", 0, 0x5117590);
-        api.FindVerified(n.element, "get_panel", 0, 0x5117580);
-        api.FindVerified(n.element, "get_layout", 0, 0x5116D40);
-        api.FindVerified(n.element, "RemoveFromHierarchy", 0, 0x5107FE0);
-        api.FindVerified(n.element, "get_style", 0, 0x51178B0);
-        api.FindVerified(n.element, "AddToClassList", 1, 0x50FFC30);
-        api.FindVerified(n.element, "RemoveFromClassList", 1, 0x5107EC0);
-        api.FindVerified(n.element, "get_childCount", 0, 0x5115D80);
-        api.FindVerified(n.element, "ElementAt", 1, 0x51031F0);
-        api.FindVerified(n.element, "get_name", 0, 0x4E9F260);
-        api.FindVerified(n.element, "set_name", 1, 0x5119A80);
-        api.FindVerified(n.element, "set_visible", 1, 0x511A580);
+        api.FindVerified(n.element, ".ctor", 0, 0x50EDA80);
+        api.FindVerified(n.element, "Add", 1, 0x50D84A0);
+        api.FindVerified(n.element, "Insert", 2, 0x50DE0E0);
+        api.FindVerified(n.element, "IndexOf", 1, 0x50DDF80);
+        api.FindVerified(n.element, "get_parent", 0, 0x50EFB50);
+        api.FindVerified(n.element, "get_panel", 0, 0x50EFB40);
+        api.FindVerified(n.element, "get_layout", 0, 0x50EF300);
+        api.FindVerified(n.element, "RemoveFromHierarchy", 0, 0x50E05A0);
+        api.FindVerified(n.element, "get_style", 0, 0x50EFE70);
+        api.FindVerified(n.element, "AddToClassList", 1, 0x50D81F0);
+        api.FindVerified(n.element, "RemoveFromClassList", 1, 0x50E0480);
+        api.FindVerified(n.element, "get_childCount", 0, 0x50EE340);
+        api.FindVerified(n.element, "ElementAt", 1, 0x50DB7B0);
+        api.FindVerified(n.element, "get_name", 0, 0x4E77820);
+        api.FindVerified(n.element, "set_name", 1, 0x50F2040);
+        api.FindVerified(n.element, "set_visible", 1, 0x50F2B40);
         const auto length = api.Class(Ui, UiSpace, "Length");
-        api.FindVerified(length, ".ctor", 2, 0x513D7E0);
+        api.FindVerified(length, ".ctor", 2, 0x5115DA0);
         const auto style = api.Class(Ui, UiSpace, "InlineStyleAccess");
         for (const auto& [property, get, set] : std::array<std::tuple<const char*, uintptr_t, uintptr_t>, 12>{{
-            {"position", 0x50F1E40, 0x50F4CC0}, {"left", 0x50F1A20, 0x50F42C0}, {"width", 0x50F2B50, 0x50F6800},
-            {"height", 0x50F1950, 0x50F4170}, {"flexShrink", 0x50F1870, 0x50F3FD0}, {"opacity", 0x50F1CA0, 0x50F48C0},
-            {"display", 0x50F1680, 0x50F3C00}, {"alignItems", 0x50F1070, 0x50F2C80}, {"flexDirection", 0x50F17D0, 0x50F3E90},
-            {"whiteSpace", 0x50F2AC0, 0x50F6780}, {"backgroundColor", 0x50F11A0, 0x50F2FB0},
-            {"unityBackgroundImageTintColor", 0x50F23D0, 0x50F5940}}}) {
+            {"position", 0x50CA400, 0x50CD280}, {"left", 0x50C9FE0, 0x50CC880}, {"width", 0x50CB110, 0x50CEDC0},
+            {"height", 0x50C9F10, 0x50CC730}, {"flexShrink", 0x50C9E30, 0x50CC590}, {"opacity", 0x50CA260, 0x50CCE80},
+            {"display", 0x50C9C40, 0x50CC1C0}, {"alignItems", 0x50C9630, 0x50CB240}, {"flexDirection", 0x50C9D90, 0x50CC450},
+            {"whiteSpace", 0x50CB080, 0x50CED40}, {"backgroundColor", 0x50C9760, 0x50CB570},
+            {"unityBackgroundImageTintColor", 0x50CA990, 0x50CDF00}}}) {
             api.FindVerified(style, (std::string("UnityEngine.UIElements.IStyle.get_") + property).c_str(), 0, get);
             api.FindVerified(style, (std::string("UnityEngine.UIElements.IStyle.set_") + property).c_str(), 1, set);
         }
         n.icon = api.Class("Core.dll", Figma, "DofusIcon");
-        api.FindVerified(n.icon, "set_icon", 1, 0x1795BC0);
+        api.FindVerified(n.icon, "set_icon", 1, 0x179BE90);
         n.label = api.Class("Core.dll", "Core.UILogic.Components", "DofusLabel");
-        api.FindVerified(n.label, ".ctor", 0, 0x15F4AE0);
-        api.FindVerified(n.label, "set_text", 1, 0x15F5710);
-        api.FindVerified(api.Class(Ui, UiSpace, "TextElement"), "set_enableRichText", 1, 0x516B790);
+        api.FindVerified(n.label, ".ctor", 0, 0x15EF500);
+        api.FindVerified(n.label, "set_text", 1, 0x15F0130);
+        api.FindVerified(api.Class(Ui, UiSpace, "TextElement"), "set_enableRichText", 1, 0x5143D50);
         n.checkbox = api.Class("Core.dll", Figma, "CheckboxCustom");
-        api.FindVerified(n.checkbox, "get_value", 0, 0x177C6C0);
-        api.FindVerified(n.checkbox, "SetValueWithoutNotify", 1, 0x177BBA0);
-        api.FindVerified(n.checkbox, "set_rightText", 1, 0x177CC00);
-        api.FindVerified(n.checkbox, "set_iconValue", 1, 0x177C8B0);
+        api.FindVerified(n.checkbox, "get_value", 0, 0x1782990);
+        api.FindVerified(n.checkbox, "SetValueWithoutNotify", 1, 0x1781E70);
+        api.FindVerified(n.checkbox, "set_rightText", 1, 0x1782ED0);
+        api.FindVerified(n.checkbox, "set_iconValue", 1, 0x1782B80);
         n.square = api.Class("Core.dll", Figma, "ColorSquare");
-        api.FindVerified(n.square, "set_selectable", 1, 0x1780A70);
-        n.setColor = api.FindVerified(n.square, "SetColor", 1, 0x17800E0); // SetColor(string), not SetColor(Color)
+        api.FindVerified(n.square, "set_selectable", 1, 0x1786D40);
+        n.setColor = api.FindVerified(n.square, "SetColor", 1, 0x17863B0); // SetColor(string), not SetColor(Color)
         const auto tooltips = "Core.UILogic.Components.Tooltips";
         n.tooltip = api.Class("Core.dll", tooltips, "TooltipManipulator");
-        n.tooltipCtor = api.FindVerified(n.tooltip, ".ctor", 6, 0x164C3F0);
-        n.hideTooltip = api.FindVerified(api.Class("Core.dll", tooltips, "BaseTooltipManipulator"), "HideTooltip", 0, 0x163DF30);
+        n.tooltipCtor = api.FindVerified(n.tooltip, ".ctor", 6, 0x1646260);
+        n.hideTooltip = api.FindVerified(api.Class("Core.dll", tooltips, "BaseTooltipManipulator"), "HideTooltip", 0, 0x1637DA0);
         const auto extensions = api.Class(Ui, UiSpace, "VisualElementExtensions");
-        n.addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x51959A0);
-        n.removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x5196E40);
+        n.addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x516DF60);
+        n.removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x516F400);
         n.clickable = api.Class("Core.dll", Figma, "ExtendedClickable");
-        n.clickableCtor = api.FindVerified(n.clickable, ".ctor", 1, 0x17B1B40); // ExtendedClickable(Action), not (Action<EventBase>)
+        n.clickableCtor = api.FindVerified(n.clickable, ".ctor", 1, 0x17B7E10); // ExtendedClickable(Action), not (Action<EventBase>)
         n.cursor = api.Class("Core.dll", "Core.UILogic", "DofusCursor");
-        n.enableCursor = api.FindVerified(n.cursor, "EnableCursorHandler", 3, 0x28A5E70);
-        n.removeCursor = api.FindVerified(n.cursor, "RemoveCursorHandler", 1, 0x28A6E70);
+        n.enableCursor = api.FindVerified(n.cursor, "EnableCursorHandler", 3, 0x287C010);
+        n.removeCursor = api.FindVerified(n.cursor, "RemoveCursorHandler", 1, 0x287D010);
         RequireField(n.cursor, "s_mouseEnterCursorMap", 0x40);
         RequireField(n.cursor, "s_mouseLeaveCursorMap", 0x48);
-        n.openUrl = api.FindVerified(api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Application"), "OpenURL", 1, 0x4ED3DE0);
-        const auto enable = api.FindVerified(calendar, "OnEnable", 0, 0x2EBDA40);
-        const auto disable = api.FindVerified(calendar, "OnDisable", 0, 0x2EBD9B0);
-        AddHook(enable, 0x2EBDA40, reinterpret_cast<void*>(EnableHook), reinterpret_cast<void**>(&originalEnable));
-        AddHook(disable, 0x2EBD9B0, reinterpret_cast<void*>(DisableHook), reinterpret_cast<void**>(&originalDisable));
+        n.openUrl = api.FindVerified(api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Application"), "OpenURL", 1, 0x4EAC3A0);
+        const auto enable = api.FindVerified(calendar, "OnEnable", 0, 0x2EA0240);
+        const auto disable = api.FindVerified(calendar, "OnDisable", 0, 0x2EA01B0);
+        AddHook(enable, 0x2EA0240, reinterpret_cast<void*>(EnableHook), reinterpret_cast<void**>(&originalEnable));
+        AddHook(disable, 0x2EA01B0, reinterpret_cast<void*>(DisableHook), reinterpret_cast<void**>(&originalDisable));
         nativeClick::AddHandler(CardClick);
         installed = true;
         Log("CALENDAR_KRALOVE_READY");

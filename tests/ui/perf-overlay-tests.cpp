@@ -238,7 +238,7 @@ int64_t FakeGcUsed() { ++measureReads; return heapUsed; }
 int64_t FakeGcHeap() { ++measureReads; return heapSize; }
 FARPROC FakeLookup(const char* name) {
     const std::string exported = name;
-    const uintptr_t rva = exported == "il2cpp_gc_get_used_size" ? 0x59B8B0 : exported == "il2cpp_gc_get_heap_size" ? 0x59B890 : 0;
+    const uintptr_t rva = exported == "il2cpp_gc_get_used_size" ? 0x59C020 : exported == "il2cpp_gc_get_heap_size" ? 0x59C000 : 0;
     if (!rva) return nullptr;
     return reinterpret_cast<FARPROC>(gameBase + rva + (lookupMatches ? 0 : 0x10));
 }
@@ -305,10 +305,10 @@ void* Api::NativeAt(uintptr_t rva) const {
     fixture::Check(fixture::Guarded(rva), "Native helper without a guard");
     fixture::natives.insert(rva);
     if (rva == fixture::nativeMismatch) throw std::runtime_error("Loaded method bytes differ from snapshot");
-    if (rva == 0x59B8B0) return reinterpret_cast<void*>(&fixture::FakeGcUsed);
-    if (rva == 0x59B890) return reinterpret_cast<void*>(&fixture::FakeGcHeap);
+    if (rva == 0x59C020) return reinterpret_cast<void*>(&fixture::FakeGcUsed);
+    if (rva == 0x59C000) return reinterpret_cast<void*>(&fixture::FakeGcHeap);
     // The code behind the export thunks: checked only, never called directly.
-    if (rva == 0x5E0890 || rva == 0x5E0070 || rva == 0x5FBA20 || rva == 0x5FBA00) return reinterpret_cast<void*>(gameBase + rva);
+    if (rva == 0x5E1000 || rva == 0x5E07E0 || rva == 0x5FC190 || rva == 0x5FC170) return reinterpret_cast<void*>(gameBase + rva);
     throw std::runtime_error("Unexpected native helper");
 }
 Obj Api::Field(Obj obj, const char* name) const {
@@ -319,7 +319,7 @@ std::string Api::String(Obj obj) const { return obj ? fixture::Get(obj).text : s
 Obj Api::New(Klass klass, std::initializer_list<void*> args) const {
     using namespace fixture;
     const auto name = static_cast<fixture::Class*>(klass)->name;
-    Check(name == "Length" && args.size() == 2 && contracts.contains({"Length", ".ctor", 2, 0x513D7E0}), "Only verified Length values are built");
+    Check(name == "Length" && args.size() == 2 && contracts.contains({"Length", ".ctor", 2, 0x5115DA0}), "Only verified Length values are built");
     auto o = Make(name);
     size_t i = 0;
     for (auto arg : args) { std::memcpy(Get(o).bytes.data() + i * 4, arg, 4); ++i; }
@@ -1462,7 +1462,7 @@ void Install() {
     Check(installed && !n.gcUsed && !n.gcHeap && Logged("PERF_OVERLAY_HEAP_UNAVAILABLE") == 1, "Managed heap optional");
     lookupMatches = true;
     // The code behind the thunks differing from the snapshot: the same.
-    for (const uintptr_t body : {0x5E0890, 0x5E0070, 0x5FBA20, 0x5FBA00}) {
+    for (const uintptr_t body : {0x5E1000, 0x5E07E0, 0x5FC190, 0x5FC170}) {
         ResetInstall();
         nativeMismatch = body;
         InstallPerfOverlay();
@@ -1474,7 +1474,7 @@ void Install() {
     InstallPerfOverlay();
     Check(installed && n.gcUsed == &FakeGcUsed && n.gcHeap == &FakeGcHeap && Logged("PERF_OVERLAY_HEAP_UNAVAILABLE") == 5 &&
         processors == 8 && frequency == Frequency, "Installed with the managed heap");
-    Check(natives == std::set<uintptr_t>{0x59B8B0, 0x59B890, 0x5E0890, 0x5E0070, 0x5FBA20, 0x5FBA00},
+    Check(natives == std::set<uintptr_t>{0x59C020, 0x59C000, 0x5E1000, 0x5E07E0, 0x5FC190, 0x5FC170},
         "The two export thunks and the four functions behind them are checked");
     // Its top-bar button (1.16.0), registered with the overlay, as the treasure
     // hunt's and the notebook's: no layouts, no window.
@@ -1485,30 +1485,30 @@ void Install() {
     const auto registered = toolsFake::registrations.size();
     // Every contract at its pinned RVA (an independent copy of the snapshot's).
     std::set<std::tuple<std::string, std::string, int, uintptr_t>> expected{
-        {"VisualElement", "get_parent", 0, 0x5117590}, {"VisualElement", "get_panel", 0, 0x5117580}, {"VisualElement", "get_name", 0, 0x4E9F260},
-        {"VisualElement", "get_hierarchy", 0, 0x18E9D90}, {"VisualElement", "Insert", 2, 0x5105B20},
-        {"VisualElement", "RemoveFromHierarchy", 0, 0x5107FE0}, {"VisualElement", "set_pickingMode", 1, 0x5119BC0},
-        {"VisualElement", "set_name", 1, 0x5119A80}, {"VisualElement", "get_style", 0, 0x51178B0}, {"VisualElement", "get_layout", 0, 0x5116D40},
-        {"Hierarchy", "get_childCount", 0, 0x511FE90}, {"Hierarchy", "get_Item", 1, 0x511EA80}, {"Focusable", "set_focusable", 1, 0x5298320},
-        {"Label", ".ctor", 0, 0x5249B30}, {"TextElement", "set_text", 1, 0x516BD30}, {"TextElement", "set_enableRichText", 1, 0x516B790},
-        {"Length", ".ctor", 2, 0x513D7E0}, {"BaseVisualElementPanel", "Pick", 1, 0x52C4480}, {"pv", "piw", 0, 0x2EFE6F0},
-        {"VisualElement", ".ctor", 0, 0x51154C0}, {"VisualElement", "set_visible", 1, 0x511A580},
-        {"DofusCursor", "SetCursor", 4, 0x28A7420}, {"DofusCursor", "RemoveCursor", 2, 0x28A7040},
-        {"TextElement", "MeasureTextSize", 5, 0x5166090}};
+        {"VisualElement", "get_parent", 0, 0x50EFB50}, {"VisualElement", "get_panel", 0, 0x50EFB40}, {"VisualElement", "get_name", 0, 0x4E77820},
+        {"VisualElement", "get_hierarchy", 0, 0x18EDE30}, {"VisualElement", "Insert", 2, 0x50DE0E0},
+        {"VisualElement", "RemoveFromHierarchy", 0, 0x50E05A0}, {"VisualElement", "set_pickingMode", 1, 0x50F2180},
+        {"VisualElement", "set_name", 1, 0x50F2040}, {"VisualElement", "get_style", 0, 0x50EFE70}, {"VisualElement", "get_layout", 0, 0x50EF300},
+        {"Hierarchy", "get_childCount", 0, 0x50F8450}, {"Hierarchy", "get_Item", 1, 0x50F7040}, {"Focusable", "set_focusable", 1, 0x52708E0},
+        {"Label", ".ctor", 0, 0x52220F0}, {"TextElement", "set_text", 1, 0x51442F0}, {"TextElement", "set_enableRichText", 1, 0x5143D50},
+        {"Length", ".ctor", 2, 0x5115DA0}, {"BaseVisualElementPanel", "Pick", 1, 0x529CA40}, {"pv", "piw", 0, 0x2D90F00},
+        {"VisualElement", ".ctor", 0, 0x50EDA80}, {"VisualElement", "set_visible", 1, 0x50F2B40},
+        {"DofusCursor", "SetCursor", 4, 0x287D5C0}, {"DofusCursor", "RemoveCursor", 2, 0x287D1E0},
+        {"TextElement", "MeasureTextSize", 5, 0x513E650}};
     const std::vector<std::tuple<std::string, uintptr_t, uintptr_t>> styles{
-        {"position", 0x50F1E40, 0x50F4CC0}, {"left", 0x50F1A20, 0x50F42C0}, {"top", 0x50F20E0, 0x50F5380}, {"right", 0x50F1ED0, 0x50F4D70},
-        {"bottom", 0x50F15A0, 0x50F3940}, {"paddingLeft", 0x50F1D80, 0x50F4AE0}, {"paddingRight", 0x50F1DC0, 0x50F4B80},
-        {"paddingTop", 0x50F1E00, 0x50F4C20}, {"paddingBottom", 0x50F1D40, 0x50F4A40}, {"borderTopLeftRadius", 0x50F1510, 0x50F37F0},
-        {"borderTopRightRadius", 0x50F1550, 0x50F3850}, {"borderBottomLeftRadius", 0x50F13A0, 0x50F3460},
-        {"borderBottomRightRadius", 0x50F13E0, 0x50F34C0}, {"backgroundColor", 0x50F11A0, 0x50F2FB0}, {"color", 0x50F15E0, 0x50F39E0},
-        {"fontSize", 0x50F1910, 0x50F4110}, {"whiteSpace", 0x50F2AC0, 0x50F6780}, {"minWidth", 0x50F1C60, 0x50F4820},
-        {"minHeight", 0x50F1C20, 0x50F4780}, {"unityTextAlign", 0x50F27C0, 0x50F62E0}};
+        {"position", 0x50CA400, 0x50CD280}, {"left", 0x50C9FE0, 0x50CC880}, {"top", 0x50CA6A0, 0x50CD940}, {"right", 0x50CA490, 0x50CD330},
+        {"bottom", 0x50C9B60, 0x50CBF00}, {"paddingLeft", 0x50CA340, 0x50CD0A0}, {"paddingRight", 0x50CA380, 0x50CD140},
+        {"paddingTop", 0x50CA3C0, 0x50CD1E0}, {"paddingBottom", 0x50CA300, 0x50CD000}, {"borderTopLeftRadius", 0x50C9AD0, 0x50CBDB0},
+        {"borderTopRightRadius", 0x50C9B10, 0x50CBE10}, {"borderBottomLeftRadius", 0x50C9960, 0x50CBA20},
+        {"borderBottomRightRadius", 0x50C99A0, 0x50CBA80}, {"backgroundColor", 0x50C9760, 0x50CB570}, {"color", 0x50C9BA0, 0x50CBFA0},
+        {"fontSize", 0x50C9ED0, 0x50CC6D0}, {"whiteSpace", 0x50CB080, 0x50CED40}, {"minWidth", 0x50CA220, 0x50CCDE0},
+        {"minHeight", 0x50CA1E0, 0x50CCD40}, {"unityTextAlign", 0x50CAD80, 0x50CE8A0}};
     for (const auto& [property, get, set] : styles) {
         expected.insert({"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_" + property, 0, get});
         expected.insert({"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_" + property, 1, set});
     }
     Check(contracts == expected, "Exactly the pinned contracts: " + std::to_string(contracts.size()) + " of " + std::to_string(expected.size()));
-    for (const uintptr_t rva : {0x59B8B0, 0x59B890, 0x5E0890, 0x5E0070, 0x5FBA20, 0x5FBA00, 0x52C4480, 0x51154C0, 0x511A580, 0x28A7420, 0x28A7040, 0x5166090})
+    for (const uintptr_t rva : {0x59C020, 0x59C000, 0x5E1000, 0x5E07E0, 0x5FC190, 0x5FC170, 0x529CA40, 0x50EDA80, 0x50F2B40, 0x287D5C0, 0x287D1E0, 0x513E650})
         Check(Guarded(rva), "The GC exports, the code behind them, the panel's pick, the grip's elements, the game's cursor manager and the text measure are guarded");
     InstallPerfOverlay();
     Check(contracts == expected && Logged("PERF_OVERLAY_DISABLED") == 2 && toolsFake::registrations.size() == registered, "Installed once");

@@ -28,9 +28,9 @@ void ExpireScriptWaits(ULONGLONG now) {
 }
 bool ScriptWaitCaller(uintptr_t caller) {
     switch (caller - gameBase) {
-    case 0x27895FB: // SpellScriptRunner.uwu, absent script data fallback.
-    case 0x2789720: // SpellScriptRunner.uwv, same fallback.
-    case 0x279F27F: // ebc.viu, dedicated visual pause step.
+    case 0x27686DB: // SpellScriptRunner.uwu, absent script data fallback.
+    case 0x2768800: // SpellScriptRunner.uwv, same fallback.
+    case 0x276B2CF: // ebc.viu, dedicated visual pause step.
         return true;
     default: return false;
     }
@@ -126,10 +126,10 @@ void InstallScriptWaits() {
     scriptWaitClass = api.Class("Core.dll", "", "gtb");
     scriptFightClass = api.Class("Core.dll", "", "gal");
     scriptContextClass = api.Class("Core.dll", "", "fzb");
-    api.Native(api.Find(scriptWaitClass, ".ctor", 1), 0x211F050);
-    api.Native(api.Find(scriptWaitClass, "utl", 0), 0x211F130);
-    completeScriptWait = reinterpret_cast<ScriptStepFn>(api.Native(api.Find(scriptWaitClass, "bmsp", 0), 0x211F080));
-    for (auto rva : {0x27895F6, 0x278971B, 0x279F27A}) api.NativeAt(rva);
-    AddNativeHook(0x211F050, reinterpret_cast<void*>(ScriptCtorHook), reinterpret_cast<void**>(&originalScriptCtor));
-    AddNativeHook(0x211F130, reinterpret_cast<void*>(ScriptStartHook), reinterpret_cast<void**>(&originalScriptStart));
+    api.Native(api.Find(scriptWaitClass, ".ctor", 1), 0x212C880);
+    api.Native(api.Find(scriptWaitClass, "utl", 0), 0x212C960);
+    completeScriptWait = reinterpret_cast<ScriptStepFn>(api.Native(api.Find(scriptWaitClass, "bmsp", 0), 0x212C8B0));
+    for (auto rva : {0x27686D6, 0x27687FB, 0x276B2CA}) api.NativeAt(rva);
+    AddNativeHook(0x212C880, reinterpret_cast<void*>(ScriptCtorHook), reinterpret_cast<void**>(&originalScriptCtor));
+    AddNativeHook(0x212C960, reinterpret_cast<void*>(ScriptStartHook), reinterpret_cast<void**>(&originalScriptStart));
 }

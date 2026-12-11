@@ -189,10 +189,10 @@ void* Api::NativeAt(uintptr_t expectedRva) const {
 void Api::WaitForInitialization() const {
     // Exact-version Runtime::Init counter and final lock release, verified in the
     // saved binary. domain_get is a lazy allocator and cannot serve as a probe.
-    NativeAt(0x57FBC0);
-    NativeAt(0x580CBE);
-    const auto count = reinterpret_cast<volatile const LONG*>(gameBase + 0x6ADBD40);
-    const auto lock = reinterpret_cast<volatile const LONG*>(gameBase + 0x6ADBCF0);
+    NativeAt(0x580330);
+    NativeAt(0x58142E);
+    const auto count = reinterpret_cast<volatile const LONG*>(gameBase + 0x6AB2630);
+    const auto lock = reinterpret_cast<volatile const LONG*>(gameBase + 0x6AB25E0);
     const auto deadline = GetTickCount64() + 180000;
     while (*count <= 0 || *lock != 0) {
         if (GetTickCount64() >= deadline) throw std::runtime_error("IL2CPP initialization did not complete within three minutes");

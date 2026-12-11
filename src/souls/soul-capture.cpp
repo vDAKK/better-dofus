@@ -68,18 +68,18 @@ CaptureState ReadCurrent(Obj fight, Obj cached, int64_t* participant = nullptr) 
 
 void InstallCapture() {
     if (installed) return;
-    methods.inCombat = Verified("", "fzl", "bgqu", 0, 0x716A80);
-    methods.information = Verified("", "fzl", "bgqx", 0, 0x11F72F0);
-    methods.phase = Verified("", "fzs", "bipx", 0, 0x93EA40);
-    methods.flags = Verified("", "fzs", "bipv", 0, 0x93EA20);
-    methods.localId = Verified("", "eue", "zta", 0, 0x1926D90);
-    methods.findEntity = Verified("", "exu", "bbcq", 2, 0x19C0F70);
+    methods.inCombat = Verified("", "fzl", "bgqu", 0, 0x719C80);
+    methods.information = Verified("", "fzl", "bgqx", 0, 0x11F0890);
+    methods.phase = Verified("", "fzs", "bipx", 0, 0x937720);
+    methods.flags = Verified("", "fzs", "bipv", 0, 0x937700);
+    methods.localId = Verified("", "eue", "zta", 0, 0x1929C10);
+    methods.findEntity = Verified("", "exu", "bbcq", 2, 0x19D0680);
     constexpr const char* entityNs = "Core.Services.Entities.EntityInformationServices";
-    methods.flagsTest = Verified(entityNs, "EntityInfo", "bazw", 1, 0x19BBCB0);
-    methods.boolGet = Verified(entityNs, "EntityInfo", "bbai", 1, 0x19BC170);
-    methods.teamTryGet = Verified(entityNs, "EntityInfo", "bbac", 2, 0x19BBF20);
-    methods.currentState = Verified("", "edo", "wcj", 0, 0x27E9130);
-    methods.hasState = Verified("Core.Features.Fight.FightStates.State", "FightState", "wib", 2, 0x27FC050);
+    methods.flagsTest = Verified(entityNs, "EntityInfo", "bazw", 1, 0x19CBB00);
+    methods.boolGet = Verified(entityNs, "EntityInfo", "bbai", 1, 0x19CBFC0);
+    methods.teamTryGet = Verified(entityNs, "EntityInfo", "bbac", 2, 0x19CBD70);
+    methods.currentState = Verified("", "edo", "wcj", 0, 0x27B6680);
+    methods.hasState = Verified("Core.Features.Fight.FightStates.State", "FightState", "wib", 2, 0x27BC4C0);
     installed = true;
 }
 

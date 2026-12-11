@@ -230,17 +230,17 @@ Method Api::FindVerified(Klass klass,const char* name,int count,uintptr_t rva)co
     const auto key=*static_cast<std::string*>(klass)+"."+name;
     if(key==fake::failVerified)throw std::runtime_error("Verified method unavailable: "+key);
     static const std::map<std::string,std::pair<int,uintptr_t>> expected={
-        {"eue.zux",{0,0x75B4F0}},{"MapInformationData.GetMapInformationById",{1,0x7ACDD0}},{"MapInformationData.get_subArea",{0,0x7AD080}},
-        {"SubAreaData.get_worldmapId",{0,0x7B99B0}},{"ChatviewBinding.get_ti_chatInput",{0,0x2F78310}},
-        {"ChatView.IsTextLengthValid",{1,0x2E4E370}},{"ChatView.AppendTextToInputAndFocus",{1,0x2E49E50}},{"ChatView.TrySendMessage",{1,0x2E58CA0}},
-        {"WorldMapData.GetWorldMapById",{1,0x7BC6E0}},{"WorldMapData.get_name",{0,0x7BC770}},{"SubAreaData.get_name",{0,0x7B98D0}},
+        {"eue.zux",{0,0x73E870}},{"MapInformationData.GetMapInformationById",{1,0x7A5A40}},{"MapInformationData.get_subArea",{0,0x7A5CF0}},
+        {"SubAreaData.get_worldmapId",{0,0x7B2620}},{"ChatviewBinding.get_ti_chatInput",{0,0x2F54210}},
+        {"ChatView.IsTextLengthValid",{1,0x2E30B80}},{"ChatView.AppendTextToInputAndFocus",{1,0x2E2C660}},{"ChatView.TrySendMessage",{1,0x2E3B4B0}},
+        {"WorldMapData.GetWorldMapById",{1,0x7B5350}},{"WorldMapData.get_name",{0,0x7B53E0}},{"SubAreaData.get_name",{0,0x7B2540}},
         // Map pins.
-        {"cdk..ctor",{10,0x26E2780}},{"cdl..ctor",{2,0x26E2900}},{"fjq.bffm",{1,0x1CAE5E0}},{"fjq.bffl",{1,0x1CAE490}},{"fjq.bffn",{1,0x1CAE790}},
+        {"cdk..ctor",{10,0x26AEE20}},{"cdl..ctor",{2,0x26AEFA0}},{"fjq.bffm",{1,0x1CB8120}},{"fjq.bffl",{1,0x1CB7FD0}},{"fjq.bffn",{1,0x1CB82D0}},
         // Row menus.
-        {"DofusContextualMenuManipulator..ctor",{4,0x173EBD0}},{"VisualElementExtensions.AddManipulator",{2,0x51959A0}},
-        {"VisualElementExtensions.RemoveManipulator",{2,0x5196E40}},{"DofusContextualMenuPopulateEvent.get_menu",{0,0x11F7330}},
-        {"DofusContextualMenu.AppendTitle",{1,0x1745F70}},{"DofusContextualMenu.AppendDefaultItem",{13,0x1744C70}},
-        {"ContextMenuItem.get_m_callback",{0,0x1733590}},{"EventBase.StopPropagation",{0,0x528DDB0}}};
+        {"DofusContextualMenuManipulator..ctor",{4,0x1738B20}},{"VisualElementExtensions.AddManipulator",{2,0x516DF60}},
+        {"VisualElementExtensions.RemoveManipulator",{2,0x516F400}},{"DofusContextualMenuPopulateEvent.get_menu",{0,0x11F08D0}},
+        {"DofusContextualMenu.AppendTitle",{1,0x173FEC0}},{"DofusContextualMenu.AppendDefaultItem",{13,0x173EBC0}},
+        {"ContextMenuItem.get_m_callback",{0,0x172D4E0}},{"EventBase.StopPropagation",{0,0x5266370}}};
     fake::Check(expected.contains(key)&&expected.at(key)==std::pair{count,rva},"Exact native notebook contract: "+key);
     fake::Check(std::any_of(std::begin(Signatures),std::end(Signatures),[&](const NativeSignature& guard){return guard.rva==rva;}),"Every notebook contract has its 16-byte guard: "+key);
     auto method=std::make_unique<fake::MethodInfo>(fake::MethodInfo{*static_cast<std::string*>(klass),name,rva});auto result=method.get();fake::methods.push_back(std::move(method));return result;

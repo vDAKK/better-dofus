@@ -168,11 +168,11 @@ void InstallInstantThrowMovement() {
     throwClass = api.Class("Core.dll", "", "yl");
     routeClass = api.Class("Core.dll", "", "epw");
     stateClass = api.Class("Core.dll", "", "ym");
-    api.Native(api.Find(throwClass, "rtk", 8), 0x26B6F50);
-    stopFlight = reinterpret_cast<StateFn>(api.Native(api.Find(stateClass, "rwc", 0), 0x26B81F0));
-    arrive = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "rvy", 1), 0x26B7B60));
-    cancel = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "rvz", 1), 0x26B7DB0));
-    api.Native(api.Find(throwClass, "rwa", 1), 0x26B7F30);
-    AddNativeHook(0x26B7F30, reinterpret_cast<void*>(FinishHook), reinterpret_cast<void**>(&originalFinish));
-    AddNativeHook(0x26B6F50, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
+    api.Native(api.Find(throwClass, "rtk", 8), 0x2683960);
+    stopFlight = reinterpret_cast<StateFn>(api.Native(api.Find(stateClass, "rwc", 0), 0x2686AE0));
+    arrive = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "rvy", 1), 0x2684510));
+    cancel = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "rvz", 1), 0x26848C0));
+    api.Native(api.Find(throwClass, "rwa", 1), 0x2684A00);
+    AddNativeHook(0x2684A00, reinterpret_cast<void*>(FinishHook), reinterpret_cast<void**>(&originalFinish));
+    AddNativeHook(0x2683960, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
 }

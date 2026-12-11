@@ -56,11 +56,11 @@ void InstallPins() {
     // the Phoenix flag of a ghost, which fkb.bflo then uses for any new flag.
     Field(api.Class("Core.dll", "", "fkb"), "dweq", 0x1E0);
     Field(api.Class("Core.dll", "", "fkb"), "dwer", 0x1E8);
-    flagCtor = api.FindVerified(flagClass, ".ctor", 10, 0x26E2780);
-    unflagCtor = api.FindVerified(unflagClass, ".ctor", 2, 0x26E2900);
-    addFlag = api.FindVerified(cartographyClass, "bffm", 1, 0x1CAE5E0);
-    removeFlag = api.FindVerified(cartographyClass, "bffl", 1, 0x1CAE490);
-    mapView = api.FindVerified(cartographyClass, "bffn", 1, 0x1CAE790);
+    flagCtor = api.FindVerified(flagClass, ".ctor", 10, 0x26AEE20);
+    unflagCtor = api.FindVerified(unflagClass, ".ctor", 2, 0x26AEFA0);
+    addFlag = api.FindVerified(cartographyClass, "bffm", 1, 0x1CB8120);
+    removeFlag = api.FindVerified(cartographyClass, "bffl", 1, 0x1CB7FD0);
+    mapView = api.FindVerified(cartographyClass, "bffn", 1, 0x1CB82D0);
 }
 bool PopulateRowMenu(Obj owner, Obj event);
 bool RowMenuCallback(Obj callback, Obj view);
@@ -70,16 +70,16 @@ void InstallRowMenus() {
     constexpr const char* ui = "UnityEngine.UIElementsModule.dll";
     constexpr const char* uiSpace = "UnityEngine.UIElements";
     manipulatorClass = api.Class("Core.dll", menus, "DofusContextualMenuManipulator");
-    manipulatorCtor = api.FindVerified(manipulatorClass, ".ctor", 4, 0x173EBD0);
+    manipulatorCtor = api.FindVerified(manipulatorClass, ".ctor", 4, 0x1738B20);
     auto extensions = api.Class(ui, uiSpace, "VisualElementExtensions");
-    addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x51959A0);
-    removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x5196E40);
-    menuOf = api.FindVerified(api.Class("Core.dll", menus, "DofusContextualMenuPopulateEvent"), "get_menu", 0, 0x11F7330);
+    addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x516DF60);
+    removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x516F400);
+    menuOf = api.FindVerified(api.Class("Core.dll", menus, "DofusContextualMenuPopulateEvent"), "get_menu", 0, 0x11F08D0);
     auto menuClass = api.Class("Core.dll", menus, "DofusContextualMenu");
-    appendTitle = api.FindVerified(menuClass, "AppendTitle", 1, 0x1745F70);
-    appendItem = api.FindVerified(menuClass, "AppendDefaultItem", 13, 0x1744C70);
-    itemCallback = api.FindVerified(api.Class("Core.dll", menus, "ContextMenuItem"), "get_m_callback", 0, 0x1733590);
-    stopPropagation = api.FindVerified(api.Class(ui, uiSpace, "EventBase"), "StopPropagation", 0, 0x528DDB0);
+    appendTitle = api.FindVerified(menuClass, "AppendTitle", 1, 0x173FEC0);
+    appendItem = api.FindVerified(menuClass, "AppendDefaultItem", 13, 0x173EBC0);
+    itemCallback = api.FindVerified(api.Class("Core.dll", menus, "ContextMenuItem"), "get_m_callback", 0, 0x172D4E0);
+    stopPropagation = api.FindVerified(api.Class(ui, uiSpace, "EventBase"), "StopPropagation", 0, 0x5266370);
     soul::SetAuxiliaryPanelMenus(PopulateRowMenu, RowMenuCallback);
 }
 }
@@ -90,27 +90,27 @@ void InstallNative() {
     inputClass = api.Class("Core.dll", "Core.UILogic.Components.Figma", "TextInput");
     bindingClass = api.Class("Core.dll", "Core.UILogic.Bindings", "ChatviewBinding");
     Field(windowsClass, "eavb", 0x258);
-    currentMap = api.FindVerified(characterClass, "zux", 0, 0x75B4F0);
+    currentMap = api.FindVerified(characterClass, "zux", 0, 0x73E870);
     constexpr const char* image = "Ankama.Dofus.Core.DataCenter.dll";
     constexpr const char* space = "Core.DataCenter.Metadata.World";
     auto info = api.Class(image, space, "MapInformationData");
     Field(info, "posX", 0x18); Field(info, "posY", 0x1A);
     Field(api.Class(image, space, "WorldPoint"), "m_mapId", 0x10);
-    mapInfo = api.FindVerified(info, "GetMapInformationById", 1, 0x7ACDD0);
-    subarea = api.FindVerified(info, "get_subArea", 0, 0x7AD080);
-    world = api.FindVerified(api.Class(image, space, "SubAreaData"), "get_worldmapId", 0, 0x7B99B0);
+    mapInfo = api.FindVerified(info, "GetMapInformationById", 1, 0x7A5A40);
+    subarea = api.FindVerified(info, "get_subArea", 0, 0x7A5CF0);
+    world = api.FindVerified(api.Class(image, space, "SubAreaData"), "get_worldmapId", 0, 0x7B2620);
     auto worldClass = api.Class(image, space, "WorldMapData");
-    worldById = api.FindVerified(worldClass, "GetWorldMapById", 1, 0x7BC6E0);
-    worldName = api.FindVerified(worldClass, "get_name", 0, 0x7BC770);
-    inputGetter = api.FindVerified(bindingClass, "get_ti_chatInput", 0, 0x2F78310);
-    lengthValid = api.FindVerified(chatClass, "IsTextLengthValid", 1, 0x2E4E370);
-    append = api.FindVerified(chatClass, "AppendTextToInputAndFocus", 1, 0x2E49E50);
+    worldById = api.FindVerified(worldClass, "GetWorldMapById", 1, 0x7B5350);
+    worldName = api.FindVerified(worldClass, "get_name", 0, 0x7B53E0);
+    inputGetter = api.FindVerified(bindingClass, "get_ti_chatInput", 0, 0x2F54210);
+    lengthValid = api.FindVerified(chatClass, "IsTextLengthValid", 1, 0x2E30B80);
+    append = api.FindVerified(chatClass, "AppendTextToInputAndFocus", 1, 0x2E2C660);
     // The channel ChatView's own SendToGuild/Party/TeamShortcut set before
     // validating the input, read back by TrySendMessage.
     Field(chatClass, "m_sendingChannel", 0x1EC);
-    trySend = api.FindVerified(chatClass, "TrySendMessage", 1, 0x2E58CA0);
+    trySend = api.FindVerified(chatClass, "TrySendMessage", 1, 0x2E3B4B0);
     // Optional parts: each one that does not match disables only itself.
-    try { zoneName = api.FindVerified(api.Class(image, space, "SubAreaData"), "get_name", 0, 0x7B98D0); }
+    try { zoneName = api.FindVerified(api.Class(image, space, "SubAreaData"), "get_name", 0, 0x7B2540); }
     catch (const std::exception& error) { zoneName = nullptr; Log(std::string("NOTEBOOK_ZONE_NAME_UNAVAILABLE ") + error.what()); }
     try { InstallPins(); pinsReady = true; }
     catch (const std::exception& error) { pinsReady = false; Log(std::string("NOTEBOOK_PIN_UNAVAILABLE ") + error.what()); }
@@ -459,7 +459,7 @@ bool RowMenuCallback(Obj callback, Obj view) {
     return true;
 }
 // The rows' populate event reaches this module only through the soul panel's
-// hook on DofusContextualMenuManipulator.OnContextualMenuEvent (0x173E4F0).
+// hook on DofusContextualMenuManipulator.OnContextualMenuEvent (0x1738440).
 // Without that hook a right-click would bring an empty menu (the game then
 // throws adding its null root): the rows get no menu.
 bool PopulateHooked() { return soul::PanelMenusReady(); }

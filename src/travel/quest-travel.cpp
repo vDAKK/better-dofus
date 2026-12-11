@@ -10,7 +10,7 @@ namespace {
 using namespace managed;
 constexpr const char* DataImage = "Ankama.Dofus.Core.DataCenter.dll";
 constexpr const char* WorldSpace = "Core.DataCenter.Metadata.World";
-constexpr uintptr_t BuilderRva = 0x2ACB120;
+constexpr uintptr_t BuilderRva = 0x2A98EF0;
 constexpr int IconZaap = 340;
 using BuilderFn = void (*)(Obj, Obj, Obj, Method);
 BuilderFn originalBuilder = nullptr;
@@ -103,11 +103,11 @@ void InstallQuestTravel() {
         Field(objective, "id", 16); Field(objective, "typeId", 24); Field(objective, "coords", 40); Field(objective, "mapId", 48);
         const auto info = api.Class(DataImage, WorldSpace, "MapInformationData");
         Field(info, "posX", 24); Field(info, "posY", 26);
-        mapInfo = api.FindVerified(info, "GetMapInformationById", 1, 0x7ACDD0);
-        subArea = api.FindVerified(info, "get_subArea", 0, 0x7AD080);
-        worldOf = api.FindVerified(api.Class(DataImage, WorldSpace, "SubAreaData"), "get_worldmapId", 0, 0x7B99B0);
-        currentMap = api.FindVerified(api.Class("Core.dll", "", "eue"), "zux", 0, 0x75B4F0);
-        append = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.ContextMenu", "DofusContextualMenu"), "AppendDefaultItem", 13, 0x1744C70);
+        mapInfo = api.FindVerified(info, "GetMapInformationById", 1, 0x7A5A40);
+        subArea = api.FindVerified(info, "get_subArea", 0, 0x7A5CF0);
+        worldOf = api.FindVerified(api.Class(DataImage, WorldSpace, "SubAreaData"), "get_worldmapId", 0, 0x7B2620);
+        currentMap = api.FindVerified(api.Class("Core.dll", "", "eue"), "zux", 0, 0x73E870);
+        append = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.ContextMenu", "DofusContextualMenu"), "AppendDefaultItem", 13, 0x173EBC0);
         AddHook(api.FindVerified(api.Class("Core.dll", "Core.UILogic.Quest", "QuestList"), "ObjectiveContextMenuBuilder", 2, BuilderRva), BuilderRva,
             reinterpret_cast<void*>(&BuilderHook), reinterpret_cast<void**>(&originalBuilder));
         soul::SetAuxiliaryPanelMenus(NoPopulate, Clicked);

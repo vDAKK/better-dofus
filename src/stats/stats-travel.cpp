@@ -490,7 +490,7 @@ void Install() {
         stage = "map";
         next.scene = api.Class("Core.dll", "", "erf");
         next.sceneDataField = RequireField(next.scene, "<dqly>k__BackingField", 0x118);
-        next.sceneReady = api.FindVerified(next.scene, "xzx", 0, 0x18C8C70);
+        next.sceneReady = api.FindVerified(next.scene, "xzx", 0, 0x18CE1A0);
         next.sceneData = api.Class("AleCore.dll", "AleCore.Data.UnityClient", "ClientMapData");
         next.sceneId = RequireField(next.sceneData, "id", 0x18);
         next.core = true;
@@ -505,15 +505,15 @@ void Install() {
     };
     next.places = part("places", [&] {
         next.mapInfo = api.Class(DataCenter, WorldNs, "MapInformationData");
-        next.mapInfoById = api.FindVerified(next.mapInfo, "GetMapInformationById", 1, 0x7ACDD0);
-        next.mapSubArea = api.FindVerified(next.mapInfo, "get_subArea", 0, 0x7AD080);
+        next.mapInfoById = api.FindVerified(next.mapInfo, "GetMapInformationById", 1, 0x7A5A40);
+        next.mapSubArea = api.FindVerified(next.mapInfo, "get_subArea", 0, 0x7A5CF0);
         next.subArea = api.Class(DataCenter, WorldNs, "SubAreaData");
-        next.subAreaWorld = api.FindVerified(next.subArea, "get_worldmapId", 0, 0x7B99B0);
+        next.subAreaWorld = api.FindVerified(next.subArea, "get_worldmapId", 0, 0x7B2620);
         next.subAreaId = RequireField(next.subArea, "id", 0x10);
         next.dataCenter = api.Class(DataCenter, "Core.DataCenter", "DataCenterModule");
-        next.havenbagRoot = api.FindVerified(next.dataCenter, "get_havenBagThemesDataRoot", 0, 0x7A69D0);
+        next.havenbagRoot = api.FindVerified(next.dataCenter, "get_havenBagThemesDataRoot", 0, 0x79F640);
         next.havenbags = api.Class(DataCenter, "Core.DataCenter.Metadata.House", "HavenbagThemesDataRoot");
-        next.inHavenbag = api.FindVerified(next.havenbags, "IsMapIdInHavenbag", 1, 0x7CC400);
+        next.inHavenbag = api.FindVerified(next.havenbags, "IsMapIdInHavenbag", 1, 0x7C5070);
     });
     next.walk = part("walk", [&] {
         next.walkState = api.NestedClass(api.Class("Core.dll", "", "xy"), "xv");
@@ -534,7 +534,7 @@ void Install() {
         next.requestSource = RequireField(next.request, "dkho", 0x18);
         next.requestDestination = RequireField(next.request, "dkhp", 0x1C);
         next.teleporter = api.Class("Core.dll", "", "fdw");
-        AddHook(api.FindVerified(next.teleporter, "bdbr", 1, 0x1ACB750), 0x1ACB750,
+        AddHook(api.FindVerified(next.teleporter, "bdbr", 1, 0x1ADD890), 0x1ADD890,
             reinterpret_cast<void*>(&TeleportHook), reinterpret_cast<void**>(&originalTeleport));
     });
     // A recall potion counts at its arrival on the saved zaap.
@@ -542,14 +542,14 @@ void Install() {
         next.zaaps = api.Class("Core.dll", "", "fdw");
         next.savedZaap = RequireField(next.zaaps, "<dulh>k__BackingField", 0x30);
         next.item = api.Class("Core.dll", "", "me");
-        next.itemId = api.FindVerified(next.item, "nfg", 0, 0xF301A0);
-        next.itemDataOf = api.FindVerified(next.item, "nfq", 0, 0x2B09B80);
+        next.itemId = api.FindVerified(next.item, "nfg", 0, 0xF29740);
+        next.itemDataOf = api.FindVerified(next.item, "nfq", 0, 0x29A4A80);
         next.itemData = api.Class(DataCenter, "Core.DataCenter.Metadata.Item", "ItemData");
         next.itemEffects = RequireField(next.itemData, "possibleEffects", 0x68);
         next.effect = api.Class(DataCenter, "Core.DataCenter.Metadata.Effect", "EffectInstanceData");
         next.effectAction = RequireField(next.effect, "actionId", 0x1A);
         next.inventory = api.Class("Core.dll", "", "fgn");
-        AddHook(api.FindVerified(next.inventory, "bejf", 2, 0x1BC5C70), 0x1BC5C70,
+        AddHook(api.FindVerified(next.inventory, "bejf", 2, 0x1BC1D00), 0x1BC1D00,
             reinterpret_cast<void*>(&UseHook), reinterpret_cast<void**>(&originalUse));
     });
     contract = next;

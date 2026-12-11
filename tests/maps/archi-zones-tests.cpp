@@ -749,18 +749,18 @@ void InstallNoHooks() {
     InstallArchiZones();
     Check(archiZones::installed && hooks == 0, "Installed without any hook of its own");
     Check(buttonHandler == archiZones::ButtonClick && rowHandler == archiZones::RowClick, "Clicks come from the shared native click handlers");
-    Check(guards.at("fkb.bfjg") == 0x1C5D5D0 && guards.at("fjo.bfau") == 0x1C24FD0 && guards.at("fjo.bfbh") == 0x1C26DB0 &&
-        guards.at("fjo.bfca") == 0x1C29C90 && guards.at("CartographyMapUIBinding.get_btn_conquest") == 0x2F5FE90 &&
-        guards.at("CartographyMapUIBinding.get_ctr_worldmapButtons") == 0x2F61CC0 && guards.at("fim.bexd") == 0x1CA19A0 &&
-        guards.at("fim.bexc") == 0x1CA1830 && guards.at("fil.bewh") == 0x1C1DB60 && guards.at("fil.bewj") == 0x1C1DC40 &&
-        guards.at("fil.bewn") == 0x1C1DE70 && guards.at("SubAreasDataRoot.GetSubAreaById") == 0x7B99D0 &&
-        guards.at("MonsterData.GetById") == 0x7CFC60 && guards.at("WindowFigma.get_closeButton") == 0x1808D80 &&
-        guards.at("TableColumnHeader.set_state") == 0x17D86C0, "Exact verified native contracts");
-    Check(guards.at("fin.bexq") == 0x1CA2C00 && guards.at("VisualElement.MarkDirtyRepaint") == 0x5105FB0 &&
-        guards.at("VisualElement.get_worldBound") == 0x51180D0 && !guards.contains("VisualElement.get_childCount") &&
-        guards.at("DofusIcon..ctor") == 0x1795310 && guards.at("DofusIcon.set_icon") == 0x1795BC0 &&
-        guards.at("VisualElement.get_resolvedStyle") == 0x51176F0 && guards.at("ResolvedStyleAccess.get_display") == 0x50F9CA0 &&
-        guards.at("ResolvedStyleAccess.get_opacity") == 0x50FA0E0,
+    Check(guards.at("fkb.bfjg") == 0x1C65D70 && guards.at("fjo.bfau") == 0x1C2C640 && guards.at("fjo.bfbh") == 0x1C2E420 &&
+        guards.at("fjo.bfca") == 0x1C31350 && guards.at("CartographyMapUIBinding.get_btn_conquest") == 0x2F3BD90 &&
+        guards.at("CartographyMapUIBinding.get_ctr_worldmapButtons") == 0x2F3DBC0 && guards.at("fim.bexd") == 0x1C1DBD0 &&
+        guards.at("fim.bexc") == 0x1C1D9E0 && guards.at("fil.bewh") == 0x1C1BA60 && guards.at("fil.bewj") == 0x1C1BB40 &&
+        guards.at("fil.bewn") == 0x1C1BD70 && guards.at("SubAreasDataRoot.GetSubAreaById") == 0x7B2640 &&
+        guards.at("MonsterData.GetById") == 0x7C88D0 && guards.at("WindowFigma.get_closeButton") == 0x180F050 &&
+        guards.at("TableColumnHeader.set_state") == 0x17DE990, "Exact verified native contracts");
+    Check(guards.at("fin.bexq") == 0x1C1EFC0 && guards.at("VisualElement.MarkDirtyRepaint") == 0x50DE570 &&
+        guards.at("VisualElement.get_worldBound") == 0x50F0690 && !guards.contains("VisualElement.get_childCount") &&
+        guards.at("DofusIcon..ctor") == 0x179B5E0 && guards.at("DofusIcon.set_icon") == 0x179BE90 &&
+        guards.at("VisualElement.get_resolvedStyle") == 0x50EFCB0 && guards.at("ResolvedStyleAccess.get_display") == 0x50D2260 &&
+        guards.at("ResolvedStyleAccess.get_opacity") == 0x50D26A0,
         "The reveal, the repaint, the probe and the detail's icons are verified too");
     // Every RVA verified here has a 16-byte guard in the shared table.
     for (const auto& [name, rva] : guards)

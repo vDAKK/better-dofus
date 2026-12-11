@@ -1,6 +1,6 @@
 # Guide détaillé (français)
 
-Mod expérimental pour **Dofus Unity 3.8.2.5**, version **2.19.4**.
+Mod expérimental pour **Dofus Unity 3.8.4.8**, version **2.20.0**.
 
 Miniatures au choix, animations à la carte, surbrillance, curseurs dans le style
 de Dofus, jauges à la verticale, aide à la capture d’âmes, trajets en un clic

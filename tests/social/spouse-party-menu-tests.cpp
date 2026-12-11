@@ -341,7 +341,7 @@ void Log(const std::string& s) { fake::logs.push_back(s); }
 bool SoulWidgetAvailable() { return true; } // the shared Toggle hook (soul-widget.cpp), not linked here
 bool ContextMenuCallbacksAvailable() { return true; } // the rows' click dispatch (context-display.cpp), not linked here
 void AddHook(managed::Method, uintptr_t rva, void* replacement, void** original) {
-    fake::Check(rva == 0x17550D0, "Only PlayerMenuMaker.CreateMenu is hooked");
+    fake::Check(rva == 0x174F020, "Only PlayerMenuMaker.CreateMenu is hooked");
     fake::createHook = reinterpret_cast<decltype(fake::createHook)>(replacement); *original = reinterpret_cast<void*>(&fake::OriginalCreate);
 }
 int main() { using namespace fake; try {

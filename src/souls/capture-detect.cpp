@@ -314,14 +314,14 @@ void InstallCaptureDetect(std::function<void(metamob::Capture)> sink) {
         stage = "character";
         next.character = api.Class("Core.dll", "", "eue"); Layout(next.character, "drvh", 0x130);
         next.characterInfo = api.Class("Core.dll", "", "z"); Layout(next.characterInfo, "ddgk", 0x18);
-        next.localId = api.FindVerified(next.character, "zta", 0, 0x1926D90);
+        next.localId = api.FindVerified(next.character, "zta", 0, 0x1929C10);
         stage = "item";
         // The item accessors and RVAs of soul-inventory.cpp.
         next.item = api.Class("Core.dll", "", "me");
-        next.genericId = api.FindVerified(next.item, "nfg", 0, 0xF301A0);
-        next.quantity = api.FindVerified(next.item, "nfh", 0, 0x8A19A0);
-        next.itemType = api.FindVerified(next.item, "nfu", 0, 0x2B09BF0);
-        next.data = api.FindVerified(next.item, "nfq", 0, 0x2B09B80);
+        next.genericId = api.FindVerified(next.item, "nfg", 0, 0xF29740);
+        next.quantity = api.FindVerified(next.item, "nfh", 0, 0x89A680);
+        next.itemType = api.FindVerified(next.item, "nfu", 0, 0x29A4AF0);
+        next.data = api.FindVerified(next.item, "nfq", 0, 0x29A4A80);
         next.itemData = api.Class(DataCenter, "Core.DataCenter.Metadata.Item", "ItemData");
         Layout(next.itemData, "possibleEffects", 0x68);
         Layout(api.Class(DataCenter, "Core.DataCenter.Metadata.Effect", "EffectInstanceData"), "actionId", 0x1A);
@@ -329,10 +329,10 @@ void InstallCaptureDetect(std::function<void(metamob::Capture)> sink) {
         Layout(next.integerEffect, "value", 0x78);
         stage = "monster";
         next.monster = api.Class(DataCenter, "Core.DataCenter.Metadata.Monster", "MonsterData");
-        next.byId = api.FindVerified(next.monster, "GetById", 1, 0x7CFC60);
-        next.isBoss = api.FindVerified(next.monster, "get_isBoss", 0, 0x7ACF90);
-        next.isArch = api.FindVerified(next.monster, "get_isMiniBoss", 0, 0x7ACF80);
-        next.name = api.FindVerified(next.monster, "get_name", 0, 0x7CFFE0);
+        next.byId = api.FindVerified(next.monster, "GetById", 1, 0x7C88D0);
+        next.isBoss = api.FindVerified(next.monster, "get_isBoss", 0, 0x7A5C00);
+        next.isArch = api.FindVerified(next.monster, "get_isMiniBoss", 0, 0x7A5BF0);
+        next.name = api.FindVerified(next.monster, "get_name", 0, 0x7C8C50);
         next.installed = true;
         contract = next;
     } catch (...) {

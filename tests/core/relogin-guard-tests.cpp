@@ -55,7 +55,7 @@ Klass Api::Class(const char* image, const char* space, const char* name) const {
 }
 Method Api::FindVerified(Klass klass, const char* name, int count, uintptr_t rva) const {
     if (klass == &fake::handlerClass) {
-        fake::Check(!std::strcmp(name, "pph") && count == 1 && rva == 0x19E4E70, "Verify the account-details handler");
+        fake::Check(!std::strcmp(name, "pph") && count == 1 && rva == 0x18AA080, "Verify the account-details handler");
         return &fake::handlerMethod;
     }
     fake::Check(klass == &fake::detailsClass && !std::strcmp(name, ".ctor") && count == 0 && rva == 0x63DDA0, "Verify the details' empty constructor");
@@ -72,7 +72,7 @@ Module* module = nullptr;
 Module::Module(std::filesystem::path) {}
 void Log(const std::string& text) { fake::logs.push_back(text); }
 void AddHook(managed::Method method, uintptr_t rva, void* replacement, void** original) {
-    fake::Check(method == &fake::handlerMethod && rva == 0x19E4E70, "Only the guarded handler is hooked");
+    fake::Check(method == &fake::handlerMethod && rva == 0x18AA080, "Only the guarded handler is hooked");
     fake::installedHook = reinterpret_cast<reloginGuard::HandlerFn>(replacement);
     *original = reinterpret_cast<void*>(&fake::Original);
     ++fake::hooks;

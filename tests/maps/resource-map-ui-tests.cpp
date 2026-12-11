@@ -322,8 +322,8 @@ void Module::Change(Settings value,bool){++fake::changes;if(fake::rejectChange)t
 void Log(const std::string& text){fake::logs.push_back(text);}
 void AddHook(managed::Method method,uintptr_t rva,void* replacement,void** original){
     const auto& info=*static_cast<const fake::MethodData*>(method);fake::guards["fhi."+info.name]=rva;
-    if(info.name=="OnEnable"){fake::Check(rva==0x1C1F400,"Enable RVA");fake::enableHook=reinterpret_cast<fake::LifeFn>(replacement);*original=reinterpret_cast<void*>(fake::OriginalEnable);}
-    else if(info.name=="OnDisable"){fake::Check(rva==0x1C1EF40,"Disable RVA");fake::disableHook=reinterpret_cast<fake::LifeFn>(replacement);*original=reinterpret_cast<void*>(fake::OriginalDisable);}
+    if(info.name=="OnEnable"){fake::Check(rva==0x1C26920,"Enable RVA");fake::enableHook=reinterpret_cast<fake::LifeFn>(replacement);*original=reinterpret_cast<void*>(fake::OriginalEnable);}
+    else if(info.name=="OnDisable"){fake::Check(rva==0x1C26460,"Disable RVA");fake::disableHook=reinterpret_cast<fake::LifeFn>(replacement);*original=reinterpret_cast<void*>(fake::OriginalDisable);}
     else throw std::runtime_error("Unexpected hook");
 }
 namespace fake {
@@ -402,14 +402,14 @@ void NativeTreeAndDuplicateOpen(){
     f.Open();Check(f.Scroll()==scroll&&f.Tab()==tab&&nativeEnable==2,"Duplicate native OnEnable must not duplicate controls");
     Check(Get(f.buttons).children.size()==5&&Get(f.root).children.size()==5,"One square and one window per map window");
     Check(resourceMap::CartographyWindow()==f.owner,"The open big map window is shared with the Ocre mode");
-    Check(guards.at("SectionHeader..ctor")==0x17C56B0&&guards.at("ScrollView..ctor")==0x5262040&&guards.at("CheckboxCustom.SetValueWithoutNotify")==0x177BBA0,"Verified exact constructor/value contracts");
-    Check(guards.at("CartographyMapUIBinding.get_btn_anomaly")==0x2F5FDD0&&guards.at("CartographyMapUIBinding.get_ctr_locTreeAnomaly")==0x2F619C0&&
-        guards.at("CartographyMapUIBinding.get_btn_conquest")==0x2F5FE90&&guards.at("CartographyMapUIBinding.get_ctr_worldmapButtons")==0x2F61CC0&&
-        guards.at("fjo.bfau")==0x1C24FD0&&guards.at("WindowFigma..ctor")==0x1808840&&guards.at("WindowFigma.get_closeButton")==0x1808D80&&
-        guards.at("TooltipManipulator..ctor")==0x164C3F0&&guards.at("BaseTooltipManipulator.HideTooltip")==0x163DF30&&
-        guards.at("VisualElementExtensions.AddManipulator")==0x51959A0&&guards.at("VisualElementExtensions.RemoveManipulator")==0x5196E40&&
-        guards.at("DofusButtonCustom.set_mainStyle")==0x1794930&&guards.at("DofusButtonCustom.set_enableRichText")==0x1794550&&
-        guards.at("VisualElement.IndexOf")==0x51059C0&&guards.at("VisualElement.AddToClassList")==0x50FFC30&&guards.at("VisualElement.RemoveFromHierarchy")==0x5107FE0,
+    Check(guards.at("SectionHeader..ctor")==0x17CB980&&guards.at("ScrollView..ctor")==0x523A600&&guards.at("CheckboxCustom.SetValueWithoutNotify")==0x1781E70,"Verified exact constructor/value contracts");
+    Check(guards.at("CartographyMapUIBinding.get_btn_anomaly")==0x2F3BCD0&&guards.at("CartographyMapUIBinding.get_ctr_locTreeAnomaly")==0x2F3D8C0&&
+        guards.at("CartographyMapUIBinding.get_btn_conquest")==0x2F3BD90&&guards.at("CartographyMapUIBinding.get_ctr_worldmapButtons")==0x2F3DBC0&&
+        guards.at("fjo.bfau")==0x1C2C640&&guards.at("WindowFigma..ctor")==0x180EB10&&guards.at("WindowFigma.get_closeButton")==0x180F050&&
+        guards.at("TooltipManipulator..ctor")==0x1646260&&guards.at("BaseTooltipManipulator.HideTooltip")==0x1637DA0&&
+        guards.at("VisualElementExtensions.AddManipulator")==0x516DF60&&guards.at("VisualElementExtensions.RemoveManipulator")==0x516F400&&
+        guards.at("DofusButtonCustom.set_mainStyle")==0x179AC00&&guards.at("DofusButtonCustom.set_enableRichText")==0x179A820&&
+        guards.at("VisualElement.IndexOf")==0x50DDF80&&guards.at("VisualElement.AddToClassList")==0x50D81F0&&guards.at("VisualElement.RemoveFromHierarchy")==0x50E05A0,
         "Verified exact mode tab contracts");
     for(const auto& [key,rva]:guards)
         Check(std::any_of(std::begin(Signatures),std::end(Signatures),[&](const NativeSignature& guard){return guard.rva==rva;}),
@@ -845,7 +845,7 @@ int main(){
         resourceMap::InstallIcons();
         auto icon=fake::Make("VisualElement",true);resourceMap::LoadItemIcon(icon,39401);
         fake::Check(fake::Get(icon).size==39401,"New ores use the native item catalog");
-        fake::Check(fake::guards.at("AddressableEntry..ctor")==0x6705B0&&fake::guards.at("pv.phz")==0x2EFBDA0,"Native image methods pinned");
+        fake::Check(fake::guards.at("AddressableEntry..ctor")==0x6705B0&&fake::guards.at("pv.phz")==0x2D8E5B0,"Native image methods pinned");
         fake::NativeTreeAndDuplicateOpen();std::cout<<"native lifecycle passed\n";
         fake::TabLikeTheGame();std::cout<<"mode tab made as the game's passed\n";
         fake::TabExclusiveWithGameModes();std::cout<<"mode tab exclusive with the game's modes passed\n";

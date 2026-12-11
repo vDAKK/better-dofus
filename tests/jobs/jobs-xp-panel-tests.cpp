@@ -253,9 +253,9 @@ managed::Obj Module::FindService(const char* name)const{
 }
 void Log(const std::string& message){fixture::logs.push_back(message);}
 void AddHook(managed::Method,uintptr_t rva,void*,void** original){
-    if(rva==0x2B8D760)*original=reinterpret_cast<void*>(fixture::NativeEnable);
-    else if(rva==0x2B8D650)*original=reinterpret_cast<void*>(fixture::NativeDisable);
-    else if(rva==0x2B85B70)*original=reinterpret_cast<void*>(fixture::NativeSwitch);
+    if(rva==0x2B5BDE0)*original=reinterpret_cast<void*>(fixture::NativeEnable);
+    else if(rva==0x2B5BCD0)*original=reinterpret_cast<void*>(fixture::NativeDisable);
+    else if(rva==0x2B541F0)*original=reinterpret_cast<void*>(fixture::NativeSwitch);
     else throw std::runtime_error("Unexpected hook");
 }
 namespace soul {void SetAuxiliaryPanelAction(bool(*fn)(managed::Obj)){fixture::action=fn;}bool PanelReady(){return true;}}

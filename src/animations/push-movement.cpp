@@ -149,8 +149,8 @@ void InstallInstantPushMovement() {
     pushClass = api.Class("Core.dll", "", "yg");
     routeClass = api.Class("Core.dll", "", "epw");
     auto entityClass = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
-    api.Native(api.Find(pushClass, "rtk", 8), 0x26B27B0);
-    finishCell = reinterpret_cast<PositionFn>(api.Native(api.Find(entityClass, "rpp", 3), 0x26933F0));
-    nextCell = reinterpret_cast<NextFn>(api.Native(api.Find(pushClass, "ruu", 1), 0x26B2D90));
-    AddNativeHook(0x26B27B0, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
+    api.Native(api.Find(pushClass, "rtk", 8), 0x2680500);
+    finishCell = reinterpret_cast<PositionFn>(api.Native(api.Find(entityClass, "rpp", 3), 0x2651DD0));
+    nextCell = reinterpret_cast<NextFn>(api.Native(api.Find(pushClass, "ruu", 1), 0x2680AE0));
+    AddNativeHook(0x2680500, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
 }

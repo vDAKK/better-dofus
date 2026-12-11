@@ -60,21 +60,21 @@ void QuestReason(const std::string& reason) {
 void Install() {
     if (state.installed) return;
     auto inventoryService = api.Class("Core.dll","","fgn");
-    api.FindVerified(inventoryService,"befn",0,0x13946C0);
+    api.FindVerified(inventoryService,"befn",0,0x138DC60);
     state.itemClass = api.Class("Core.dll","","me");
     state.maskClass = api.Class("Core.dll","Core.UILogic.Inventory","ItemMasks");
     state.integerClass = api.Class("Ankama.Dofus.Core.DataCenter.dll","Core.DataCenter.Metadata.Effect.Instance","EffectInstanceInteger");
-    api.FindVerified(state.itemClass,"nfg",0,0xF301A0);
-    api.FindVerified(state.itemClass,"nfh",0,0x8A19A0);
-    api.FindVerified(state.itemClass,"ngz",0,0x2B0A450);
-    api.FindVerified(state.itemClass,"nfu",0,0x2B09BF0);
-    api.FindVerified(state.itemClass,"nfm",0,0x2B09880);
-    api.FindVerified(state.itemClass,"nfq",0,0x2B09B80); // Its ItemData, as capture-detect reads it.
+    api.FindVerified(state.itemClass,"nfg",0,0xF29740);
+    api.FindVerified(state.itemClass,"nfh",0,0x89A680);
+    api.FindVerified(state.itemClass,"ngz",0,0x29A5330);
+    api.FindVerified(state.itemClass,"nfu",0,0x29A4AF0);
+    api.FindVerified(state.itemClass,"nfm",0,0x29A4780);
+    api.FindVerified(state.itemClass,"nfq",0,0x29A4A80); // Its ItemData, as capture-detect reads it.
     state.dataClass = api.Class("Ankama.Dofus.Core.DataCenter.dll","Core.DataCenter.Metadata.Item","ItemData");
     state.questClass = api.Class("Core.dll","","ffo");
     state.progressClass = api.Class("Core.dll","","fff");
-    api.FindVerified(state.questClass,"bdqk",0,0x93EA60); // Completed quest IDs, short.
-    api.FindVerified(state.questClass,"bdqg",0,0x7240F0); // Current per-quest progress.
+    api.FindVerified(state.questClass,"bdqk",0,0x937740); // Completed quest IDs, short.
+    api.FindVerified(state.questClass,"bdqg",0,0x7272F0); // Current per-quest progress.
     state.installed = true;
 }
 // A boss soul (type 327) holds every monster its static effects 4058 list: a

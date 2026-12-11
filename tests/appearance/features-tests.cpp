@@ -41,19 +41,19 @@ struct Object {
 struct MethodInfo { Class* type; std::string name; int argc; uintptr_t rva; };
 struct Declaration { const char* type; const char* name; int argc; uintptr_t rva; };
 constexpr Declaration declarations[] = {
-    {"EntityLook", "dcsk", 0, 0x770340}, {"EntityLook", "dcrw", 1, 0x76FEF0},
-    {"EntityLook", "dcry", 1, 0x76FFD0}, {"EntityInfo", "bazw", 1, 0x19BBCB0},
-    {"EntityInfo", "bbai", 1, 0x19BC170}, {"EntityInfo", "bbac", 2, 0x19BBF20},
-    {"exu", "bbcq", 2, 0x19C0F70}, {"eue", "zta", 0, 0x1926D90},
-    {"eze", "bbow", 1, 0x19FB540}, {"eze", "bbpc", 2, 0x19FBAB0},
-    {"mnx", "dccr", 3, 0x747700},
-    {"AnimatedEntity", "ror", 0, 0x2692310},
-    {"AnimatedEntity", "ros", 0, 0x2692580},
-    {"AnimatedEntity", "rqs", 0, 0x26948D0},
-    {"yp", "rwn", 1, 0x26BA370}, {"yp", "rwo", 1, 0x26B8680},
-    {"EntityInfo", "bazl", 0, 0x19BB800}, {"EntityInfo", "bbbg", 2, 0x19BCAD0},
-    {"fvn", "bgcw", 0, 0x72AFC0}, {"li", "ogv", 0, 0x6702A0},
-    {"EntityInfo", "bbaw", 2, 0x19BC6F0},
+    {"EntityLook", "dcsk", 0, 0x76A5C0}, {"EntityLook", "dcrw", 1, 0x76A170},
+    {"EntityLook", "dcry", 1, 0x76A250}, {"EntityInfo", "bazw", 1, 0x19CBB00},
+    {"EntityInfo", "bbai", 1, 0x19CBFC0}, {"EntityInfo", "bbac", 2, 0x19CBD70},
+    {"exu", "bbcq", 2, 0x19D0680}, {"eue", "zta", 0, 0x1929C10},
+    {"eze", "bbow", 1, 0x1A0B6F0}, {"eze", "bbpc", 2, 0x1A0BC60},
+    {"mnx", "dccr", 3, 0x75B440},
+    {"AnimatedEntity", "ror", 0, 0x2650CF0},
+    {"AnimatedEntity", "ros", 0, 0x2650F60},
+    {"AnimatedEntity", "rqs", 0, 0x2653230},
+    {"yp", "rwn", 1, 0x2689190}, {"yp", "rwo", 1, 0x2687110},
+    {"EntityInfo", "bazl", 0, 0x19CB650}, {"EntityInfo", "bbbg", 2, 0x19CC920},
+    {"fvn", "bgcw", 0, 0x72E1C0}, {"li", "ogv", 0, 0x6702A0},
+    {"EntityInfo", "bbaw", 2, 0x19CC540},
 };
 std::map<std::string, std::unique_ptr<Class>> classes;
 std::vector<std::unique_ptr<Object>> objects;
@@ -325,15 +325,15 @@ static bool NativeCreatureHide(managed::Obj self, managed::Method) {
 }
 void AddHook(managed::Method method, uintptr_t rva, void* replacement, void** original) {
     managed::api.Native(method, rva);
-    if (rva == 0x19FBAB0) {
+    if (rva == 0x1A0BC60) {
         fake::convertHook = reinterpret_cast<fake::ConvertFn>(replacement);
         *original = reinterpret_cast<void*>(NativeConvert);
     }
-    else if (rva == 0x2692310) {
+    else if (rva == 0x2650CF0) {
         fake::creatureLookHook = reinterpret_cast<fake::CreatureLookFn>(replacement);
         *original = reinterpret_cast<void*>(NativeCreatureLook);
-    } else if (rva == 0x26BA370 || rva == 0x26B8680) {
-        auto& hook = rva == 0x26BA370 ? fake::creatureHideHook : fake::creatureForcedHideHook;
+    } else if (rva == 0x2689190 || rva == 0x2687110) {
+        auto& hook = rva == 0x2689190 ? fake::creatureHideHook : fake::creatureForcedHideHook;
         hook = reinterpret_cast<fake::CreatureHideFn>(replacement);
         *original = reinterpret_cast<void*>(NativeCreatureHide);
     } else throw std::runtime_error("Unexpected feature hook");
@@ -489,8 +489,8 @@ void SubentityEligibilityAndNativeFallback() {
         const auto calls = nativeCreatureLookCalls;
         Check(creatureLookHook(child, nullptr) == nativeResult && nativeCreatureLookCalls == calls + 1,
             "Ineligible attachment did not use the native path");
-        Check(!f.F().PreserveMiniatureAttachmentVisibility(child, gameBase + 0x2694AFF) &&
-              !f.F().PreserveMiniatureAttachmentVisibility(child, gameBase + 0x269770B),
+        Check(!f.F().PreserveMiniatureAttachmentVisibility(child, gameBase + 0x26533EE) &&
+              !f.F().PreserveMiniatureAttachmentVisibility(child, gameBase + 0x2655FBB),
               "Ineligible attachment bypassed native visibility");
     };
     for (int mode : {0, 1}) { f.state.settings.roleplayMode = mode; native(); }
@@ -523,7 +523,7 @@ void SubentityEligibilityAndNativeFallback() {
     Check(creatureLookHook(child, nullptr) == rider, "Mirrored valid rider appearance rejected");
     Put(rider, 0x34, 0.1f); Put(rider, 0x38, 0.05f);
     Check(creatureLookHook(child, nullptr) == rider &&
-          f.F().PreserveMiniatureAttachmentVisibility(child, gameBase + 0x2694AFF),
+          f.F().PreserveMiniatureAttachmentVisibility(child, gameBase + 0x26533EE),
           "Small finite authored child scales must not invent a native visibility exclusion");
     Check(!f.state.stopRequested.load(), "Guarded unavailable data stopped the module");
 }
@@ -535,7 +535,7 @@ void MountedVisibilityNativePolicies() {
         Put(child, 0x1B8, root); Put(child, 0x180, rider); Put(child, 0x408, f.context);
         Put<int64_t>(child, 0x210, 0);
         Get(mount).sublooks[{2, 0}] = rider;
-        const uintptr_t hideCaller = gameBase + 0x2694AFF, forcedCaller = gameBase + 0x269770B;
+        const uintptr_t hideCaller = gameBase + 0x26533EE, forcedCaller = gameBase + 0x2655FBB;
         const auto visible = [&](bool nativeVisibility, bool correctLookOnly) {
             // Saved native order: ric stores rmp in +0x3FD; rgx evaluates
             // visibility policy, then independently applies the rmo gate.

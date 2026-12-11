@@ -68,9 +68,9 @@ void* Api::FieldAddress(Obj o,const char* name) const {
 }
 Method Api::FindVerified(Klass,const char* name,int argc,uintptr_t rva) const {
     const std::map<std::string,uintptr_t> expected{
-        {"rhj",0x2682C90},{"rho",0x2682F80},{"xzx",0x18C8C70},{"xzr",0x11FC190},
-        {"dcku",0x75B4A0},{"op_Implicit",0x4F5F560},{"get_enabled",0x4F18BB0},
-        {"get_gameObject",0x4F500B0},{"get_activeInHierarchy",0x4F58540}};
+        {"rhj",0x26640F0},{"rho",0x26643E0},{"xzx",0x18CE1A0},{"xzr",0x11F5730},
+        {"dcku",0x73E820},{"op_Implicit",0x4F37B20},{"get_enabled",0x4EF1170},
+        {"get_gameObject",0x4F28670},{"get_activeInHierarchy",0x4F30B00}};
     fake::Check(expected.at(name)==rva,"Unverified native method");
     auto m=std::make_unique<fake::MethodInfo>(fake::MethodInfo{name,argc}); auto ptr=m.get();
     fake::methods.push_back(std::move(m)); return ptr;

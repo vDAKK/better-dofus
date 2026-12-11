@@ -43,29 +43,29 @@ int64_t Quantity(Obj inventory, int item) {
 void Install() {
     if (installed) return;
     const auto data = api.Class(DataImage, "Core.DataCenter", "DataCenterModule");
-    recipesRoot = api.FindVerified(data, "get_recipesDataRoot", 0, 0x7A8FF0);
-    recipeByResult = api.FindVerified(api.Class(DataImage, JobSpace, "RecipesDataRoot"), "GetRecipeByResultId", 1, 0x7D2690);
+    recipesRoot = api.FindVerified(data, "get_recipesDataRoot", 0, 0x7A1C60);
+    recipeByResult = api.FindVerified(api.Class(DataImage, JobSpace, "RecipesDataRoot"), "GetRecipeByResultId", 1, 0x7CB300);
     const auto recipe = api.Class(DataImage, JobSpace, "RecipeData");
     Field(recipe, "resultId", 16); Field(recipe, "resultLevel", 36); Field(recipe, "ingredientIds", 40); Field(recipe, "quantities", 48);
     const auto item = api.Class(DataImage, "Core.DataCenter.Metadata.Item", "ItemData");
-    itemById = api.FindVerified(item, "GetItemById", 1, 0x7CCD10);
-    itemName = api.FindVerified(item, "get_name", 0, 0x7CD0D0);
+    itemById = api.FindVerified(item, "GetItemById", 1, 0x7C5980);
+    itemName = api.FindVerified(item, "get_name", 0, 0x7C5D40);
     priceClass = api.Class("Core.dll", "", "fbq");
-    averagePrice = api.FindVerified(priceClass, "bcka", 1, 0x1A60D50);
+    averagePrice = api.FindVerified(priceClass, "bcka", 1, 0x1A6C610);
     const auto inventories = api.Class("Core.dll", "", "fgn");
-    bagInventory = api.FindVerified(inventories, "befn", 0, 0x13946C0);
+    bagInventory = api.FindVerified(inventories, "befn", 0, 0x138DC60);
     Field(inventories, "dvfm", 248); // The bank's inventory, null until the game creates it.
     inventoryClass = inventories;
     const auto inventory = api.Class("Core.dll", "Core.UILogic.Inventory", "Inventory");
-    quantityOf = api.FindVerified(inventory, "GetItemsQuantityFromGid", 1, 0x2B7B620);
-    objectNumber = api.FindVerified(inventory, "get_objectNumber", 0, 0x2B7E7F0);
-    itemWithGid = api.FindVerified(inventory, "GetItemWithGid", 1, 0x2B7B500);
-    viewOf = api.FindVerified(inventory, "GetView", 1, 0x2B7B820);
-    viewContent = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Inventory.Views", "AbstractStorageView"), "get_content", 0, 0x2B76E40);
+    quantityOf = api.FindVerified(inventory, "GetItemsQuantityFromGid", 1, 0x2B49CA0);
+    objectNumber = api.FindVerified(inventory, "get_objectNumber", 0, 0x2B4CE70);
+    itemWithGid = api.FindVerified(inventory, "GetItemWithGid", 1, 0x2B49B80);
+    viewOf = api.FindVerified(inventory, "GetView", 1, 0x2B49EA0);
+    viewContent = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Inventory.Views", "AbstractStorageView"), "get_content", 0, 0x2B454C0);
     const auto places = api.Class("Core.dll", "", "mb");
-    bankOf = api.FindVerified(places, "oku", 0, 0x2B034C0);
-    havenBagOf = api.FindVerified(places, "okv", 0, 0x2B034F0);
-    api.FindVerified(api.Class("Core.dll", "", "me"), "nfj", 0, 0x71F160);
+    bankOf = api.FindVerified(places, "oku", 0, 0x299E730);
+    havenBagOf = api.FindVerified(places, "okv", 0, 0x299E760);
+    api.FindVerified(api.Class("Core.dll", "", "me"), "nfj", 0, 0x722360);
     installed = true;
 }
 

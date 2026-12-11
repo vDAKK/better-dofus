@@ -253,10 +253,10 @@ void Module::Change(Settings next,bool){++fake::changes;settings=next;} // Saved
 managed::Obj Module::FindService(const char* name)const{return fake::services[name];}
 void Log(const std::string& text){fake::logs.push_back(text);}
 void AddHook(managed::Method,uintptr_t rva,void* replacement,void** original){
-    if(rva==0x174F4E0){fake::createHook=reinterpret_cast<decltype(fake::createHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalCreate);}
-    else if(rva==0x1C63E90){fake::mapMenuHook=reinterpret_cast<decltype(fake::mapMenuHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalMapMenu);}
-    else if(rva==0x1C020D0){fake::miniBuildHook=reinterpret_cast<decltype(fake::miniBuildHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalBuild);}
-    else if(rva==0x1C59070){fake::bigBuildHook=reinterpret_cast<decltype(fake::bigBuildHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalBuild);}
+    if(rva==0x1749430){fake::createHook=reinterpret_cast<decltype(fake::createHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalCreate);}
+    else if(rva==0x1C6C760){fake::mapMenuHook=reinterpret_cast<decltype(fake::mapMenuHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalMapMenu);}
+    else if(rva==0x1C08C80){fake::miniBuildHook=reinterpret_cast<decltype(fake::miniBuildHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalBuild);}
+    else if(rva==0x1C619E0){fake::bigBuildHook=reinterpret_cast<decltype(fake::bigBuildHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalBuild);}
     else throw std::runtime_error("Unexpected hook");
 }
 namespace soul {

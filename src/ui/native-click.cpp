@@ -37,11 +37,11 @@ void Install() {
     auto clickable = api.Class(UiAssembly, UiSpace, "Clickable");
     auto manipulator = api.Class(UiAssembly, UiSpace, "Manipulator");
     auto extended = api.Class("Core.dll", "Core.UILogic.Components.Figma", "ExtendedClickable");
-    getActive = api.FindVerified(clickable, "get_active", 0, 0x72AA90);
-    containsPointer = api.FindVerified(clickable, "ContainsPointer", 1, 0x50B0A00);
-    getTarget = api.FindVerified(manipulator, "get_target", 0, 0x3395EE0);
-    api.FindVerified(api.Class(UiAssembly, UiSpace, "VisualElement"), "get_enabledInHierarchy", 0, 0x5116300);
-    AddHook(api.FindVerified(extended, "ProcessUpEvent", 3, 0x17B19B0), 0x17B19B0, reinterpret_cast<void*>(&UpHook), reinterpret_cast<void**>(&originalUp));
+    getActive = api.FindVerified(clickable, "get_active", 0, 0x72DC90);
+    containsPointer = api.FindVerified(clickable, "ContainsPointer", 1, 0x5088FC0);
+    getTarget = api.FindVerified(manipulator, "get_target", 0, 0x3371DE0);
+    api.FindVerified(api.Class(UiAssembly, UiSpace, "VisualElement"), "get_enabledInHierarchy", 0, 0x50EE8C0);
+    AddHook(api.FindVerified(extended, "ProcessUpEvent", 3, 0x17B7C80), 0x17B7C80, reinterpret_cast<void*>(&UpHook), reinterpret_cast<void**>(&originalUp));
     installed = true;
 }
 bool Available() { return installed; }

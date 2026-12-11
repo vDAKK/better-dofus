@@ -71,12 +71,12 @@ namespace managed {
 Api api{};
 Klass Api::Class(const char*,const char*,const char* name) const { return fake::Type(name); }
 Method Api::FindVerified(Klass,const char* name,int argc,uintptr_t rva) const {
-    static const std::map<std::string,uintptr_t> expected{{"xzx",0x18C8C70},{"xzr",0x11FC190},
-        {"op_Implicit",0x4F5F560},{"get_enabled",0x4F18BB0},{"get_gameObject",0x4F500B0},
-        {"get_activeInHierarchy",0x4F58540},{"get_sortingLayerID",0x4F18EB0},
-        {"GetLayerValueFromID",0x4EEE610},{"get_sortingOrder",0x4F190D0},
-        {"GetSharedMaterials",0x4F18380},{"get_renderQueue",0x4F0C450},
-        {"get_sortingGroupID",0x4F18D30},{"get_invalidSortingGroupID",0x4F9CD50}};
+    static const std::map<std::string,uintptr_t> expected{{"xzx",0x18CE1A0},{"xzr",0x11F5730},
+        {"op_Implicit",0x4F37B20},{"get_enabled",0x4EF1170},{"get_gameObject",0x4F28670},
+        {"get_activeInHierarchy",0x4F30B00},{"get_sortingLayerID",0x4EF1470},
+        {"GetLayerValueFromID",0x4EC6BD0},{"get_sortingOrder",0x4EF1690},
+        {"GetSharedMaterials",0x4EF0940},{"get_renderQueue",0x4EE4A10},
+        {"get_sortingGroupID",0x4EF12F0},{"get_invalidSortingGroupID",0x4F75310}};
     fake::Check(expected.at(name) == rva, "Unexpected world RVA");
     auto method = std::make_unique<fake::MethodInfo>(fake::MethodInfo{name,argc});
     auto result = method.get(); fake::methods.push_back(std::move(method)); return result;

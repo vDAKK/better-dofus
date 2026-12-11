@@ -69,8 +69,8 @@ Obj Api::Invoke(Method method, Obj self, std::initializer_list<void*> args) cons
     using namespace fake; const auto& m = *static_cast<const MethodInfo*>(method); std::vector<void*> a(args);
     Check(int(a.size()) == m.argc, "Native arity mismatch");
     if (m.name == "bdso") { Check(m.rva == 0x682250 && self == service, "Hunt table getter on the pinned service"); return Get(self).refs["hunts"]; }
-    if (m.name == "get_pointsOfInterestDataRoot") { Check(m.rva == 0x7A8870 && !self, "Static metadata root"); return poiRoot; }
-    if (m.name == "get_name") { Check(m.rva == 0x7B0550, "Point of interest name"); return Get(self).refs["name"]; }
+    if (m.name == "get_pointsOfInterestDataRoot") { Check(m.rva == 0x7A14E0 && !self, "Static metadata root"); return poiRoot; }
+    if (m.name == "get_name") { Check(m.rva == 0x7A91C0, "Point of interest name"); return Get(self).refs["name"]; }
     throw std::runtime_error("Unexpected fake invocation: " + m.name);
 }
 Obj Api::Call(Obj self, const char* n, std::initializer_list<void*> args) const {
@@ -109,7 +109,7 @@ int main() {
     try {
         fake::Initialize();
         treasure::InstallHunt(); treasure::InstallHunt();
-        Check(guards.at("ffr.bdso") == 0x682250 && guards.at("PointOfInterestData.get_name") == 0x7B0550 && guards.at("DataCenterModule.get_pointsOfInterestDataRoot") == 0x7A8870, "Pinned native hunt contracts");
+        Check(guards.at("ffr.bdso") == 0x682250 && guards.at("PointOfInterestData.get_name") == 0x7A91C0 && guards.at("DataCenterModule.get_pointsOfInterestDataRoot") == 0x7A14E0, "Pinned native hunt contracts");
         {
             Fixture f;
             Check(!treasure::CurrentStep().active, "No known step means no active hunt");

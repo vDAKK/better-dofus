@@ -140,16 +140,16 @@ void InstallGlowInteractives() {
     RequireField(methods.animator, "colorModifier", 0x34); // Color.a is +12.
     RequireField(methods.element, "meshRenderer", 0x20);
     RequireField(methods.map, "id", 0x18);
-    methods.list = api.FindVerified(methods.service, "rhj", 0, 0x2682C90);
-    methods.find = api.FindVerified(methods.service, "rho", 2, 0x2682F80);
-    methods.ready = api.FindVerified(methods.mapService, "xzx", 0, 0x18C8C70);
-    methods.mapData = api.FindVerified(methods.mapService, "xzr", 0, 0x11FC190);
-    methods.children = api.FindVerified(methods.animated, "dcku", 0, 0x75B4A0);
+    methods.list = api.FindVerified(methods.service, "rhj", 0, 0x26640F0);
+    methods.find = api.FindVerified(methods.service, "rho", 2, 0x26643E0);
+    methods.ready = api.FindVerified(methods.mapService, "xzx", 0, 0x18CE1A0);
+    methods.mapData = api.FindVerified(methods.mapService, "xzr", 0, 0x11F5730);
+    methods.children = api.FindVerified(methods.animated, "dcku", 0, 0x73E820);
     auto unity = [](const char* type) { return api.Class("UnityEngine.CoreModule.dll", "UnityEngine", type); };
-    methods.exists = api.FindVerified(unity("Object"), "op_Implicit", 1, 0x4F5F560);
-    methods.enabled = api.FindVerified(unity("Renderer"), "get_enabled", 0, 0x4F18BB0);
-    methods.gameObject = api.FindVerified(unity("Component"), "get_gameObject", 0, 0x4F500B0);
-    methods.active = api.FindVerified(unity("GameObject"), "get_activeInHierarchy", 0, 0x4F58540);
+    methods.exists = api.FindVerified(unity("Object"), "op_Implicit", 1, 0x4F37B20);
+    methods.enabled = api.FindVerified(unity("Renderer"), "get_enabled", 0, 0x4EF1170);
+    methods.gameObject = api.FindVerified(unity("Component"), "get_gameObject", 0, 0x4F28670);
+    methods.active = api.FindVerified(unity("GameObject"), "get_activeInHierarchy", 0, 0x4F30B00);
     methods.installed = true;
 }
 

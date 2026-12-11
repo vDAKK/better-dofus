@@ -100,8 +100,8 @@ bool CheckedLandingOverride(Obj behavior, Obj state) {
 bool LandingAt(int bone, Method method, uintptr_t caller) {
     const auto scope = LandingScope::current;
     if (scope && scope->allowed &&
-        (caller == gameBase + 0x26A806C || caller == gameBase + 0x26A8FB3)) {
-        if (caller == gameBase + 0x26A806C) scope->frame->committed = true;
+        (caller == gameBase + 0x2678C7B || caller == gameBase + 0x2679B23)) {
+        if (caller == gameBase + 0x2678C7B) scope->frame->committed = true;
         return false;
     }
     return originalLanding(bone, method);
@@ -216,16 +216,16 @@ void InstallInstantMovement() {
     auto entityClass = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
     auto animatedClass = api.Class("Ankama.Dofus.Core.Characters.dll", "CoreAnimated", "Animated");
     auto appearancesClass = api.Class("Ankama.Dofus.Core.Characters.dll", "", "moh");
-    api.Native(api.Find(walkClass, "rtk", 8), 0x26A7830);
-    finishCell = reinterpret_cast<PositionFn>(api.Native(api.Find(entityClass, "rpp", 3), 0x26933F0));
-    api.Native(api.Find(walkClass, "rto", 2), 0x26A7DE0);
-    api.Native(api.Find(walkClass, "rtu", 1), 0x26A8E90);
-    appearanceBone = reinterpret_cast<AppearanceFn>(api.Native(api.Find(animatedClass, "dcjr", 0), 0x75A2A0));
-    api.Native(api.Find(appearancesClass, "dcqk", 1), 0x778BD0);
-    api.NativeAt(0x26A8067);
-    api.NativeAt(0x26A8FAE);
-    AddNativeHook(0x778BD0, reinterpret_cast<void*>(LandingHook), reinterpret_cast<void**>(&originalLanding));
-    AddNativeHook(0x26A7DE0, reinterpret_cast<void*>(NextHook), reinterpret_cast<void**>(&originalNext));
-    AddNativeHook(0x26A8E90, reinterpret_cast<void*>(FinishHook), reinterpret_cast<void**>(&originalFinish));
-    AddNativeHook(0x26A7830, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
+    api.Native(api.Find(walkClass, "rtk", 8), 0x2678420);
+    finishCell = reinterpret_cast<PositionFn>(api.Native(api.Find(entityClass, "rpp", 3), 0x2651DD0));
+    api.Native(api.Find(walkClass, "rto", 2), 0x26789D0);
+    api.Native(api.Find(walkClass, "rtu", 1), 0x2679A00);
+    appearanceBone = reinterpret_cast<AppearanceFn>(api.Native(api.Find(animatedClass, "dcjr", 0), 0x73D5B0));
+    api.Native(api.Find(appearancesClass, "dcqk", 1), 0x7763A0);
+    api.NativeAt(0x2678C76);
+    api.NativeAt(0x2679B1E);
+    AddNativeHook(0x7763A0, reinterpret_cast<void*>(LandingHook), reinterpret_cast<void**>(&originalLanding));
+    AddNativeHook(0x26789D0, reinterpret_cast<void*>(NextHook), reinterpret_cast<void**>(&originalNext));
+    AddNativeHook(0x2679A00, reinterpret_cast<void*>(FinishHook), reinterpret_cast<void**>(&originalFinish));
+    AddNativeHook(0x2678420, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
 }

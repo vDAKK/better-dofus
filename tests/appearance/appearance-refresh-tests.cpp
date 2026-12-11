@@ -64,8 +64,8 @@ Api api{};
 Klass Api::Class(const char*, const char*, const char* name) const { return fake::Type(name); }
 Method Api::Find(Klass klass, const char* name, int argc) const {
     static const std::map<std::string, uintptr_t> rvas = {
-        {"bbcp", 0x19C0EE0}, {"bbcq", 0x19C0F70}, {"bazl", 0x19BB800},
-        {"bazw", 0x19BBCB0}, {"vxf", 0x27D7360}, {"rry", 0x26976A0}
+        {"bbcp", 0x19D05F0}, {"bbcq", 0x19D0680}, {"bazl", 0x19CB650},
+        {"bazw", 0x19CBB00}, {"vxf", 0x27A66E0}, {"rry", 0x2655F50}
     };
     auto item = std::make_unique<fake::MethodInfo>(fake::MethodInfo{
         static_cast<fake::Class*>(klass), name, argc, rvas.at(name)});

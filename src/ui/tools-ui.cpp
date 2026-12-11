@@ -199,22 +199,22 @@ void Install(){if(installed)return;
     // The panels' windows are built on the soul panel's contracts; their ⋯ menus get their rows through its menu hook.
     if(!soul::PanelReady())throw std::runtime_error("Soul panel unavailable");
     auto scroll=api.Class("UnityEngine.UIElementsModule.dll","UnityEngine.UIElements","ScrollView");
-    api.FindVerified(scroll,".ctor",0,0x5262FA0);api.FindVerified(scroll,"get_contentContainer",0,0x5262FB0);
+    api.FindVerified(scroll,".ctor",0,0x523B560);api.FindVerified(scroll,"get_contentContainer",0,0x523B570);
     auto klass=api.Class("Core.dll",Menus,"DofusContextualMenu");
-    appendTitle=api.FindVerified(klass,"AppendTitle",1,0x1745F70);appendSeparator=api.FindVerified(klass,"AppendSeparator",0,0x17456B0);appendItem=api.FindVerified(klass,"AppendDefaultItem",13,0x1744C70);
-    appendCheckbox=api.FindVerified(klass,"AppendCheckboxItem",9,0x17443E0);
-    appendRadio=api.FindVerified(klass,"AppendRadioButtonItem",12,0x17452A0);
+    appendTitle=api.FindVerified(klass,"AppendTitle",1,0x173FEC0);appendSeparator=api.FindVerified(klass,"AppendSeparator",0,0x173F600);appendItem=api.FindVerified(klass,"AppendDefaultItem",13,0x173EBC0);
+    appendCheckbox=api.FindVerified(klass,"AppendCheckboxItem",9,0x173E330);
+    appendRadio=api.FindVerified(klass,"AppendRadioButtonItem",12,0x173F1F0);
     // "Réduire les titres des modules": the mod's rows move up before the game's separator.
-    insertItem=api.FindVerified(klass,"InsertItem",2,0x1746860);removeItemAt=api.FindVerified(klass,"RemoveItemAt",1,0x1746C00);
+    insertItem=api.FindVerified(klass,"InsertItem",2,0x17407B0);removeItemAt=api.FindVerified(klass,"RemoveItemAt",1,0x1740B50);
     separatorItem=api.Class("Core.dll",Menus,"ContextMenuSeparatorItem");
-    auto extensions=api.Class("UnityEngine.UIElementsModule.dll","UnityEngine.UIElements","VisualElementExtensions");add=api.FindVerified(extensions,"AddManipulator",2,0x51959A0);remove=api.FindVerified(extensions,"RemoveManipulator",2,0x5196E40);
+    auto extensions=api.Class("UnityEngine.UIElementsModule.dll","UnityEngine.UIElements","VisualElementExtensions");add=api.FindVerified(extensions,"AddManipulator",2,0x516DF60);remove=api.FindVerified(extensions,"RemoveManipulator",2,0x516F400);
     auto window=api.Class("Core.dll","Core.UILogic.Components","MagneticDragWindow");
-    setHeaderSize=api.FindVerified(window,"SetHeaderSize",1,0x1615630);
+    setHeaderSize=api.FindVerified(window,"SetHeaderSize",1,0x1610050);
     // The native widget list ("…" in the top bar) receives no owned entries;
     // only its "Réduire les titres des modules" sub-menu lists the mod panels.
     auto manager=api.Class("Core.dll","Core.UILogic.Common","WidgetManager");
-    AddHook(api.FindVerified(manager,"CreateHeaderSubMenu",0,0x184A490),0x184A490,reinterpret_cast<void*>(&SubMenuHook),reinterpret_cast<void**>(&originalSubMenu));
-    AddHook(api.FindVerified(manager,"SetAllHeaderState",1,0x184E760),0x184E760,reinterpret_cast<void*>(&AllHeadersHook),reinterpret_cast<void**>(&originalAll));
+    AddHook(api.FindVerified(manager,"CreateHeaderSubMenu",0,0x1850750),0x1850750,reinterpret_cast<void*>(&SubMenuHook),reinterpret_cast<void**>(&originalSubMenu));
+    AddHook(api.FindVerified(manager,"SetAllHeaderState",1,0x1854A20),0x1854A20,reinterpret_cast<void*>(&AllHeadersHook),reinterpret_cast<void**>(&originalAll));
     soul::SetAuxiliaryPanelMenus(Populate,Callback);installed=true;
 }
 bool Available(){return installed;}

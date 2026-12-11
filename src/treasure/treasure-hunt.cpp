@@ -33,8 +33,8 @@ void InstallHunt() {
     RequireField(stepClass, "deby", 0x20); RequireField(stepClass, "deca", 0x28);
     hunts = api.FindVerified(serviceClass, "bdso", 0, 0x682250);
     poiClass = api.Class(DataCenter, "Core.DataCenter.Metadata.Quest.TreasureHunt", "PointOfInterestData");
-    poiName = api.FindVerified(poiClass, "get_name", 0, 0x7B0550);
-    poiRoot = api.FindVerified(api.Class(DataCenter, "Core.DataCenter", "DataCenterModule"), "get_pointsOfInterestDataRoot", 0, 0x7A8870);
+    poiName = api.FindVerified(poiClass, "get_name", 0, 0x7A91C0);
+    poiRoot = api.FindVerified(api.Class(DataCenter, "Core.DataCenter", "DataCenterModule"), "get_pointsOfInterestDataRoot", 0, 0x7A14E0);
     installed = true;
 }
 Step CurrentStep() {

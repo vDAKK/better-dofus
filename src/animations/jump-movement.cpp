@@ -171,12 +171,12 @@ void InstallInstantJumpMovement() {
     if (!FightEntityCheckAvailable()) throw std::runtime_error("Fight entity check unavailable");
     jumpClass = api.Class("Core.dll", "", "yc");
     routeClass = api.Class("Core.dll", "", "epw");
-    api.Native(api.Find(jumpClass, "rtk", 8), 0x26AF2F0);
-    api.Native(api.Find(jumpClass, "ruh", 1), 0x26AFAA0);
-    advanceJump = reinterpret_cast<AdvanceFn>(api.Native(api.Find(jumpClass, "rum", 1), 0x26B0260));
+    api.Native(api.Find(jumpClass, "rtk", 8), 0x267D820);
+    api.Native(api.Find(jumpClass, "ruh", 1), 0x267DFD0);
+    advanceJump = reinterpret_cast<AdvanceFn>(api.Native(api.Find(jumpClass, "rum", 1), 0x267E9F0));
     // ILSpy omits this shared static clock declaration; rkj calls the guarded
     // native body directly. Its ABI is UInt64(MethodInfo*).
-    clockMilliseconds = reinterpret_cast<ClockFn>(api.NativeAt(0x26A77D0));
-    AddNativeHook(0x26AFAA0, reinterpret_cast<void*>(NextHook), reinterpret_cast<void**>(&originalNext));
-    AddNativeHook(0x26AF2F0, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
+    clockMilliseconds = reinterpret_cast<ClockFn>(api.NativeAt(0x26783C0));
+    AddNativeHook(0x267DFD0, reinterpret_cast<void*>(NextHook), reinterpret_cast<void**>(&originalNext));
+    AddNativeHook(0x267D820, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
 }

@@ -324,38 +324,38 @@ void Install() {
     RequireField(infos, "showMapCoords", 0x29);
     RequireField(builder, "m_binding", 0x10); // BaseTooltipBuilder<CartographyTooltipBinding>
     const auto binding = api.Class("Core.dll", "Core.UILogic.Bindings", "CartographyTooltipBinding");
-    n.coordsLabel = api.FindVerified(binding, "get_lbl_coords", 0, 0x2F647A0);
+    n.coordsLabel = api.FindVerified(binding, "get_lbl_coords", 0, 0x2F406A0);
     n.label = api.Class("Core.dll", "Core.UILogic.Components", "DofusLabel");
-    n.setText = api.FindVerified(n.label, "set_text", 1, 0x15F5710);
-    n.getText = api.FindVerified(n.label, "get_text", 0, 0x15F5140);
-    n.getSingleLine = api.FindVerified(n.label, "get_isSingleLine", 0, 0x15F4D10);
-    n.setSingleLine = api.FindVerified(n.label, "set_isSingleLine", 1, 0x15F5150);
-    n.measure = api.FindVerified(api.Class(UiImage, UiSpace, "TextElement"), "MeasureTextSize", 5, 0x5166090);
-    n.subAreaName = api.FindVerified(api.Class(DataImage, WorldSpace, "SubAreaData"), "get_name", 0, 0x7B98D0);
+    n.setText = api.FindVerified(n.label, "set_text", 1, 0x15F0130);
+    n.getText = api.FindVerified(n.label, "get_text", 0, 0x15EFB60);
+    n.getSingleLine = api.FindVerified(n.label, "get_isSingleLine", 0, 0x15EF730);
+    n.setSingleLine = api.FindVerified(n.label, "set_isSingleLine", 1, 0x15EFB70);
+    n.measure = api.FindVerified(api.Class(UiImage, UiSpace, "TextElement"), "MeasureTextSize", 5, 0x513E650);
+    n.subAreaName = api.FindVerified(api.Class(DataImage, WorldSpace, "SubAreaData"), "get_name", 0, 0x7B2540);
     // The shown world map: its name, and its id for « Oui, sauf dans le Monde des Douze ».
     const auto worldMap = api.Class(DataImage, WorldSpace, "WorldMapData");
     RequireField(worldMap, "id", 0x10);
-    n.worldName = api.FindVerified(worldMap, "get_name", 0, 0x7BC770);
+    n.worldName = api.FindVerified(worldMap, "get_name", 0, 0x7B53E0);
     const auto element = api.Class(UiImage, UiSpace, "VisualElement");
-    n.parent = api.FindVerified(element, "get_parent", 0, 0x5117590);
-    n.name = api.FindVerified(element, "get_name", 0, 0x4E9F260);
-    n.panel = api.FindVerified(element, "get_panel", 0, 0x5117580);
-    n.style = api.FindVerified(element, "get_style", 0, 0x51178B0);
+    n.parent = api.FindVerified(element, "get_parent", 0, 0x50EFB50);
+    n.name = api.FindVerified(element, "get_name", 0, 0x4E77820);
+    n.panel = api.FindVerified(element, "get_panel", 0, 0x50EFB40);
+    n.style = api.FindVerified(element, "get_style", 0, 0x50EFE70);
     const auto inlineStyle = api.Class(UiImage, UiSpace, "InlineStyleAccess");
-    n.getMinWidth = api.FindVerified(inlineStyle, "UnityEngine.UIElements.IStyle.get_minWidth", 0, 0x50F1C60);
-    n.setMinWidth = api.FindVerified(inlineStyle, "UnityEngine.UIElements.IStyle.set_minWidth", 1, 0x50F4820);
-    n.getShrink = api.FindVerified(inlineStyle, "UnityEngine.UIElements.IStyle.get_flexShrink", 0, 0x50F1870);
-    n.setShrink = api.FindVerified(inlineStyle, "UnityEngine.UIElements.IStyle.set_flexShrink", 1, 0x50F3FD0);
+    n.getMinWidth = api.FindVerified(inlineStyle, "UnityEngine.UIElements.IStyle.get_minWidth", 0, 0x50CA220);
+    n.setMinWidth = api.FindVerified(inlineStyle, "UnityEngine.UIElements.IStyle.set_minWidth", 1, 0x50CCDE0);
+    n.getShrink = api.FindVerified(inlineStyle, "UnityEngine.UIElements.IStyle.get_flexShrink", 0, 0x50C9E30);
+    n.setShrink = api.FindVerified(inlineStyle, "UnityEngine.UIElements.IStyle.set_flexShrink", 1, 0x50CC590);
     n.length = api.Class(UiImage, UiSpace, "Length");
-    api.FindVerified(n.length, ".ctor", 2, 0x513D7E0);
-    n.setLength = api.FindVerified(api.Class(UiImage, UiSpace, "StyleLength"), "set_value", 1, 0x5143D50);
-    n.setFloat = api.FindVerified(api.Class(UiImage, UiSpace, "StyleFloat"), "set_value", 1, 0x5143020);
+    api.FindVerified(n.length, ".ctor", 2, 0x5115DA0);
+    n.setLength = api.FindVerified(api.Class(UiImage, UiSpace, "StyleLength"), "set_value", 1, 0x511C310);
+    n.setFloat = api.FindVerified(api.Class(UiImage, UiSpace, "StyleFloat"), "set_value", 1, 0x511B5E0);
     // The tooltip of both maps: fkb.bfis(mouse, infos) creates it for the
     // hovered cell; CartographyTooltipBuilder.Update writes its « [x,y] ».
-    const auto berz = api.FindVerified(view, "bfis", 2, 0x1C5BF10);
-    const auto update = api.FindVerified(builder, "Update", 1, 0x1661E40);
-    AddHook(berz, 0x1C5BF10, reinterpret_cast<void*>(&BerzHook), reinterpret_cast<void**>(&originalBerz));
-    AddHook(update, 0x1661E40, reinterpret_cast<void*>(&UpdateHook), reinterpret_cast<void**>(&originalUpdate));
+    const auto berz = api.FindVerified(view, "bfis", 2, 0x1C64700);
+    const auto update = api.FindVerified(builder, "Update", 1, 0x165BCB0);
+    AddHook(berz, 0x1C64700, reinterpret_cast<void*>(&BerzHook), reinterpret_cast<void**>(&originalBerz));
+    AddHook(update, 0x165BCB0, reinterpret_cast<void*>(&UpdateHook), reinterpret_cast<void**>(&originalUpdate));
 }
 }
 }

@@ -265,43 +265,43 @@ void InstallGlowUi() {
     if (state.installed) return;
     auto ui = api.Class(UiAssembly,UiSpace,"VisualElement");
     const std::tuple<const char*,int,uintptr_t> uiMethods[] = {
-        {".ctor",0,0x51154C0},{"get_hierarchy",0,0x18E9D90},{"get_resolvedStyle",0,0x51176F0},
-        {"get_worldBound",0,0x51180D0},{"get_worldBoundingBox",0,0x5118220},{"get_worldClip",0,0x51182F0},
-        {"get_visible",0,0x5117FD0},{"get_panel",0,0x5117580},{"get_parent",0,0x5117590},
-        {"get_name",0,0x4E9F260},{"Add",1,0x50FFEE0},
-        {"BringToFront",0,0x5100CF0},{"RemoveFromHierarchy",0,0x5107FE0},{"set_pickingMode",1,0x5119BC0}};
+        {".ctor",0,0x50EDA80},{"get_hierarchy",0,0x18EDE30},{"get_resolvedStyle",0,0x50EFCB0},
+        {"get_worldBound",0,0x50F0690},{"get_worldBoundingBox",0,0x50F07E0},{"get_worldClip",0,0x50F08B0},
+        {"get_visible",0,0x50F0590},{"get_panel",0,0x50EFB40},{"get_parent",0,0x50EFB50},
+        {"get_name",0,0x4E77820},{"Add",1,0x50D84A0},
+        {"BringToFront",0,0x50D92B0},{"RemoveFromHierarchy",0,0x50E05A0},{"set_pickingMode",1,0x50F2180}};
     for (const auto& [name,count,rva] : uiMethods) Guard(ui,name,count,rva);
-    Guard(api.Class(UiAssembly,UiSpace,"Focusable"),"set_focusable",1,0x5298320);
+    Guard(api.Class(UiAssembly,UiSpace,"Focusable"),"set_focusable",1,0x52708E0);
     auto hierarchy = api.NestedClass(ui,"Hierarchy");
-    Guard(hierarchy,"get_childCount",0,0x511FE90); Guard(hierarchy,"get_Item",1,0x511EA80);
-    Guard(api.Class(UiAssembly,UiSpace,"Panel"),"get_visualTree",0,0x52CFE40);
+    Guard(hierarchy,"get_childCount",0,0x50F8450); Guard(hierarchy,"get_Item",1,0x50F7040);
+    Guard(api.Class(UiAssembly,UiSpace,"Panel"),"get_visualTree",0,0x52A8400);
     auto resolved = api.Class(UiAssembly,UiSpace,"ResolvedStyleAccess");
     const std::pair<const char*,uintptr_t> styleMethods[] = {
-        {"get_display",0x50F9CA0},{"get_opacity",0x50FA0E0},{"get_backgroundColor",0x50F97C0},
-        {"get_backgroundImage",0x50F9800},{"get_unityBackgroundImageTintColor",0x50FA460},
-        {"get_borderLeftColor",0x50F9A60},{"get_borderLeftWidth",0x50F9AA0},
-        {"get_borderRightColor",0x50F9AD0},{"get_borderRightWidth",0x50F9B10},
-        {"get_borderTopColor",0x50F9B40},{"get_borderTopWidth",0x50F9C00},
-        {"get_borderBottomColor",0x50F9970},{"get_borderBottomWidth",0x50F9A30}};
+        {"get_display",0x50D2260},{"get_opacity",0x50D26A0},{"get_backgroundColor",0x50D1D80},
+        {"get_backgroundImage",0x50D1DC0},{"get_unityBackgroundImageTintColor",0x50D2A20},
+        {"get_borderLeftColor",0x50D2020},{"get_borderLeftWidth",0x50D2060},
+        {"get_borderRightColor",0x50D2090},{"get_borderRightWidth",0x50D20D0},
+        {"get_borderTopColor",0x50D2100},{"get_borderTopWidth",0x50D21C0},
+        {"get_borderBottomColor",0x50D1F30},{"get_borderBottomWidth",0x50D1FF0}};
     for (auto [name,rva] : styleMethods) Guard(resolved,name,0,rva);
     state.imageClass = api.Class(UiAssembly,UiSpace,"Image");
     const std::tuple<const char*,int,uintptr_t> imageMethods[] = {
-        {".ctor",0,0x51F3B20},{"set_image",1,0x51F3E40},{"set_scaleMode",1,0x51F3F50},{"set_tintColor",1,0x51F4450},
-        {"get_image",0,0x51F3CE0},{"get_sprite",0,0x51F3DA0},{"get_vectorImage",0,0x51F3DF0},{"get_tintColor",0,0x15E85A0}};
+        {".ctor",0,0x51CC0E0},{"set_image",1,0x51CC400},{"set_scaleMode",1,0x51CC510},{"set_tintColor",1,0x51CCA10},
+        {"get_image",0,0x51CC2A0},{"get_sprite",0,0x51CC360},{"get_vectorImage",0,0x51CC3B0},{"get_tintColor",0,0x15E2FC0}};
     for (const auto& [name,count,rva] : imageMethods) Guard(state.imageClass,name,count,rva);
     auto utility = api.Class("Core.dll","","pv");
-    state.rootGetter = api.FindVerified(utility,"piw",0,0x2EFE6F0);
-    state.toPanel = api.FindVerified(utility,"pjk",2,0x2EFF930);
+    state.rootGetter = api.FindVerified(utility,"piw",0,0x2D90F00);
+    state.toPanel = api.FindVerified(utility,"pjk",2,0x2D920F0);
     state.cameraServiceClass = api.Class("Core.dll","","eqw");
     state.cameraGetter = api.FindVerified(state.cameraServiceClass,"xxf",0,0x6702B0);
     auto camera = api.Class(EngineAssembly,"UnityEngine","Camera");
-    state.toScreen = api.FindVerified(camera,"WorldToScreenPoint",1,0x4EDD5C0);
-    Guard(camera,"get_pixelRect",0,0x4EDFAB0); Guard(camera,"get_targetTexture",0,0x4EE0B60);
-    Guard(api.Class(EngineAssembly,"UnityEngine","Renderer"),"get_bounds",0,0x4F18AD0);
-    state.toLocal = api.FindVerified(api.Class(UiAssembly,UiSpace,"VisualElementExtensions"),"WorldToLocal",2,0x5197A50);
+    state.toScreen = api.FindVerified(camera,"WorldToScreenPoint",1,0x4EB5B80);
+    Guard(camera,"get_pixelRect",0,0x4EB8070); Guard(camera,"get_targetTexture",0,0x4EB9120);
+    Guard(api.Class(EngineAssembly,"UnityEngine","Renderer"),"get_bounds",0,0x4EF1090);
+    state.toLocal = api.FindVerified(api.Class(UiAssembly,UiSpace,"VisualElementExtensions"),"WorldToLocal",2,0x5170010);
     auto screen = api.Class(EngineAssembly,"UnityEngine","Screen");
-    state.screenWidth = api.FindVerified(screen,"get_width",0,0x4F1A910);
-    state.screenHeight = api.FindVerified(screen,"get_height",0,0x4F1A6A0);
+    state.screenWidth = api.FindVerified(screen,"get_width",0,0x4EF2ED0);
+    state.screenHeight = api.FindVerified(screen,"get_height",0,0x4EF2C60);
     state.layerServiceClass = api.Class("Core.dll","","gpm");
     // gpm.ebrh is declared as a plain VisualElement (no dedicated class any more):
     // the host is recognized by being an element, the service's field and the

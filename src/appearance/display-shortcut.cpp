@@ -122,7 +122,7 @@ void RefreshFaceTheme(uint64_t nowMs) {
         Ref custom(api.Call(scope.get(), "get_customStyle"));
         if (custom.get()) {
             if (!state.readThemeColor)
-                state.readThemeColor = api.FindVerified(api.object_get_class(custom.get()), "TryGetValue", 2, 0x511D0C0);
+                state.readThemeColor = api.FindVerified(api.object_get_class(custom.get()), "TryGetValue", 2, 0x50F5680);
             std::array<float, 4> candidate{};
             if (api.Value<bool>(api.Invoke(state.readThemeColor, custom.get(), {&property, &candidate})) &&
                 std::all_of(candidate.begin(), candidate.end(), [](float f) { return std::isfinite(f) && f >= 0 && f <= 1; })) {
@@ -573,34 +573,34 @@ void InstallDisplayShortcut() {
     state.mapClass = map;
     state.hubClass = api.Class("Core.dll", "", "gkx");
     state.findExisting = api.Find(state.hubClass, "bgjm", 2);
-    api.Native(state.findExisting, 0x20360F0);
+    api.Native(state.findExisting, 0x2048630);
     auto dropdown = api.Class("Core.dll", FigmaNamespace, "Dropdown");
     auto binding = api.Class("Core.dll", "Core.UILogic.Bindings", "MapInfoBinding");
     auto toggle = api.Class("Core.dll", FigmaNamespace, "DofusToggleButtonCustom");
-    api.Native(api.Find(binding, "get_tg_creature", 0), 0x1522BB0);
-    api.Native(api.Find(binding, "get_ctr_buttonsToHide", 0), 0x15219E0);
-    api.Native(api.Find(binding, "get_ctr_buttons", 0), 0x1521A90);
-    api.Native(api.Find(binding, "get_MapInfoScreenContainer", 0), 0x1520CE0);
-    api.Native(api.Find(map, "bmlz", 0), 0x372F3E0);
-    api.Native(api.Find(toggle, "SetValueWithoutNotify", 1), 0x179B7A0);
-    api.Native(api.Find(dropdown, ".ctor", 0), 0x17A6ED0);
-    api.Native(api.Find(dropdown, "AddListElementBasic", 6), 0x17A3450);
-    api.Native(api.Find(dropdown, "SelectItemWithoutNotify", 1), 0x17A5260);
-    api.Native(api.Find(dropdown, "set_activated", 1), 0x17A6F10);
-    api.Native(api.Find(dropdown, "set_captionText", 1), 0x17A7080);
-    api.Native(api.Find(dropdown, "set_choiceText", 1), 0x17A7160);
-    api.Native(api.Find(dropdown, "set_dropdownSize", 1), 0x17A7230);
-    api.Native(api.Find(api.Class(UiImage, UiNamespace, "VisualElement"), "set_tooltip", 1), 0x5119EC0);
-    api.Native(api.Find(dropdown, "set_dropdownType", 1), 0x17A7340);
-    api.Native(api.Find(api.Class(UiImage, UiNamespace, "Length"), ".ctor", 2), 0x513D7E0);
-    api.Native(api.Find(api.Class(UiImage, UiNamespace, "ResolvedStyleAccess"), "get_display", 0), 0x50F9CA0);
-    api.Native(api.Find(api.Class(UiImage, UiNamespace, "VisualElement"), "get_customStyle", 0), 0x5116040);
-    api.Native(api.Find(api.Class("Core.dll", FigmaNamespace, "DofusVisualElement"), "set_hasShadow", 1), 0x17A1820);
-    AddHook(api.Find(dropdown, "Show", 0), 0x17A5660, reinterpret_cast<void*>(ShowHook), reinterpret_cast<void**>(&originalShow));
-    AddHook(api.Find(map, "OnEnable", 0), 0x2D183B0, reinterpret_cast<void*>(EnableHook), reinterpret_cast<void**>(&originalEnable));
-    AddHook(api.Find(map, "OnContextChanged", 1), 0x2D18060, reinterpret_cast<void*>(ContextHook), reinterpret_cast<void**>(&originalContext));
-    AddHook(api.Find(map, "OnRefreshCreatureMode", 1), 0x2D19F90, reinterpret_cast<void*>(RefreshHook), reinterpret_cast<void**>(&originalRefresh));
-    AddHook(api.Find(map, "OnClickedBtnCreature", 0), 0x2D17D90, reinterpret_cast<void*>(ClickHook), reinterpret_cast<void**>(&originalClick));
+    api.Native(api.Find(binding, "get_tg_creature", 0), 0x151D5F0);
+    api.Native(api.Find(binding, "get_ctr_buttonsToHide", 0), 0x151C420);
+    api.Native(api.Find(binding, "get_ctr_buttons", 0), 0x151C4D0);
+    api.Native(api.Find(binding, "get_MapInfoScreenContainer", 0), 0x151B720);
+    api.Native(api.Find(map, "bmlz", 0), 0x370B120);
+    api.Native(api.Find(toggle, "SetValueWithoutNotify", 1), 0x17A1A70);
+    api.Native(api.Find(dropdown, ".ctor", 0), 0x17AD1A0);
+    api.Native(api.Find(dropdown, "AddListElementBasic", 6), 0x17A9720);
+    api.Native(api.Find(dropdown, "SelectItemWithoutNotify", 1), 0x17AB530);
+    api.Native(api.Find(dropdown, "set_activated", 1), 0x17AD1E0);
+    api.Native(api.Find(dropdown, "set_captionText", 1), 0x17AD350);
+    api.Native(api.Find(dropdown, "set_choiceText", 1), 0x17AD430);
+    api.Native(api.Find(dropdown, "set_dropdownSize", 1), 0x17AD500);
+    api.Native(api.Find(api.Class(UiImage, UiNamespace, "VisualElement"), "set_tooltip", 1), 0x50F2480);
+    api.Native(api.Find(dropdown, "set_dropdownType", 1), 0x17AD610);
+    api.Native(api.Find(api.Class(UiImage, UiNamespace, "Length"), ".ctor", 2), 0x5115DA0);
+    api.Native(api.Find(api.Class(UiImage, UiNamespace, "ResolvedStyleAccess"), "get_display", 0), 0x50D2260);
+    api.Native(api.Find(api.Class(UiImage, UiNamespace, "VisualElement"), "get_customStyle", 0), 0x50EE600);
+    api.Native(api.Find(api.Class("Core.dll", FigmaNamespace, "DofusVisualElement"), "set_hasShadow", 1), 0x17A7AF0);
+    AddHook(api.Find(dropdown, "Show", 0), 0x17AB930, reinterpret_cast<void*>(ShowHook), reinterpret_cast<void**>(&originalShow));
+    AddHook(api.Find(map, "OnEnable", 0), 0x2CE1E20, reinterpret_cast<void*>(EnableHook), reinterpret_cast<void**>(&originalEnable));
+    AddHook(api.Find(map, "OnContextChanged", 1), 0x2CE1AD0, reinterpret_cast<void*>(ContextHook), reinterpret_cast<void**>(&originalContext));
+    AddHook(api.Find(map, "OnRefreshCreatureMode", 1), 0x2CE3A00, reinterpret_cast<void*>(RefreshHook), reinterpret_cast<void**>(&originalRefresh));
+    AddHook(api.Find(map, "OnClickedBtnCreature", 0), 0x2CE1800, reinterpret_cast<void*>(ClickHook), reinterpret_cast<void**>(&originalClick));
     state.failed = false;
     state.nextDiscovery = 0;
     state.installed = true;

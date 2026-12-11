@@ -485,67 +485,67 @@ void InstallJobsXp(){
     FieldContract(handler,"m_jobWindowRecipesUI",0x50);
     const auto recipes=api.Class("Core.dll","Core.UILogic.Crafting.Recipes","RecipesUI");
     FieldContract(recipes,"m_currentRecipesFilter",0x208);
-    bindTile=api.FindVerified(recipes,"BindTileData",3,0x2E24160);
+    bindTile=api.FindVerified(recipes,"BindTileData",3,0x2E068A0);
     const auto item=api.Class("Core.dll","","me");
-    createItem=api.FindVerified(item,"ony",5,0x2B0C110);
-    api.FindVerified(item,"nfq",0,0x2B09B80);
+    createItem=api.FindVerified(item,"ony",5,0x29A73D0);
+    api.FindVerified(item,"nfq",0,0x29A4A80);
     FieldContract(api.Class("Ankama.Dofus.Core.DataCenter.dll","Core.DataCenter.Metadata.Item","ItemData"),"id",0x14);
     const auto tile=api.Class("Core.dll","Core.UILogic.Components.Slots","Tile");
     FieldContract(tile,"onRightClickCallback",0x3F8);
-    api.FindVerified(tile,".ctor",0,0x16D9FA0);api.FindVerified(tile,"set_tileSize",1,0x16DB0E0);
-    api.FindVerified(tile,"set_counterValue",1,0x16DA440);
+    api.FindVerified(tile,".ctor",0,0x16D3EF0);api.FindVerified(tile,"set_tileSize",1,0x16D5030);
+    api.FindVerified(tile,"set_counterValue",1,0x16D4390);
     const auto cleanup=api.Class("Core.dll","","pv");
-    clearTileImage=api.FindVerified(cleanup,"pht",1,0x2EFB500);
-    clearTileEvents=api.FindVerified(cleanup,"pis",1,0x2EFDBB0);
+    clearTileImage=api.FindVerified(cleanup,"pht",1,0x2D8DD10);
+    clearTileEvents=api.FindVerified(cleanup,"pis",1,0x2D903C0);
     const auto binding=api.Class("Core.dll","Core.UILogic.Bindings","JobRecipesAndSkillsBinding");
     for(const auto& [name,rva]:std::array<std::pair<const char*,uintptr_t>,7>{{
-        {"GetRootElement",0x6702E0},{"get_ctr_tabs",0x3017340},{"get_content",0x3017080},
-        {"get_tab_recipe",0x3017600},{"get_tab_ressources",0x30176B0},{"get_recipesUI",0x3017550},{"get_jobSkillsUI",0x30173F0}}})
+        {"GetRootElement",0x6702E0},{"get_ctr_tabs",0x2FF3240},{"get_content",0x2FF2F80},
+        {"get_tab_recipe",0x2FF3500},{"get_tab_ressources",0x2FF35B0},{"get_recipesUI",0x2FF3450},{"get_jobSkillsUI",0x2FF32F0}}})
         api.FindVerified(binding,name,0,rva);
     const auto tab=api.Class("Core.dll",Figma,"DofusTab");
-    api.FindVerified(tab,".ctor",0,0x17995F0);api.FindVerified(tab,"set_text",1,0x1799F30);
-    api.FindVerified(tab,"get_size",0,0x1732DD0);api.FindVerified(tab,"set_size",1,0x1799D90);
-    api.FindVerified(tab,"get_isOn",0,0x1799780);api.FindVerified(tab,"SetValueWithoutNotify",1,0x17981A0);
-    api.FindVerified(tab,"get_fontCase",0,0x177E070);api.FindVerified(tab,"set_fontCase",1,0x1799800);
-    api.FindVerified(tab,"get_group",0,0x15DF860);
-    api.FindVerified(api.Class("Core.dll","Core.UILogic.Components","SelectableGroup"),"ForceAllSelectionsOff",0,0x16476A0);
-    api.FindVerified(api.Class(Ui,UiSpace,"VisualElement"),"get_resolvedStyle",0,0x51176F0);
+    api.FindVerified(tab,".ctor",0,0x179F8C0);api.FindVerified(tab,"set_text",1,0x17A0200);
+    api.FindVerified(tab,"get_size",0,0x172CD20);api.FindVerified(tab,"set_size",1,0x17A0060);
+    api.FindVerified(tab,"get_isOn",0,0x179FA50);api.FindVerified(tab,"SetValueWithoutNotify",1,0x179E470);
+    api.FindVerified(tab,"get_fontCase",0,0x1784340);api.FindVerified(tab,"set_fontCase",1,0x179FAD0);
+    api.FindVerified(tab,"get_group",0,0x15DA280);
+    api.FindVerified(api.Class("Core.dll","Core.UILogic.Components","SelectableGroup"),"ForceAllSelectionsOff",0,0x1641510);
+    api.FindVerified(api.Class(Ui,UiSpace,"VisualElement"),"get_resolvedStyle",0,0x50EFCB0);
     const auto element=api.Class(Ui,UiSpace,"VisualElement");
-    api.FindVerified(element,"get_layout",0,0x5116D40);
-    api.FindVerified(element,"get_transform",0,0x37B7B60);
-    api.FindVerified(element,"UnityEngine.UIElements.ITransform.set_position",1,0x51116E0);
+    api.FindVerified(element,"get_layout",0,0x50EF300);
+    api.FindVerified(element,"get_transform",0,0x3790100);
+    api.FindVerified(element,"UnityEngine.UIElements.ITransform.set_position",1,0x50E9CA0);
     const auto resolved=api.Class(Ui,UiSpace,"ResolvedStyleAccess");
     for(const auto& [name,rva]:std::array<std::pair<const char*,uintptr_t>,9>{{
-        {"get_height",0x50F9E50},{"get_bottom",0x50F9C30},{"get_marginTop",0x50F9FB0},
-        {"get_marginBottom",0x50F9F20},{"get_marginLeft",0x50F9F50},{"get_marginRight",0x50F9F80},
-        {"get_paddingTop",0x50FA1A0},{"get_paddingBottom",0x50FA110},{"get_alignSelf",0x50F9760}}})
+        {"get_height",0x50D2410},{"get_bottom",0x50D21F0},{"get_marginTop",0x50D2570},
+        {"get_marginBottom",0x50D24E0},{"get_marginLeft",0x50D2510},{"get_marginRight",0x50D2540},
+        {"get_paddingTop",0x50D2760},{"get_paddingBottom",0x50D26D0},{"get_alignSelf",0x50D1D20}}})
         api.FindVerified(resolved,name,0,rva);
-    api.FindVerified(api.Class("Core.dll","","fcd"),"bcmc",1,0x1A6B840);
+    api.FindVerified(api.Class("Core.dll","","fcd"),"bcmc",1,0x1A78DE0);
     const auto job=api.Class("Core.dll","","ln");
-    api.FindVerified(job,"oio",0,0x7D8420);api.FindVerified(job,"oiq",0,0x716080);api.FindVerified(job,"oim",0,0x6702C0);
+    api.FindVerified(job,"oio",0,0x7D1090);api.FindVerified(job,"oiq",0,0x719280);api.FindVerified(job,"oim",0,0x6702C0);
     const auto input=api.Class("Core.dll",Figma,"TextInput");
-    api.FindVerified(input,".ctor",0,0x17DEA60);api.FindVerified(input,"get_text",0,0x17DEB70);
-    api.FindVerified(input,"set_text",1,0x17DFA20);api.FindVerified(input,"set_maxLength",1,0x17DF780);
+    api.FindVerified(input,".ctor",0,0x17E4D30);api.FindVerified(input,"get_text",0,0x17E4E40);
+    api.FindVerified(input,"set_text",1,0x17E5CF0);api.FindVerified(input,"set_maxLength",1,0x17E5A50);
     const auto checkbox=api.Class("Core.dll",Figma,"CheckboxCustom");
-    api.FindVerified(checkbox,".ctor",0,0x177C380);api.FindVerified(checkbox,"get_value",0,0x177C6C0);
-    api.FindVerified(checkbox,"set_rightText",1,0x177CC00);
+    api.FindVerified(checkbox,".ctor",0,0x1782650);api.FindVerified(checkbox,"get_value",0,0x1782990);
+    api.FindVerified(checkbox,"set_rightText",1,0x1782ED0);
     const auto scroll=api.Class(Ui,UiSpace,"ScrollView");
-    api.FindVerified(scroll,".ctor",1,0x5262040);api.FindVerified(scroll,"get_contentContainer",0,0x5262FB0);
-    api.FindVerified(scroll,"set_horizontalScrollerVisibility",1,0x5263650);
-    api.FindVerified(scroll,"set_verticalScrollerVisibility",1,0x5264080);
+    api.FindVerified(scroll,".ctor",1,0x523A600);api.FindVerified(scroll,"get_contentContainer",0,0x523B570);
+    api.FindVerified(scroll,"set_horizontalScrollerVisibility",1,0x523BC10);
+    api.FindVerified(scroll,"set_verticalScrollerVisibility",1,0x523C640);
     // ListElementBasic contracts are verified by InstallSoulHelper first.
     const auto label=api.Class("Core.dll","Core.UILogic.Components","DofusLabel");
-    api.FindVerified(label,".ctor",0,0x15F4AE0);api.FindVerified(label,"set_text",1,0x15F5710);api.FindVerified(label,"set_isSingleLine",1,0x15F5150);
+    api.FindVerified(label,".ctor",0,0x15EF500);api.FindVerified(label,"set_text",1,0x15F0130);api.FindVerified(label,"set_isSingleLine",1,0x15EFB70);
     const auto button=api.Class("Core.dll",Figma,"DofusButtonCustom");
-    api.FindVerified(button,".ctor",0,0x1793D60);api.FindVerified(button,"set_icon",1,0x1794700);api.FindVerified(button,"set_text",1,0x1794D10);
-    api.FindVerified(button,"set_mainStyle",1,0x1794930);api.FindVerified(button,"set_size",1,0x1794A50);
+    api.FindVerified(button,".ctor",0,0x179A030);api.FindVerified(button,"set_icon",1,0x179A9D0);api.FindVerified(button,"set_text",1,0x179AFE0);
+    api.FindVerified(button,"set_mainStyle",1,0x179AC00);api.FindVerified(button,"set_size",1,0x179AD20);
     const auto section=api.Class("Core.dll",Figma,"SectionHeader");
-    api.FindVerified(section,".ctor",5,0x17C56B0);api.FindVerified(section,"set_title",1,0x17B2D30);api.FindVerified(section,"set_isOpen",1,0x17C5AA0);
-    api.FindVerified(section,"set_canBeOpened",1,0x17C5840);api.FindVerified(section,"AddSubContent",1,0x17C3AE0);
-    api.FindVerified(api.Class("Core.dll",Figma,"ListElementBasic"),"set_isActivated",1,0x17BA020);
-    AddHook(api.FindVerified(ui,"OnEnable",0,0x2B8D760),0x2B8D760,reinterpret_cast<void*>(EnableHook),reinterpret_cast<void**>(&originalEnable));
-    AddHook(api.FindVerified(ui,"OnDisable",0,0x2B8D650),0x2B8D650,reinterpret_cast<void*>(DisableHook),reinterpret_cast<void**>(&originalDisable));
-    AddHook(api.FindVerified(handler,"SwitchTab",1,0x2B85B70),0x2B85B70,reinterpret_cast<void*>(SwitchHook),reinterpret_cast<void**>(&originalSwitch));
+    api.FindVerified(section,".ctor",5,0x17CB980);api.FindVerified(section,"set_title",1,0x17B9000);api.FindVerified(section,"set_isOpen",1,0x17CBD70);
+    api.FindVerified(section,"set_canBeOpened",1,0x17CBB10);api.FindVerified(section,"AddSubContent",1,0x17C9DB0);
+    api.FindVerified(api.Class("Core.dll",Figma,"ListElementBasic"),"set_isActivated",1,0x17C02F0);
+    AddHook(api.FindVerified(ui,"OnEnable",0,0x2B5BDE0),0x2B5BDE0,reinterpret_cast<void*>(EnableHook),reinterpret_cast<void**>(&originalEnable));
+    AddHook(api.FindVerified(ui,"OnDisable",0,0x2B5BCD0),0x2B5BCD0,reinterpret_cast<void*>(DisableHook),reinterpret_cast<void**>(&originalDisable));
+    AddHook(api.FindVerified(handler,"SwitchTab",1,0x2B541F0),0x2B541F0,reinterpret_cast<void*>(SwitchHook),reinterpret_cast<void**>(&originalSwitch));
     soul::SetAuxiliaryPanelAction(Action);nativeClick::AddHandler(Action);installed=true;
 }
 void RestoreJobsXp(){

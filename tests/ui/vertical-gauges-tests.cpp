@@ -174,7 +174,7 @@ void Fail(Obj o, const std::string& method) {
 }
 // ------------------------------------------------------------------ elements
 Obj Element(const std::string& type, const std::string& name) { auto o = Make(type); Get(o).name = name; return o; }
-// VisualElement.Add (0x50FFEE0), as the UXML's clone adds each child: into
+// VisualElement.Add (0x50D84A0), as the UXML's clone adds each child: into
 // the parent's content container (`into`: a window's content element, else
 // the parent itself), its parent the parent itself. Without `into`, both are
 // the parent, as Hierarchy.Add makes them.
@@ -443,8 +443,8 @@ void GameReplace(const Gauge& g) {
     }
     GameKeepOnScreen(g.window, box);
 }
-// UiPresetOptionsContainer.SaveUiPositionById (0x212A720) and
-// SaveUiDimensionById (0x212A3C0) as the game runs them: into the current
+// UiPresetOptionsContainer.SaveUiPositionById (0x2139230) and
+// SaveUiDimensionById (0x2138ED0) as the game runs them: into the current
 // layout, through the module's detours once it has installed them.
 void NativeSavePosition(Obj, Obj id, Obj coordinates, bool right, bool bottom, Method) {
     ++positionSaves;
@@ -593,7 +593,7 @@ Obj GameRow(Obj menu, const std::string& type, const std::string& text, bool che
     Rows(menu).push_back(row);
     return row;
 }
-// The game's CreateGenericGaugeSection (0x28AFC30): the gauge's title, « Limiter… »
+// The game's CreateGenericGaugeSection (0x288BCA0): the gauge's title, « Limiter… »
 // for the character, « Couleur de jauge », « Masquer le module », the separator,
 // then the hub's « Gestion des jauges » (ghw.bgio): its title, five checkboxes
 // and the jobs' sub-menu, no separator.
@@ -705,7 +705,7 @@ void* Api::FieldAddress(Obj self, const char* name) const {
 Obj Api::New(Klass klass, std::initializer_list<void*> args) const {
     using namespace fixture;
     const auto type = static_cast<fixture::Class*>(klass)->name;
-    Check(type == "Length" && args.size() == 2 && contracts.contains({"Length", ".ctor", 2, 0x513D7E0}), "Only verified Length values are built");
+    Check(type == "Length" && args.size() == 2 && contracts.contains({"Length", ".ctor", 2, 0x5115DA0}), "Only verified Length values are built");
     auto o = Make("Length");
     std::memcpy(Get(o).bytes.data(), *args.begin(), 4);
     std::memcpy(Get(o).bytes.data() + 4, *(args.begin() + 1), 4);
@@ -1090,65 +1090,65 @@ void CheckVertical(const Gauge& g, float length, const std::string& what) {
 void InstallResolvesEveryContract() {
     Fixture f;
     Check(LoggedLine("VERTICAL_GAUGES_READY") && Logged("VERTICAL_GAUGES_DISABLED") == 0, "Installed and ready");
-    Check(hooks == 3 && hookRva == 0x28AFC30 && sectionHook != nullptr && positionHook != nullptr && dimensionHook != nullptr,
+    Check(hooks == 3 && hookRva == 0x288BCA0 && sectionHook != nullptr && positionHook != nullptr && dimensionHook != nullptr,
         "Three detours: the layout's two saves, then CreateGenericGaugeSection");
     const std::set<std::tuple<std::string, std::string, int, uintptr_t>> expected{
-        {"WidgetProgressGaugeUi", "CreateGenericGaugeSection", 1, 0x28AFC30},
-        {"WidgetProgressGaugeBinding", "get_widgetProgressGauge", 0, 0x15C6850}, {"WidgetProgressGaugeBinding", "get_ctr_main", 0, 0x15C6220},
-        {"WidgetProgressGaugeBinding", "get_gaugeContainer", 0, 0x15C62D0}, {"WidgetProgressGaugeBinding", "get_gauge", 0, 0x15C6380},
-        {"WidgetProgressGaugeBinding", "get_level", 0, 0x15C66F0}, {"WidgetProgressGaugeBinding", "get_lbl_value", 0, 0x15C6640},
-        {"WidgetProgressGaugeBinding", "get_omega", 0, 0x15C67A0}, {"WidgetProgressGaugeBinding", "get_lbl_omegaValue", 0, 0x15C64E0},
-        {"WidgetProgressGaugeBinding", "get_btn_settings", 0, 0x15C6170},
-        {"BaseProgressBar`2", "set_gaugeOrientation", 1, 0x37CC8E0}, {"BaseProgressBar`2", "get_gaugeOrientation", 0, 0x349D4F0},
-        {"ResizableWindow", "set_verticalResizable", 1, 0x16453D0}, {"ResizableWindow", "set_horizontalResizable", 1, 0x1645320},
-        {"ResizableWindow", "set_cornerResizable", 1, 0x1645010}, {"ResizableWindow", "EnableResizeHandler", 1, 0x16421E0},
-        {"ResizableWindow", "DisableResizeHandler", 1, 0x1642010},
-        {"DofusContextualMenu", "AppendCheckboxItem", 9, 0x17443E0}, {"DofusContextualMenu", "RemoveItemAt", 1, 0x1746C00},
-        {"DofusContextualMenu", "InsertItem", 2, 0x1746860}, {"DofusContextualMenu", "get_menuItems", 0, 0x6702A0},
-        {"ContextMenuItem", "get_m_callback", 0, 0x1733590}, {"ContextMenuItem", "get_disabled", 0, 0x1733570},
-        {"ContextMenuItemView", "get_itemData", 0, 0x15E0890}, {"DofusContextualMenuRoot", "get_menuData", 0, 0x7611B0},
-        {"DofusContextualMenuRoot", "RemoveMenu", 1, 0x1740AD0},
-        {"VisualElement", "get_parent", 0, 0x5117590}, {"VisualElement", "get_panel", 0, 0x5117580}, {"VisualElement", "get_layout", 0, 0x5116D40},
-        {"VisualElement", "get_name", 0, 0x4E9F260}, {"VisualElement", "get_style", 0, 0x51178B0},
-        {"VisualElement", "IncrementVersion", 1, 0x5105990}, {"VisualElement", "ClassListContains", 1, 0x5101C50},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_width", 0, 0x510F550},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_height", 0, 0x510DE80},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_minWidth", 0, 0x510E2A0},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_minHeight", 0, 0x510E240},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_maxHeight", 0, 0x510E180},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_flexDirection", 0, 0x510DCA0},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_paddingLeft", 0, 0x510E3C0},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_paddingTop", 0, 0x510E480},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_paddingBottom", 0, 0x510E360},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_marginLeft", 0, 0x510E060},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_marginTop", 0, 0x510E120},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_left", 0, 0x510DF40},
-        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_top", 0, 0x510E7C0},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_width", 0, 0x50F2B50}, {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_width", 1, 0x50F6800},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_height", 0, 0x50F1950}, {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_height", 1, 0x50F4170},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_minWidth", 0, 0x50F1C60}, {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_minWidth", 1, 0x50F4820},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_minHeight", 0, 0x50F1C20},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_minHeight", 1, 0x50F4780},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_maxHeight", 0, 0x50F1BA0},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_maxHeight", 1, 0x50F4640},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_flexDirection", 0, 0x50F17D0},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_flexDirection", 1, 0x50F3E90},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_paddingLeft", 0, 0x50F1D80},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_paddingLeft", 1, 0x50F4AE0},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_paddingTop", 0, 0x50F1E00},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_paddingTop", 1, 0x50F4C20},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_paddingBottom", 0, 0x50F1D40},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_paddingBottom", 1, 0x50F4A40},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_marginLeft", 0, 0x50F1AE0},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_marginLeft", 1, 0x50F4460},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_marginTop", 0, 0x50F1B60},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_marginTop", 1, 0x50F45A0},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_left", 0, 0x50F1A20}, {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_left", 1, 0x50F42C0},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_top", 0, 0x50F20E0}, {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_top", 1, 0x50F5380},
-        {"Length", ".ctor", 2, 0x513D7E0}, {"StyleLength", "set_value", 1, 0x5143D50},
-        {"CachedDataService", "get_uiPresetOptionsContainer", 0, 0x7DB4F0}, {"UiPresetOptionsContainer", "LoadUiDimensionById", 1, 0x2129200},
-        {"UiPresetOptionsContainer", "LoadUiPositionById", 1, 0x21294A0}, {"UiPresetOptionsContainer", "SaveUiPositionById", 4, 0x212A720},
-        {"UiPresetOptionsContainer", "SaveUiDimensionById", 2, 0x212A3C0}};
+        {"WidgetProgressGaugeUi", "CreateGenericGaugeSection", 1, 0x288BCA0},
+        {"WidgetProgressGaugeBinding", "get_widgetProgressGauge", 0, 0x15C1270}, {"WidgetProgressGaugeBinding", "get_ctr_main", 0, 0x15C0C40},
+        {"WidgetProgressGaugeBinding", "get_gaugeContainer", 0, 0x15C0CF0}, {"WidgetProgressGaugeBinding", "get_gauge", 0, 0x15C0DA0},
+        {"WidgetProgressGaugeBinding", "get_level", 0, 0x15C1110}, {"WidgetProgressGaugeBinding", "get_lbl_value", 0, 0x15C1060},
+        {"WidgetProgressGaugeBinding", "get_omega", 0, 0x15C11C0}, {"WidgetProgressGaugeBinding", "get_lbl_omegaValue", 0, 0x15C0F00},
+        {"WidgetProgressGaugeBinding", "get_btn_settings", 0, 0x15C0B90},
+        {"BaseProgressBar`2", "set_gaugeOrientation", 1, 0x37A4E50}, {"BaseProgressBar`2", "get_gaugeOrientation", 0, 0x34793F0},
+        {"ResizableWindow", "set_verticalResizable", 1, 0x163F240}, {"ResizableWindow", "set_horizontalResizable", 1, 0x163F190},
+        {"ResizableWindow", "set_cornerResizable", 1, 0x163EE80}, {"ResizableWindow", "EnableResizeHandler", 1, 0x163C050},
+        {"ResizableWindow", "DisableResizeHandler", 1, 0x163BE80},
+        {"DofusContextualMenu", "AppendCheckboxItem", 9, 0x173E330}, {"DofusContextualMenu", "RemoveItemAt", 1, 0x1740B50},
+        {"DofusContextualMenu", "InsertItem", 2, 0x17407B0}, {"DofusContextualMenu", "get_menuItems", 0, 0x6702A0},
+        {"ContextMenuItem", "get_m_callback", 0, 0x172D4E0}, {"ContextMenuItem", "get_disabled", 0, 0x172D4C0},
+        {"ContextMenuItemView", "get_itemData", 0, 0x15DB2B0}, {"DofusContextualMenuRoot", "get_menuData", 0, 0x743EF0},
+        {"DofusContextualMenuRoot", "RemoveMenu", 1, 0x173AA20},
+        {"VisualElement", "get_parent", 0, 0x50EFB50}, {"VisualElement", "get_panel", 0, 0x50EFB40}, {"VisualElement", "get_layout", 0, 0x50EF300},
+        {"VisualElement", "get_name", 0, 0x4E77820}, {"VisualElement", "get_style", 0, 0x50EFE70},
+        {"VisualElement", "IncrementVersion", 1, 0x50DDF50}, {"VisualElement", "ClassListContains", 1, 0x50DA210},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_width", 0, 0x50E7B10},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_height", 0, 0x50E6440},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_minWidth", 0, 0x50E6860},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_minHeight", 0, 0x50E6800},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_maxHeight", 0, 0x50E6740},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_flexDirection", 0, 0x50E6260},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_paddingLeft", 0, 0x50E6980},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_paddingTop", 0, 0x50E6A40},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_paddingBottom", 0, 0x50E6920},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_marginLeft", 0, 0x50E6620},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_marginTop", 0, 0x50E66E0},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_left", 0, 0x50E6500},
+        {"VisualElement", "UnityEngine.UIElements.IResolvedStyle.get_top", 0, 0x50E6D80},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_width", 0, 0x50CB110}, {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_width", 1, 0x50CEDC0},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_height", 0, 0x50C9F10}, {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_height", 1, 0x50CC730},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_minWidth", 0, 0x50CA220}, {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_minWidth", 1, 0x50CCDE0},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_minHeight", 0, 0x50CA1E0},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_minHeight", 1, 0x50CCD40},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_maxHeight", 0, 0x50CA160},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_maxHeight", 1, 0x50CCC00},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_flexDirection", 0, 0x50C9D90},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_flexDirection", 1, 0x50CC450},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_paddingLeft", 0, 0x50CA340},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_paddingLeft", 1, 0x50CD0A0},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_paddingTop", 0, 0x50CA3C0},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_paddingTop", 1, 0x50CD1E0},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_paddingBottom", 0, 0x50CA300},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_paddingBottom", 1, 0x50CD000},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_marginLeft", 0, 0x50CA0A0},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_marginLeft", 1, 0x50CCA20},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_marginTop", 0, 0x50CA120},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_marginTop", 1, 0x50CCB60},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_left", 0, 0x50C9FE0}, {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_left", 1, 0x50CC880},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_top", 0, 0x50CA6A0}, {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_top", 1, 0x50CD940},
+        {"Length", ".ctor", 2, 0x5115DA0}, {"StyleLength", "set_value", 1, 0x511C310},
+        {"CachedDataService", "get_uiPresetOptionsContainer", 0, 0x7D4160}, {"UiPresetOptionsContainer", "LoadUiDimensionById", 1, 0x2137D10},
+        {"UiPresetOptionsContainer", "LoadUiPositionById", 1, 0x2137FB0}, {"UiPresetOptionsContainer", "SaveUiPositionById", 4, 0x2139230},
+        {"UiPresetOptionsContainer", "SaveUiDimensionById", 2, 0x2138ED0}};
     Check(contracts == expected, "Every native method verified at its pinned RVA, and nothing else");
     Check(fieldsChecked == std::set<std::string>{"WidgetProgressGaugeUi.m_gaugeType", "ghw.eaef", "ResizableWindow.<content>k__BackingField",
         "ResizableWindow.m_verticalResizable", "ResizableWindow.m_horizontalResizable", "ResizableWindow.m_cornerResizable",

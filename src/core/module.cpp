@@ -538,7 +538,7 @@ static DWORD WINAPI Worker(void*) {
     logPath = ModulePath(selfModule).parent_path() / L"module.log";
     void* attached = nullptr;
     try {
-        Log(std::string("START version=3.8.2.5 mod=") + ModVersion + " release=" + ModSemanticVersion + " prototype=" + std::to_string(ModRevision));
+        Log(std::string("START version=3.8.4.8 mod=") + ModVersion + " release=" + ModSemanticVersion + " prototype=" + std::to_string(ModRevision));
         WriteStartupStatus(ModulePath(selfModule).parent_path(), GetCurrentProcessId(), "STARTING");
         if (!SupportedClient(ModulePath(nullptr))) throw std::runtime_error("Unsupported client; hooks refused");
         auto game = GetModuleHandleW(L"GameAssembly.dll");
@@ -554,10 +554,10 @@ static DWORD WINAPI Worker(void*) {
         module = new Module(ModulePath(selfModule).parent_path());
         if (MH_Initialize() != MH_OK) throw std::runtime_error("Cannot initialize hook library");
         auto compositor = api.Class("Core.dll", "Core.Engine.Compositor", "Compositor");
-        AddHook(api.Find(compositor, "Update", 0), 0x217A6C0, reinterpret_cast<void*>(UpdateHook), reinterpret_cast<void**>(&originalUpdate));
+        AddHook(api.Find(compositor, "Update", 0), 0x21881F0, reinterpret_cast<void*>(UpdateHook), reinterpret_cast<void**>(&originalUpdate));
         try {
             auto panels = api.Class("UnityEngine.UIElementsModule.dll", "UnityEngine.UIElements", "UIElementsRuntimeUtility");
-            AddHook(api.FindVerified(panels, "RepaintPanels", 1, 0x5180CA0), 0x5180CA0,
+            AddHook(api.FindVerified(panels, "RepaintPanels", 1, 0x5159260), 0x5159260,
                 reinterpret_cast<void*>(RepaintPanelsHook), reinterpret_cast<void**>(&originalRepaintPanels));
             glowFrameHook = true;
             Log("GLOW_FRAME_HOOK RepaintPanels");

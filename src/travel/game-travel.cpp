@@ -41,7 +41,7 @@ void StartGameTravel(ChatTpTarget target) {
 }
 void InstallGameTravel() {
     characterClass=api.Class("Core.dll","","eue");
-    eligible=api.FindVerified(characterClass,"zyg",0,0x19290B0);
-    autopilot=api.FindVerified(characterClass,"zyh",4,0x1929120);
+    eligible=api.FindVerified(characterClass,"zyg",0,0x192C060);
+    autopilot=api.FindVerified(characterClass,"zyh",4,0x192C0D0);
     installed=true;
 }

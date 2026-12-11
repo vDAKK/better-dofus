@@ -252,8 +252,8 @@ Method Api::FindVerified(Klass klass, const char* name, int argc, uintptr_t rva)
     auto& type = *static_cast<fake::Class*>(klass);
     const auto key = type.name + "." + name;
     static const std::map<std::string, std::pair<int, uintptr_t>> expected{
-        {"me.nfu", {0, 0x2B09BF0}}, {"me.nfh", {0, 0x8A19A0}}, {"DataCenterModule.get_dungeonsDataRoot", {0, 0x7A5170}},
-        {"DungeonsDataRoot.GetDungeonByMapId", {1, 0x7AB240}}, {"gdm.bjre", {1, 0x1F1E020}}};
+        {"me.nfu", {0, 0x29A4AF0}}, {"me.nfh", {0, 0x89A680}}, {"DataCenterModule.get_dungeonsDataRoot", {0, 0x79DDE0}},
+        {"DungeonsDataRoot.GetDungeonByMapId", {1, 0x7A3EB0}}, {"gdm.bjre", {1, 0x1F26A80}}};
     if (key == fake::fail) throw std::runtime_error("Verified method unavailable");
     const auto found = expected.find(key);
     fake::Check(found != expected.end() && found->second == std::pair(argc, rva), "Statistics native outside the pinned contract");
@@ -308,7 +308,7 @@ void Log(const std::string& line) { fake::logs.push_back(line); }
 void AddHook(managed::Method method, uintptr_t rva, void* replacement, void** original) {
     using namespace fake;
     const auto& m = *static_cast<const MethodInfo*>(method);
-    Check(rva == 0x1F1E020 && m.klass->name == "gdm" && m.name == "bjre" && m.argc == 1, "Only gdm.bjre, through its verified method");
+    Check(rva == 0x1F26A80 && m.klass->name == "gdm" && m.name == "bjre" && m.argc == 1, "Only gdm.bjre, through its verified method");
     if (failHook) throw std::runtime_error("Injected hook failure");
     ++hooks;
     listener = method;
@@ -411,7 +411,7 @@ void InstallContract() {
     fail = "DungeonData.bosses"; InstallStatsFights();
     Check(Logged("STATS_FIGHTS_DISABLED stage=dungeons") && Lines("STATS_FIGHTS_DISABLED stage=actions") == 2 &&
           Lines("STATS_FIGHTS_DISABLED stage=report") == 1, "Dungeons are optional; the actions part stays off by default");
-    Check(hooks == 0 && actionHook == nullptr && !guarded.contains(0x1F1E020) &&
+    Check(hooks == 0 && actionHook == nullptr && !guarded.contains(0x1F26A80) &&
           std::none_of(layouts.begin(), layouts.end(), [](const std::string& field) { return field[0] == 'j'; }),
           "Off: no hook on gdm.bjre, no native verified and no action message looked up for it");
     { fail.clear(); World world; Tick();
@@ -436,7 +436,7 @@ void InstallContract() {
         "gbx.dyoe", "gbz.dypa", "dt.ddqd", "dt.ddqe", "dt.ddqh", "eue.drwc", "WorldPoint.m_mapId", "DungeonData.id",
         "DungeonData.bosses", "jsq.ercs", "jsq.ered", "jsq.eree", "jrw.eqwy", "jrw.eqxm", "jrw.eqxn", "jrq.eqvk", "jrz.eqyd", "jsd.eqyu", "jsd.eqyz",
         "jsd.eqzd", "jsd.eqzf", "jsd.eqzh"}, "Every field read has its pinned offset checked by name, never the fight's experience");
-    Check(guarded == std::set<uintptr_t>{0x2B09BF0, 0x8A19A0, 0x7A5170, 0x7AB240, 0x1F1E020},
+    Check(guarded == std::set<uintptr_t>{0x29A4AF0, 0x89A680, 0x79DDE0, 0x7A3EB0, 0x1F26A80},
           "Exactly the item accessors, the dungeon lookups and gdm.bjre, each behind a signature guard");
     const auto verified = verifications;
     InstallStatsFights();

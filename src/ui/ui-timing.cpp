@@ -8,7 +8,7 @@
 namespace {
 using namespace managed;
 // gob`1, the base of the game's windows; one shared code for all its instantiations.
-constexpr uintptr_t ConstructorRva = 0x372DA60, ToggleRva = 0x372D7B0, AppearRva = 0x372D010;
+constexpr uintptr_t ConstructorRva = 0x3709A10, ToggleRva = 0x3709760, AppearRva = 0x3708FD0;
 using ConstructorFn = void (*)(Obj, Obj, Obj, Method);
 using ToggleFn = void (*)(Obj, bool, Method);
 using AppearFn = void (*)(Obj, Method);

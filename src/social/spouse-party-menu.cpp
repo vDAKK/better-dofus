@@ -260,24 +260,24 @@ void InstallSpousePartyMenu() {
             {player, "m_playerId", size_t(0xB8)}})
         if (api.field_get_offset(api.FieldInfo(type, name)) != offset)
             throw std::runtime_error(std::string("Spouse party field layout: ") + name);
-    getSpouse = api.FindVerified(socialClass, "bgfj", 0, 0x72AFC0);
-    getMembers = api.FindVerified(partyClass, "bgcw", 0, 0x72AFC0);
+    getSpouse = api.FindVerified(socialClass, "bgfj", 0, 0x72E1C0);
+    getMembers = api.FindVerified(partyClass, "bgcw", 0, 0x72E1C0);
     memberId = api.FindVerified(memberClass, "ogv", 0, 0x6702A0);
     characterClass = api.Class("Core.dll", "", "eue");
     mapClass = api.Class("Core.dll", "", "tq");
-    currentMap = api.FindVerified(characterClass, "zux", 0, 0x75B4F0);
+    currentMap = api.FindVerified(characterClass, "zux", 0, 0x73E870);
     constexpr const char* dataImage = "Ankama.Dofus.Core.DataCenter.dll", *dataSpace = "Core.DataCenter.Metadata.World";
     mapInfoClass = api.Class(dataImage, dataSpace, "MapInformationData");
     subareaClass = api.Class(dataImage, dataSpace, "SubAreaData");
-    mapInfo = api.FindVerified(mapInfoClass, "GetMapInformationById", 1, 0x7ACDD0);
-    subarea = api.FindVerified(mapInfoClass, "get_subArea", 0, 0x7AD080);
-    world = api.FindVerified(subareaClass, "get_worldmapId", 0, 0x7B99B0);
-    joinSpouse = api.FindVerified(player, "OnJoinSpouse", 0, 0x1758EE0);
-    playerCtor = api.FindVerified(player, ".ctor", 13, 0x175B4E0);
+    mapInfo = api.FindVerified(mapInfoClass, "GetMapInformationById", 1, 0x7A5A40);
+    subarea = api.FindVerified(mapInfoClass, "get_subArea", 0, 0x7A5CF0);
+    world = api.FindVerified(subareaClass, "get_worldmapId", 0, 0x7B2620);
+    joinSpouse = api.FindVerified(player, "OnJoinSpouse", 0, 0x1752E30);
+    playerCtor = api.FindVerified(player, ".ctor", 13, 0x1755430);
     append = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.ContextMenu", "DofusContextualMenu"),
-        "AppendDefaultItem", 13, 0x1744C70);
-    auto create = api.FindVerified(player, "CreateMenu", 0, 0x17550D0);
-    AddHook(create, 0x17550D0, reinterpret_cast<void*>(&CreateHook), reinterpret_cast<void**>(&originalCreate));
+        "AppendDefaultItem", 13, 0x173EBC0);
+    auto create = api.FindVerified(player, "CreateMenu", 0, 0x174F020);
+    AddHook(create, 0x174F020, reinterpret_cast<void*>(&CreateHook), reinterpret_cast<void**>(&originalCreate));
     installed = true;
 }
 bool SpousePartyMenuAvailable() { return installed; }

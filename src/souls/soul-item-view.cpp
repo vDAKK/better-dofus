@@ -98,7 +98,7 @@ void ShowTooltip(ItemState& state) {
     auto positionClass = api.Class("Core.dll", PositionSpace, "TooltipPositioning");
     // Metadata order selects the (VisualElement) positioning constructor and
     // the factory overload taking TooltipPositioning; verify both exact RVAs.
-    api.Native(api.Find(positionClass, ".ctor", 1), 0x16B9330);
+    api.Native(api.Find(positionClass, ".ctor", 1), 0x16B31F0);
     Ref position(api.New(positionClass, {state.slot.get()}));
     if(state.spell) {
         int source=1,tooltip=7; // TopCenter of slot, BottomCenter of tooltip.
@@ -108,15 +108,15 @@ void ShowTooltip(ItemState& state) {
     Ref builder;
     if (state.spell) {
         auto infoClass = api.Class("Core.dll", BuilderSpace, "SpellTooltipInfo");
-        auto infoCtor = api.FindVerified(infoClass, ".ctor", 2, 0x16B5130);
+        auto infoCtor = api.FindVerified(infoClass, ".ctor", 2, 0x16AEFF0);
         Ref info(api.object_new(infoClass));
         api.Invoke(infoCtor, info.get(), {state.item.get(), nullptr});
-        auto ctor = api.FindVerified(builderClass, ".ctor", 4, 0x16B4E00);
+        auto ctor = api.FindVerified(builderClass, ".ctor", 4, 0x16AECC0);
         builder.reset(api.object_new(builderClass));
         api.Invoke(ctor, builder.get(), {info.get(), dependencies.get(), criteria.get(), position.get()});
     } else {
         auto factory = api.Find(builderClass, "CreateItemTooltip", 9);
-        api.Native(factory, 0x1692F20);
+        api.Native(factory, 0x168CD90);
         bool no = false;
         builder.reset(api.Invoke(factory, nullptr, {dependencies.get(), criteria.get(), state.item.get(),
             position.get(), &no, &no, &no, nullptr, &no}));
@@ -172,32 +172,32 @@ void RefreshHook(Obj owner, Method method) {
 void InstallItemView() {
     if (itemState.installed) return;
     auto position=api.Class("Core.dll",PositionSpace,"TooltipPositioning");
-    api.Native(api.Find(position,"set_sourcePlacementOrigin",1),0x7BB4D0);
-    api.Native(api.Find(position,"set_tooltipPlacementOrigin",1),0x7BB4E0);
+    api.Native(api.Find(position,"set_sourcePlacementOrigin",1),0x7B4140);
+    api.Native(api.Find(position,"set_tooltipPlacementOrigin",1),0x7B4150);
     auto cursor = api.Class("Core.dll", "Core.UILogic", "DofusCursor");
-    setCursor = api.FindVerified(cursor, "SetCursor", 4, 0x28A7420);
-    removeCursor = api.FindVerified(cursor, "RemoveCursor", 2, 0x28A7040);
+    setCursor = api.FindVerified(cursor, "SetCursor", 4, 0x287D5C0);
+    removeCursor = api.FindVerified(cursor, "RemoveCursor", 2, 0x287D1E0);
     auto slot = api.Class("Core.dll", SlotSpace, "Slot");
-    api.Native(api.Find(slot, ".ctor", 0), 0x16D42C0);
-    api.Native(api.Find(slot, "set_data", 1), 0x16D4640);
-    api.Native(api.Find(slot, "set_slotSize", 1), 0x16D4ED0);
-    api.Native(api.Find(slot, "set_slotType", 1), 0x16D4FD0);
-    api.Native(api.Find(slot, "DisableDrag", 0), 0x16D07A0);
+    api.Native(api.Find(slot, ".ctor", 0), 0x16CE210);
+    api.Native(api.Find(slot, "set_data", 1), 0x16CE590);
+    api.Native(api.Find(slot, "set_slotSize", 1), 0x16CEE20);
+    api.Native(api.Find(slot, "set_slotType", 1), 0x16CEF20);
+    api.Native(api.Find(slot, "DisableDrag", 0), 0x16CA6F0);
     auto service = api.Class("Core.dll", "", "gej");
-    api.Native(api.Find(service, "bggf", 1), 0x1F6B560);
-    api.Native(api.Find(service, "bggj", 2), 0x1F6C120);
-    api.Native(api.Find(service, "bggt", 1), 0x1F6D030);
+    api.Native(api.Find(service, "bggf", 1), 0x1F6F310);
+    api.Native(api.Find(service, "bggj", 2), 0x1F6FED0);
+    api.Native(api.Find(service, "bggt", 1), 0x1F70DE0);
     auto builder = api.Class("Core.dll", BuilderSpace, "ItemTooltipBuilder");
-    api.Native(api.Find(builder, "UpdateContent", 2), 0x169AA30);
-    AddHook(api.Find(slot, "OnMouseEnter", 1), 0x16D1B50,
+    api.Native(api.Find(builder, "UpdateContent", 2), 0x16948A0);
+    AddHook(api.Find(slot, "OnMouseEnter", 1), 0x16CBAA0,
         reinterpret_cast<void*>(&EnterHook), reinterpret_cast<void**>(&originalEnter));
-    AddHook(api.Find(slot, "OnMouseLeave", 1), 0x16D1BE0,
+    AddHook(api.Find(slot, "OnMouseLeave", 1), 0x16CBB30,
         reinterpret_cast<void*>(&LeaveHook), reinterpret_cast<void**>(&originalLeave));
-    AddHook(api.Find(slot, "OnDetachedFromPanel", 1), 0x16D17D0,
+    AddHook(api.Find(slot, "OnDetachedFromPanel", 1), 0x16CB720,
         reinterpret_cast<void*>(&DetachHook), reinterpret_cast<void**>(&originalDetach));
-    AddHook(api.Find(slot, "OnClick", 1), 0x16D1220,
+    AddHook(api.Find(slot, "OnClick", 1), 0x16CB170,
         reinterpret_cast<void*>(&ClickHook), reinterpret_cast<void**>(&originalClick));
-    AddHook(api.Find(slot, "Refresh", 0), 0x16D28F0,
+    AddHook(api.Find(slot, "Refresh", 0), 0x16CC840,
         reinterpret_cast<void*>(&RefreshHook), reinterpret_cast<void**>(&originalRefresh));
     itemState.installed = true;
 }

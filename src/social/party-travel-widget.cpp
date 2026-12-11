@@ -417,23 +417,23 @@ void InstallPartyTravelWidget() {
         RequireField(memberClass, "dfae", 0x18); RequireField(memberClass, "dfaf", 0x20);
         RequireField(memberClass, "dfaw", 0x68); RequireField(memberClass, "dfax", 0x6C); RequireField(memberClass, "dfay", 0x70);
         RequireField(mapInfoClass, "posX", 0x18); RequireField(mapInfoClass, "posY", 0x1A);
-        getRoot = api.FindVerified(bindingClass, "get_member", 0, 0x1540C50);
-        getPortrait = api.FindVerified(bindingClass, "get_parentMember", 0, 0x1540D00);
-        tooltipCtor = api.FindVerified(tooltipClass, ".ctor", 6, 0x164C3F0);
-        hideTooltip = api.FindVerified(api.Class("Core.dll", Tooltips, "BaseTooltipManipulator"), "HideTooltip", 0, 0x163DF30);
+        getRoot = api.FindVerified(bindingClass, "get_member", 0, 0x153B670);
+        getPortrait = api.FindVerified(bindingClass, "get_parentMember", 0, 0x153B720);
+        tooltipCtor = api.FindVerified(tooltipClass, ".ctor", 6, 0x1646260);
+        hideTooltip = api.FindVerified(api.Class("Core.dll", Tooltips, "BaseTooltipManipulator"), "HideTooltip", 0, 0x1637DA0);
         auto extensions = api.Class("UnityEngine.UIElementsModule.dll", Ui, "VisualElementExtensions");
-        addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x51959A0);
-        removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x5196E40);
+        addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x516DF60);
+        removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x516F400);
         memberId = api.FindVerified(memberClass, "ogv", 0, 0x6702A0);
-        playerId = api.FindVerified(characterClass, "zta", 0, 0x1926D90);
-        resolve = api.FindVerified(characterClass, "zym", 3, 0x1929560);
-        currentMap = api.FindVerified(characterClass, "zux", 0, 0x75B4F0);
-        mapInfo = api.FindVerified(mapInfoClass, "GetMapInformationById", 1, 0x7ACDD0);
-        mapSubArea = api.FindVerified(mapInfoClass, "get_subArea", 0, 0x7AD080);
-        subAreas = api.FindVerified(dataCenterClass, "get_subAreasDataRoot", 0, 0x7AA5D0);
-        subAreaById = api.FindVerified(subRootClass, "GetSubAreaById", 1, 0x7B99D0);
-        subAreaWorld = api.FindVerified(subAreaClass, "get_worldmapId", 0, 0x7B99B0);
-        subAreaName = api.FindVerified(subAreaClass, "get_name", 0, 0x7B98D0);
+        playerId = api.FindVerified(characterClass, "zta", 0, 0x1929C10);
+        resolve = api.FindVerified(characterClass, "zym", 3, 0x192C4D0);
+        currentMap = api.FindVerified(characterClass, "zux", 0, 0x73E870);
+        mapInfo = api.FindVerified(mapInfoClass, "GetMapInformationById", 1, 0x7A5A40);
+        mapSubArea = api.FindVerified(mapInfoClass, "get_subArea", 0, 0x7A5CF0);
+        subAreas = api.FindVerified(dataCenterClass, "get_subAreasDataRoot", 0, 0x7A3240);
+        subAreaById = api.FindVerified(subRootClass, "GetSubAreaById", 1, 0x7B2640);
+        subAreaWorld = api.FindVerified(subAreaClass, "get_worldmapId", 0, 0x7B2620);
+        subAreaName = api.FindVerified(subAreaClass, "get_name", 0, 0x7B2540);
         // The single shared Toggle hook is installed by SoulWidget, which hands this button's clicks here.
         if (!SoulWidgetAvailable()) throw std::runtime_error("Soul widget unavailable");
         // A click starts the game's autopilot.

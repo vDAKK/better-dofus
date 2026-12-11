@@ -173,7 +173,7 @@ void InstallItemSearch() {
     if (!soul::PanelReady()) throw std::runtime_error("Soul panel unavailable");
     if (!nativeClick::Available()) throw std::runtime_error("Native click unavailable");
     if (!toolsUi::Available()) throw std::runtime_error("Tool panels unavailable");
-    unsubscribe = api.FindVerified(api.Class("Core.dll", "Core.Engine.Inputs.Events", "InputCustomEvent"), "UnSubscribe", 1, 0x2180C60);
+    unsubscribe = api.FindVerified(api.Class("Core.dll", "Core.Engine.Inputs.Events", "InputCustomEvent"), "UnSubscribe", 1, 0x218E790);
     soul::SetAuxiliaryPanelAction(Action); nativeClick::AddHandler(Action);
     toolsUi::Register(Key, "Recherche d’objets", IconMagnifier, [] { return wanted; }, [] { wanted = !wanted; return true; }, {},
         [] { return module && module->settings.itemSearchButton; });
@@ -191,7 +191,7 @@ void RestoreItemSearch() {
         if (state.header.get() && api.Value<bool>(api.Invoke(api.Find(mouse, "HasMouseCapture", 1), nullptr, {state.header.get()}))) {
             *static_cast<bool*>(api.FieldAddress(state.dragger.get(), "m_active")) = false;
             api.Invoke(api.Find(mouse, "ReleaseMouse", 1), nullptr, {state.header.get()});
-            reinterpret_cast<void (*)(bool, Method)>(api.NativeAt(0x16C52A0))(false, nullptr);
+            reinterpret_cast<void (*)(bool, Method)>(api.NativeAt(0x16BF1F0))(false, nullptr);
         }
         if (state.dragger.get()) api.Call(state.dragger.get(), "RemoveSnapPreview");
         bool locked = true; int none = 0;

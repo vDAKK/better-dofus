@@ -194,7 +194,7 @@ void NativeContractsAndProjection(){
  Check(Get(clip).styles["overflow"]==1&&Get(clip).styles["left"]==450&&Get(images.front()).styles["left"]==-14,"Exact clipping wrapper geometry");
  Check(writesToNative==0,"No native input/layout property changes");
  for(const auto& object:objects)if(object->owned)Check(object->picking==1&&!object->focusable,"Every owned element ignores input/focus");
- Check(guards.at("VisualElementExtensions.WorldToLocal")==0x5197A50&&guards.at("pv.pjk")==0x2EFF930&&guards.at("Camera.WorldToScreenPoint")==0x4EDD5C0,"Exact projection overload guards");
+ Check(guards.at("VisualElementExtensions.WorldToLocal")==0x5170010&&guards.at("pv.pjk")==0x2D920F0&&guards.at("Camera.WorldToScreenPoint")==0x4EB5B80,"Exact projection overload guards");
 }
 void ResolvedOverlayDiagnostics(){
  Fixture f;Painted({450,350,100,100});auto frame=monsterGlow::BeginGlowUi(1000);

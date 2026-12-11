@@ -144,21 +144,21 @@ void InstallSoulWidget() {
     managerClass=api.Class("Core.dll","Core.UILogic.Common","WidgetManager");
     toggleClass=api.Class("Core.dll",Figma,"DofusToggleButtonCustom");
     bindingClass=api.Class("Core.dll","Core.UILogic.Bindings","WidgetManagerBinding");
-    menuToggle=api.FindVerified(bindingClass,"get_tg_modules",0,0x15C5CA0);
-    getSize=api.FindVerified(toggleClass,"get_toggleSize",0,0x1779810);
+    menuToggle=api.FindVerified(bindingClass,"get_tg_modules",0,0x15C06C0);
+    getSize=api.FindVerified(toggleClass,"get_toggleSize",0,0x177FAE0);
     tooltipClass=api.Class("Core.dll","Core.UILogic.Components.Tooltips","TooltipManipulator");
-    tooltipCtor=api.FindVerified(tooltipClass,".ctor",6,0x164C3F0);
-    hideTooltip=api.FindVerified(api.Class("Core.dll","Core.UILogic.Components.Tooltips","BaseTooltipManipulator"),"HideTooltip",0,0x163DF30);
+    tooltipCtor=api.FindVerified(tooltipClass,".ctor",6,0x1646260);
+    hideTooltip=api.FindVerified(api.Class("Core.dll","Core.UILogic.Components.Tooltips","BaseTooltipManipulator"),"HideTooltip",0,0x1637DA0);
     auto extensions=api.Class("UnityEngine.UIElementsModule.dll","UnityEngine.UIElements","VisualElementExtensions");
-    addManipulator=api.FindVerified(extensions,"AddManipulator",2,0x51959A0);
-    removeManipulator=api.FindVerified(extensions,"RemoveManipulator",2,0x5196E40);
-    api.FindVerified(api.Class("UnityEngine.UIElementsModule.dll","UnityEngine.UIElements","VisualElement"),"PlaceBehind",1,0x5106DE0);
+    addManipulator=api.FindVerified(extensions,"AddManipulator",2,0x516DF60);
+    removeManipulator=api.FindVerified(extensions,"RemoveManipulator",2,0x516F400);
+    api.FindVerified(api.Class("UnityEngine.UIElementsModule.dll","UnityEngine.UIElements","VisualElement"),"PlaceBehind",1,0x50DF3A0);
     const std::pair<const char*,uintptr_t> calls[]={
-        {"set_iconValue",0x179CEF0},{"set_mainStyle",0x179D4A0},{"set_mainColor",0x179D3D0},
-        {"set_toggleSize",0x179D610},{"SetValueWithoutNotify",0x179B7A0}};
-    api.FindVerified(toggleClass,".ctor",0,0x179C560);
+        {"set_iconValue",0x17A31C0},{"set_mainStyle",0x17A3770},{"set_mainColor",0x17A36A0},
+        {"set_toggleSize",0x17A38E0},{"SetValueWithoutNotify",0x17A1A70}};
+    api.FindVerified(toggleClass,".ctor",0,0x17A2830);
     for(auto [name,rva]:calls)api.FindVerified(toggleClass,name,1,rva);
-    AddHook(api.Find(toggleClass,"Toggle",0),0x179B890,reinterpret_cast<void*>(&ToggleHook),reinterpret_cast<void**>(&originalToggle));
+    AddHook(api.Find(toggleClass,"Toggle",0),0x17A1B60,reinterpret_cast<void*>(&ToggleHook),reinterpret_cast<void**>(&originalToggle));
     installed=true;
 }
 bool SoulWidgetAvailable(){return installed;}

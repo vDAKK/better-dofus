@@ -10,9 +10,15 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.8.2.5 — VERSION 2.19.4
+BETTER DOFUS — Dofus Unity 3.8.4.8 — VERSION 2.20.0
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.20.0 : DOFUS 3.8.4.8
+- Le mod suit la mise à jour de Dofus du 10 décembre 2026 (3.8.4.8). Il reste lié
+  à cette version exacte du jeu.
+- Rien ne change en jeu. Les statistiques des objets fabriqués et du détail des
+  combats restent à zéro : le jeu ne les rend toujours pas lisibles.
 
 VERSION 2.19.4 : SÉLECTEUR D’AFFICHAGE À SA PLACE
 - Le sélecteur d’affichage (Normal, Créatures, Miniatures) remplace de nouveau

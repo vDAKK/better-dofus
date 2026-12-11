@@ -135,18 +135,18 @@ void InstallAuctionHousePrice() {
         Field(card, "_inputPrice", CardInputPrice + 16);
         Field(card, "_dd_quantity", CardDropdownQuantity + 16);
         Field(api.Class("Core.dll", "Core.UILogic.Components.Figma", "Dropdown"), "selectedIndex", DropdownSelectedIndex);
-        const auto isSelected = api.FindVerified(sell, "ItemSelectedToBeRemoved", 1, 0x28FEB70);
+        const auto isSelected = api.FindVerified(sell, "ItemSelectedToBeRemoved", 1, 0x28C95B0);
         const auto lot = api.class_from_type(api.method_get_param(isSelected, 0));
         if (!lot || !api.class_is_valuetype(lot)) throw std::runtime_error("Auction house price lot type");
         Field(lot, "itemWrapper", LotItem + 16);
         Field(lot, "price", LotPrice + 16);
         Field(lot, "quantity", LotQuantity + 16);
         Field(lot, "isInit", 48);
-        api.FindVerified(api.Class("Core.dll", "", "me"), "nfg", 0, 0xF301A0);
-        setInputValue = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.Figma", "TextInput"), "SetValue", 1, 0x17DD460);
-        AddHook(api.FindVerified(sell, "OnBidObjectListUpdate", 1, 0x29000A0), 0x29000A0,
+        api.FindVerified(api.Class("Core.dll", "", "me"), "nfg", 0, 0xF29740);
+        setInputValue = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.Figma", "TextInput"), "SetValue", 1, 0x17E3730);
+        AddHook(api.FindVerified(sell, "OnBidObjectListUpdate", 1, 0x28CAAE0), 0x28CAAE0,
             reinterpret_cast<void*>(&BidListHook), reinterpret_cast<void**>(&originalBidList));
-        AddHook(api.FindVerified(sell, "OnCbQuantitySelected", 1, 0x29016F0), 0x29016F0,
+        AddHook(api.FindVerified(sell, "OnCbQuantitySelected", 1, 0x28CC130), 0x28CC130,
             reinterpret_cast<void*>(&QuantityHook), reinterpret_cast<void**>(&originalQuantity));
         installed = true;
         Log("AUCTION_PRICE_READY");

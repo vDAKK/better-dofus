@@ -30,8 +30,8 @@ constexpr const char* Protocol = "Ankama.Dofus.Protocol.Game.dll";
 constexpr const char* InventorySpace = "Core.UILogic.Inventory";
 // Character ids long enough never to be mistaken for an amount in a log line.
 constexpr int64_t A = 77001001, B = 77002002, C = 77003003;
-constexpr uintptr_t SetKamasRva = 0x2B8E120, ContentRva = 0x1B8AEF0, StorageRva = 0x1975D60, TradeRva = 0x1A7A020;
-constexpr uintptr_t HarvestRva = 0x1B0A380, QuestRva = 0x1B299D0, AchievementRva = 0x1B140A0;
+constexpr uintptr_t SetKamasRva = 0x2B5C7A0, ContentRva = 0x1B9A170, StorageRva = 0x197B320, TradeRva = 0x1A85E50;
+constexpr uintptr_t HarvestRva = 0x1B151E0, QuestRva = 0x1B4DBA0, AchievementRva = 0x1B1E390;
 struct Class { std::string image, space, name; std::map<std::string, size_t> layout; std::map<std::string, Class*> nested; };
 struct MethodInfo { Class* klass; std::string name; int argc; uintptr_t rva; };
 struct Raw {
@@ -285,9 +285,9 @@ Method Api::FindVerified(Klass klass, const char* name, int argc, uintptr_t rva)
     auto& type = *static_cast<fake::Class*>(klass);
     const auto key = type.name + "." + name;
     static const std::map<std::string, std::pair<int, uintptr_t>> expected{
-        {"PlayerInventory.SetKamas", {1, 0x2B8E120}}, {"fgl.bedu", {1, 0x1B8AEF0}}, {"ewj.bapi", {1, 0x1975D60}},
-        {"fcg.bcpg", {7, 0x1A7A020}}, {"fev.bdkq", {3, 0x1B0A380}},
-        {"ffk.bdps", {1, 0x1B299D0}}, {"ffb.bdmg", {1, 0x1B140A0}}};
+        {"PlayerInventory.SetKamas", {1, 0x2B5C7A0}}, {"fgl.bedu", {1, 0x1B9A170}}, {"ewj.bapi", {1, 0x197B320}},
+        {"fcg.bcpg", {7, 0x1A85E50}}, {"fev.bdkq", {3, 0x1B151E0}},
+        {"ffk.bdps", {1, 0x1B4DBA0}}, {"ffb.bdmg", {1, 0x1B1E390}}};
     if (fake::fails.contains(key)) throw std::runtime_error("Verified method unavailable");
     const auto found = expected.find(key);
     fake::Check(found != expected.end() && found->second == std::pair(argc, rva), "Economy native outside the pinned contract");
@@ -361,7 +361,7 @@ void InstallContract() {
     InstallStatsEconomy();
     Check(Logged("STATS_ECONOMY_DISABLED stage=character") && detours.empty(), "Without the character, no hook");
     // A hook MinHook refuses, and the crafts 3.8.2.5 has no handler for: those parts stay off alone.
-    fails = {"hook:1975D60"};
+    fails = {"hook:197B320"};
     InstallStatsEconomy();
     Check(Logged("STATS_ECONOMY_DISABLED stage=kamas") && Logged("STATS_ECONOMY_DISABLED stage=craft"), "Each failed part says so");
     Check(detours.size() == 6 && detours.contains(SetKamasRva) && detours.contains(ContentRva) && !detours.contains(StorageRva) &&

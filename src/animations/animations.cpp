@@ -150,18 +150,18 @@ void InstallFightEntityCheck() {
     entityRegistryClass = api.Class("Core.dll", "", "edh");
     fighterRegistryClass = api.Class("Core.dll", "", "exu");
     renderedEntityGet = api.Find(entityRegistryClass, "vxf", 1);
-    api.Native(renderedEntityGet, 0x27D7360);
+    api.Native(renderedEntityGet, 0x27A66E0);
     fighterTryGet = api.Find(fighterRegistryClass, "bbcq", 2);
-    api.Native(fighterTryGet, 0x19C0F70);
+    api.Native(fighterTryGet, 0x19D0680);
     flagsTest = api.Find(api.Class("Core.dll", "Core.Services.Entities.EntityInformationServices", "EntityInfo"), "bazw", 1);
-    api.Native(flagsTest, 0x19BBCB0);
+    api.Native(flagsTest, 0x19CBB00);
     fightEntityCheck = true;
 }
 
 void InstallSpellEffectsRead() {
     // Install the verified shared body directly: open generic metadata need not
     // have an inflated method pointer before the account options are discovered.
-    AddNativeHook(0x34C32D0, reinterpret_cast<void*>(OptionGetterHook),
+    AddNativeHook(0x349F1D0, reinterpret_cast<void*>(OptionGetterHook),
                   reinterpret_cast<void**>(&originalOptionGetter));
 }
 
@@ -170,8 +170,8 @@ void InstallAnimationSkip() {
     // Without the recorded provenance every step is Unknown: a death could not
     // be told from an attack.
     if (!CombatCleanupAvailable()) throw std::runtime_error("Animation provenance unavailable");
-    completeAnimationStep = reinterpret_cast<AnimationStepFn>(api.NativeAt(0x20F1220));
-    AddNativeHook(0x20FB320, reinterpret_cast<void*>(AnimationStartHook),
+    completeAnimationStep = reinterpret_cast<AnimationStepFn>(api.NativeAt(0x20FDA80));
+    AddNativeHook(0x2125EC0, reinterpret_cast<void*>(AnimationStartHook),
                   reinterpret_cast<void**>(&originalAnimationStart));
 }
 

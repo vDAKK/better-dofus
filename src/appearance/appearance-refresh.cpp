@@ -63,12 +63,12 @@ void InstallCombatAppearanceRefresh() {
     methods.creature = api.Class("Core.dll", "", "eze");
     methods.info = api.Class("Core.dll", "Core.Services.Entities.EntityInformationServices", "EntityInfo");
     methods.entity = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
-    methods.list = Verified(methods.fighters, "bbcp", 0, 0x19C0EE0);
-    methods.findInfo = Verified(methods.fighters, "bbcq", 2, 0x19C0F70);
-    methods.id = Verified(methods.info, "bazl", 0, 0x19BB800);
-    methods.flag = Verified(methods.info, "bazw", 1, 0x19BBCB0);
-    methods.findRendered = Verified(methods.registry, "vxf", 1, 0x27D7360);
-    methods.refresh = Verified(methods.entity, "rry", 0, 0x26976A0);
+    methods.list = Verified(methods.fighters, "bbcp", 0, 0x19D05F0);
+    methods.findInfo = Verified(methods.fighters, "bbcq", 2, 0x19D0680);
+    methods.id = Verified(methods.info, "bazl", 0, 0x19CB650);
+    methods.flag = Verified(methods.info, "bazw", 1, 0x19CBB00);
+    methods.findRendered = Verified(methods.registry, "vxf", 1, 0x27A66E0);
+    methods.refresh = Verified(methods.entity, "rry", 0, 0x2655F50);
     methods.installed = true;
 }
 

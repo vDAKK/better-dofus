@@ -432,7 +432,7 @@ void InstallContextMenuCallbacks() {
     using namespace context_display_detail;
     state.itemClass = api.Class("Core.dll", MenuNamespace, "ContextMenuItem");
     state.callbackClass = api.NestedClass(state.itemClass, "ClickCallbackHandler");
-    AddHook(api.Find(state.callbackClass, "InvokeCallback", 1), 0x1730570,
+    AddHook(api.Find(state.callbackClass, "InvokeCallback", 1), 0x172A4C0,
         reinterpret_cast<void*>(CallbackHook), reinterpret_cast<void**>(&originalCallback));
     state.callbacks = true;
 }
@@ -447,27 +447,27 @@ void InstallContextDisplayMenu() {
     const auto root = api.NestedClass(state.menuClass, "DofusContextualMenuRoot");
     const auto cached = api.Class("Core.dll", "Core.Services.Player.OptionsService", "CachedDataService");
     state.appendRadio = api.Find(state.menuClass, "AppendRadioButtonItem", 12);
-    api.Native(state.appendRadio, 0x17452A0);
+    api.Native(state.appendRadio, 0x173F1F0);
     state.appendCheckbox = api.Find(state.menuClass, "AppendCheckboxItem", 9);
-    api.Native(state.appendCheckbox, 0x17443E0);
-    api.Native(api.Find(state.menuClass, "AppendSeparator", 0), 0x17456B0);
-    api.Native(api.Find(state.menuClass, ".ctor", 0), 0x1746CD0);
-    api.Native(api.Find(state.menuClass, "AppendSubMenu", 6), 0x1745CE0);
-    api.Native(api.Find(state.menuClass, "InsertItem", 2), 0x1746860);
-    api.Native(api.Find(state.menuClass, "RemoveItemAt", 1), 0x1746C00);
+    api.Native(state.appendCheckbox, 0x173E330);
+    api.Native(api.Find(state.menuClass, "AppendSeparator", 0), 0x173F600);
+    api.Native(api.Find(state.menuClass, ".ctor", 0), 0x1740C20);
+    api.Native(api.Find(state.menuClass, "AppendSubMenu", 6), 0x173FC30);
+    api.Native(api.Find(state.menuClass, "InsertItem", 2), 0x17407B0);
+    api.Native(api.Find(state.menuClass, "RemoveItemAt", 1), 0x1740B50);
     api.Native(api.Find(state.menuClass, "get_menuItems", 0), 0x6702A0);
-    api.Native(api.Find(state.itemClass, "get_m_callback", 0), 0x1733590);
-    api.Native(api.Find(state.itemClass, "get_disabled", 0), 0x1733570);
-    api.Native(api.Find(state.itemClass, "set_isOn", 1), 0x11FC200);
-    api.Native(api.Find(state.viewClass, "get_itemData", 0), 0x15E0890);
-    api.Native(api.Find(state.viewClass, "set_isOn", 1), 0x1732EC0);
-    api.Native(api.Find(root, "get_menuData", 0), 0x7611B0);
-    api.Native(api.Find(root, "GetChildItemsInMenu", 0), 0x173F8E0);
-    api.Native(api.Find(root, "RemoveMenu", 1), 0x1740AD0);
-    api.Native(api.Find(cached, "get_creatureMode", 0), 0x19230B0);
-    AddHook(api.Find(api.Class("Core.dll", MakerNamespace, "WorldMenuMaker"), "CreateMenu", 0), 0x178FCF0,
+    api.Native(api.Find(state.itemClass, "get_m_callback", 0), 0x172D4E0);
+    api.Native(api.Find(state.itemClass, "get_disabled", 0), 0x172D4C0);
+    api.Native(api.Find(state.itemClass, "set_isOn", 1), 0x11F57A0);
+    api.Native(api.Find(state.viewClass, "get_itemData", 0), 0x15DB2B0);
+    api.Native(api.Find(state.viewClass, "set_isOn", 1), 0x172CE10);
+    api.Native(api.Find(root, "get_menuData", 0), 0x743EF0);
+    api.Native(api.Find(root, "GetChildItemsInMenu", 0), 0x1739830);
+    api.Native(api.Find(root, "RemoveMenu", 1), 0x173AA20);
+    api.Native(api.Find(cached, "get_creatureMode", 0), 0x192FC60);
+    AddHook(api.Find(api.Class("Core.dll", MakerNamespace, "WorldMenuMaker"), "CreateMenu", 0), 0x1795FC0,
         reinterpret_cast<void*>(WorldHook), reinterpret_cast<void**>(&originalWorld));
-    AddHook(api.Find(api.Class("Core.dll", MakerNamespace, "FightWorldMenuMaker"), "CreateMenu", 0), 0x17474C0,
+    AddHook(api.Find(api.Class("Core.dll", MakerNamespace, "FightWorldMenuMaker"), "CreateMenu", 0), 0x1741410,
         reinterpret_cast<void*>(FightHook), reinterpret_cast<void**>(&originalFight));
     state.failed = false;
     state.installed = true;

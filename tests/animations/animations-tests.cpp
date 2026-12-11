@@ -27,7 +27,7 @@ std::map<std::string, Type> classes;
 std::vector<std::unique_ptr<Object>> objects;
 std::map<GCHandle, Obj> handles;
 GCHandle nextHandle = 0x123456780000ULL;
-MethodInfo lookup{"vxf", 0x27D7360}, fighter{"bbcq", 0x19C0F70}, flags{"bazw", 0x19BBCB0};
+MethodInfo lookup{"vxf", 0x27A66E0}, fighter{"bbcq", 0x19D0680}, flags{"bazw", 0x19CBB00};
 StepFn hook{};
 unsigned starts = 0, completions = 0, remembered = 0, getterCalls = 0;
 bool reenter = false, throwCompletion = false, throwLookup = false;
@@ -85,7 +85,7 @@ void* Api::Native(Method method, uintptr_t rva) const {
     return reinterpret_cast<void*>(rva);
 }
 void* Api::NativeAt(uintptr_t rva) const {
-    fake::Check(rva == 0x20F1220, "Unexpected completion RVA");
+    fake::Check(rva == 0x20FDA80, "Unexpected completion RVA");
     return reinterpret_cast<void*>(fake::Complete);
 }
 Obj Api::Invoke(Method method, Obj self, std::initializer_list<void*> args) const {
@@ -123,11 +123,11 @@ AnimationStepKind ClassifyAnimationStep(managed::Obj) { return fake::kind; }
 void RememberSkippedAnimation(managed::Obj) { ++fake::remembered; }
 void ClearInstantWaits() {}
 void AddNativeHook(uintptr_t rva, void* replacement, void** original) {
-    if (rva == 0x20FB320) {
+    if (rva == 0x2125EC0) {
         fake::hook = reinterpret_cast<fake::StepFn>(replacement);
         *original = reinterpret_cast<void*>(fake::Original);
     } else {
-        fake::Check(rva == 0x34C32D0, "Unexpected hook RVA");
+        fake::Check(rva == 0x349F1D0, "Unexpected hook RVA");
         *original = reinterpret_cast<void*>(fake::OriginalGetter);
     }
 }
@@ -229,7 +229,7 @@ int main() {
         // exactly when its toggle is ticked; any other read keeps the account value.
         auto option = Make("AccountOptionJson`1");
         state.spellEffectsOption.reset(option);
-        const uintptr_t callers[] = {0x1E7EC30, 0x26E172D, 0x26F2D12, 0x1E7EC2B, 0x26E1728, 0x26F2D13, 0x34C32D0};
+        const uintptr_t callers[] = {0x1E7EC30, 0x26E172D, 0x26F2D12, 0x1E7EC2B, 0x26E1728, 0x26F2D13, 0x349F1D0};
         for (unsigned mask = 0; mask < 64; ++mask) for (auto caller : callers) for (int account : {0, 1}) {
             Reset(); Toggles(mask); accountValue = static_cast<unsigned char>(account);
             unsigned char result = 0xAA;

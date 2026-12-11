@@ -464,39 +464,39 @@ void InstallRender() {
     auto baseMarker=api.Class("Core.dll","","fin"); // fgm : fgg : fgh owns the root element field.
     RequireField(baseMarker,"<dvsj>k__BackingField",0x10);
     RequireField(manager,"dvqb",0x10); RequireField(manager,"dvqc",0x18); RequireField(manager,"dvqd",0x20);
-    methods.centerPlayer=api.FindVerified(methods.view,"bflk",1,0x1C66340);
+    methods.centerPlayer=api.FindVerified(methods.view,"bflk",1,0x1C6EC10);
     // The game's hint geometry: the layer of a hint category (created on
     // demand) and the hint size its own markers get.
-    methods.layer=api.FindVerified(methods.view,"bfnt",1,0x1C70D20);
-    methods.hintSize=api.FindVerified(methods.view,"beuc",0,0x1C01B60);
+    methods.layer=api.FindVerified(methods.view,"bfnt",1,0x1C79540);
+    methods.hintSize=api.FindVerified(methods.view,"beuc",0,0x1C08710);
     // Icon marker (fgm): native item image, position group opt-in, and its
     // overrides of the base marker's placement and disposal.
-    methods.markerCtor=api.FindVerified(methods.marker,".ctor",15,0x1CA69A0);
-    methods.position=api.FindVerified(methods.marker,"bews",3,0x1CA7070);
-    methods.dispose=api.FindVerified(methods.marker,"bexc",0,0x1CA7170);
-    methods.find=api.FindVerified(manager,"bevb",2,0x1C0C760);
-    methods.enableGroup=api.FindVerified(manager,"bevl",1,0x1C0D220);
+    methods.markerCtor=api.FindVerified(methods.marker,".ctor",15,0x1C227D0);
+    methods.position=api.FindVerified(methods.marker,"bews",3,0x1C22EA0);
+    methods.dispose=api.FindVerified(methods.marker,"bexc",0,0x1C22FA0);
+    methods.find=api.FindVerified(manager,"bevb",2,0x1C0DB90);
+    methods.enableGroup=api.FindVerified(manager,"bevl",1,0x1C0E5E0);
     // Position groups keyed by map coordinates: the same calls the game makes
     // for its hints; the view's own mouse-move handler spreads a hovered group.
-    methods.cluster=api.FindVerified(manager,"beuw",3,0x1C0BFF0);
-    methods.uncluster=api.FindVerified(manager,"beux",1,0x1C0C240);
+    methods.cluster=api.FindVerified(manager,"beuw",3,0x1C0D3B0);
+    methods.uncluster=api.FindVerified(manager,"beux",1,0x1C0D600);
     // The group of a cell (fgk): spread flag and the native count badge.
-    methods.group=api.FindVerified(manager,"beuy",1,0x1C0C400);
+    methods.group=api.FindVerified(manager,"beuy",1,0x1C0D800);
     auto groupClass=api.Class("Core.dll","","fiq");
     RequireField(groupClass,"<dvtb>k__BackingField",0x2C8); RequireField(groupClass,"<dvtc>k__BackingField",0x2D0); RequireField(groupClass,"dvte",0x2D8);
     auto conversion=api.Class("Core.dll","","fjr");
-    methods.mapToPixel=api.FindVerified(conversion,"bfgt",4,0x1CB3510);
-    methods.pixelToMap=api.FindVerified(conversion,"bfgr",3,0x1CB32B0);
+    methods.mapToPixel=api.FindVerified(conversion,"bfgt",4,0x1CBD150);
+    methods.pixelToMap=api.FindVerified(conversion,"bfgr",3,0x1CBCE80);
     auto extensions=api.Class(UiAssembly,UiSpace,"VisualElementExtensions");
-    methods.toWorld=api.FindVerified(extensions,"LocalToWorld",2,0x5196A50);
-    methods.toLocal=api.FindVerified(extensions,"WorldToLocal",2,0x5197A50);
-    api.FindVerified(methods.label,".ctor",0,0x5249B30);
+    methods.toWorld=api.FindVerified(extensions,"LocalToWorld",2,0x516F010);
+    methods.toLocal=api.FindVerified(extensions,"WorldToLocal",2,0x5170010);
+    api.FindVerified(methods.label,".ctor",0,0x52220F0);
     struct Guard {const char* name;int argc;uintptr_t rva;};
-    for(const auto& g:std::array<Guard,15>{{{".ctor",0,0x51154C0},{"Add",1,0x50FFEE0},{"Insert",2,0x5105B20},{"IndexOf",1,0x51059C0},
-        {"RemoveFromHierarchy",0,0x5107FE0},
-        {"get_contentContainer",0,0x37B7B60},{"get_panel",0,0x5117580},{"get_parent",0,0x5117590},{"get_worldBound",0,0x51180D0},{"get_worldClip",0,0x51182F0},
-        {"get_visible",0,0x5117FD0},{"get_resolvedStyle",0,0x51176F0},{"set_name",1,0x5119A80},
-        {"set_pickingMode",1,0x5119BC0},{"get_style",0,0x51178B0}}}) api.FindVerified(methods.element,g.name,g.argc,g.rva);
+    for(const auto& g:std::array<Guard,15>{{{".ctor",0,0x50EDA80},{"Add",1,0x50D84A0},{"Insert",2,0x50DE0E0},{"IndexOf",1,0x50DDF80},
+        {"RemoveFromHierarchy",0,0x50E05A0},
+        {"get_contentContainer",0,0x3790100},{"get_panel",0,0x50EFB40},{"get_parent",0,0x50EFB50},{"get_worldBound",0,0x50F0690},{"get_worldClip",0,0x50F08B0},
+        {"get_visible",0,0x50F0590},{"get_resolvedStyle",0,0x50EFCB0},{"set_name",1,0x50F2040},
+        {"set_pickingMode",1,0x50F2180},{"get_style",0,0x50EFE70}}}) api.FindVerified(methods.element,g.name,g.argc,g.rva);
     installed=true;
 }
 bool RenderCleanupPending() {

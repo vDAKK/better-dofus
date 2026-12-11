@@ -34,8 +34,8 @@ struct Object {
 };
 struct MethodInfo { std::string name; uintptr_t rva; };
 // Exact declarations: movement-r6-yd.cs and special-r7-ye.cs.
-MethodInfo start{"rtk", 0x26B6F50}, kill{"rwc", 0x26B81F0}, arrive{"rvy", 0x26B7B60}, lookup{"TryGetValue", 0};
-MethodInfo finish{"rwa", 0x26B7F30}, cancel{"rvz", 0x26B7DB0}, contains{"Contains", 0};
+MethodInfo start{"rtk", 0x2683960}, kill{"rwc", 0x2686AE0}, arrive{"rvy", 0x2684510}, lookup{"TryGetValue", 0};
+MethodInfo finish{"rwa", 0x2684A00}, cancel{"rvz", 0x26848C0}, contains{"Contains", 0};
 std::map<std::string, Type> classes;
 std::vector<std::unique_ptr<Object>> objects;
 std::map<GCHandle, Obj> handles;
@@ -299,12 +299,12 @@ bool DeferInstantMovement(std::function<void()> finish) {
     return true;
 }
 void AddNativeHook(uintptr_t rva, void* replacement, void** original) {
-    if (rva == 0x26B7F30) {
+    if (rva == 0x2684A00) {
         fake::finishHook = reinterpret_cast<fake::FinishFn>(replacement);
         *original = reinterpret_cast<void*>(fake::NativeFinish);
         return;
     }
-    fake::Check(rva == 0x26B6F50, "Unexpected throw hook target");
+    fake::Check(rva == 0x2683960, "Unexpected throw hook target");
     fake::hook = reinterpret_cast<fake::StartFn>(replacement);
     *original = reinterpret_cast<void*>(fake::Original);
 }

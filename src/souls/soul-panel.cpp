@@ -505,7 +505,7 @@ managed::Obj GetUiRoot() {
     using namespace managed;
     const auto klass = managed::api.Class("Core.dll", "", "pv");
     const auto method = managed::api.Find(klass, "piw", 0);
-    managed::api.Native(method, 0x2EFE6F0);
+    managed::api.Native(method, 0x2D90F00);
     Ref document(api.Invoke(method, nullptr));
     Ref service(module ? module->FindService("fss") : nullptr);
     if (!document.get() || !service.get() || api.object_get_class(service.get())!=api.Class("Core.dll","","gpm")) return nullptr;
@@ -532,65 +532,65 @@ void Panel::Install(void (*equip)(), void (*positionChanged)(int, int, uint64_t)
     if (!state.installed) {
         InstallItemView();
         auto slot=api.Class("Core.dll","Core.UILogic.Components.Slots","Slot");
-        api.Native(api.Find(slot,"get_slotType",0),0x15F9090);
-        api.Native(api.Find(slot,"get_slotSize",0),0x16D4610);
+        api.Native(api.Find(slot,"get_slotType",0),0x15F3AB0);
+        api.Native(api.Find(slot,"get_slotSize",0),0x16CE560);
         auto window = api.Class("Core.dll", WindowSpace, "MagneticDragWindow");
-        api.Native(api.Find(window, ".ctor", 0), 0x1615C60);
-        api.Native(api.Find(window, "Init", 1), 0x1614E90);
-        api.Native(api.Find(window, "set_hasBackground", 1), 0x16162C0);
+        api.Native(api.Find(window, ".ctor", 0), 0x1610680);
+        api.Native(api.Find(window, "Init", 1), 0x160F8B0);
+        api.Native(api.Find(window, "set_hasBackground", 1), 0x1610CE0);
         auto base = api.Class("Core.dll", WindowSpace, "ResizableWindow");
         const std::pair<const char*,uintptr_t> setters[] = {
-            {"set_headerTitle",0x16452E0},{"set_headerIcon",0x16451F0},{"set_headerSize",0x1645260},
-            {"set_headerIconRight",0x16451B0},
-            {"set_headerShowCloseButton",0x1645230},{"set_verticalResizable",0x16453D0},
-            {"set_horizontalResizable",0x1645320},{"set_cornerResizable",0x1645010},
-            {"set_dragPosition",0x16450B0},{"set_isUILocked",0x1645340}};
+            {"set_headerTitle",0x163F150},{"set_headerIcon",0x163F060},{"set_headerSize",0x163F0D0},
+            {"set_headerIconRight",0x163F020},
+            {"set_headerShowCloseButton",0x163F0A0},{"set_verticalResizable",0x163F240},
+            {"set_horizontalResizable",0x163F190},{"set_cornerResizable",0x163EE80},
+            {"set_dragPosition",0x163EF20},{"set_isUILocked",0x163F1B0}};
         for (auto [name,rva] : setters) api.Native(api.Find(base,name,1),rva);
-        api.FindVerified(api.Class("Core.dll", FigmaSpace, "HeaderWidget"), "set_showRightButton", 1, 0x17B3F10);
+        api.FindVerified(api.Class("Core.dll", FigmaSpace, "HeaderWidget"), "set_showRightButton", 1, 0x17BA1E0);
         constexpr const char* menus = "Core.UILogic.Components.ContextMenu";
         auto manipulator = api.Class("Core.dll", menus, "DofusContextualMenuManipulator");
-        api.FindVerified(manipulator, ".ctor", 4, 0x173EBD0);
-        AddHook(api.FindVerified(manipulator, "OnContextualMenuEvent", 1, 0x173E4F0), 0x173E4F0,
+        api.FindVerified(manipulator, ".ctor", 4, 0x1738B20);
+        AddHook(api.FindVerified(manipulator, "OnContextualMenuEvent", 1, 0x1738440), 0x1738440,
             reinterpret_cast<void*>(&PopulateMenuHook), reinterpret_cast<void**>(&originalPopulate));
         populateHooked = true;
         auto menuClass = api.Class("Core.dll", menus, "DofusContextualMenu");
-        state.appendTitle = api.FindVerified(menuClass, "AppendTitle", 1, 0x1745F70);
-        state.appendSeparator = api.FindVerified(menuClass, "AppendSeparator", 0, 0x17456B0);
-        state.appendMenu = api.FindVerified(api.Class("Core.dll", menus, "DofusContextualMenu"), "AppendDefaultItem", 13, 0x1744C70);
-        api.FindVerified(api.Class("Core.dll", menus, "DofusContextualMenuPopulateEvent"), "get_menu", 0, 0x11F7330);
+        state.appendTitle = api.FindVerified(menuClass, "AppendTitle", 1, 0x173FEC0);
+        state.appendSeparator = api.FindVerified(menuClass, "AppendSeparator", 0, 0x173F600);
+        state.appendMenu = api.FindVerified(api.Class("Core.dll", menus, "DofusContextualMenu"), "AppendDefaultItem", 13, 0x173EBC0);
+        api.FindVerified(api.Class("Core.dll", menus, "DofusContextualMenuPopulateEvent"), "get_menu", 0, 0x11F08D0);
         auto extensions = api.Class(UiImage, UiSpace, "VisualElementExtensions");
-        state.addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x51959A0);
-        state.removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x5196E40);
-        api.Native(api.Find(base,"get_headerWidget",0),0x15EBEA0);
-        api.Native(api.Find(base,"get_contentContainer",0),0x15EBEC0);
+        state.addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x516DF60);
+        state.removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x516F400);
+        api.Native(api.Find(base,"get_headerWidget",0),0x15E68C0);
+        api.Native(api.Find(base,"get_contentContainer",0),0x15E68E0);
         auto dependencies = api.Class("Core.dll","","gqy");
         api.Native(api.Find(dependencies,"bghv",0),0x6702B0);
         api.Native(api.Find(dependencies,"bghz",0),0x6654F0);
         auto input = api.Class("Core.dll","","esm");
-        for (auto [name,rva] : {std::pair{"yta",uintptr_t{0x67D620}}, {"ytc",uintptr_t{0x719F90}},
-                {"yte",uintptr_t{0x11F7330}}, {"ytg",uintptr_t{0x11F72F0}}})
+        for (auto [name,rva] : {std::pair{"yta",uintptr_t{0x67D620}}, {"ytc",uintptr_t{0x71D190}},
+                {"yte",uintptr_t{0x11F08D0}}, {"ytg",uintptr_t{0x11F0890}}})
             api.Native(api.Find(input,name,0),rva);
         api.Native(api.Find(api.Class("mscorlib.dll","System","Delegate"),"get_Target",0),0x6702C0);
         state.unsubscribe = api.FindVerified(api.Class("Core.dll","Core.Engine.Inputs.Events","InputCustomEvent"),
-            "UnSubscribe",1,0x2180C60);
+            "UnSubscribe",1,0x218E790);
         auto action = api.Class("Core.dll", FigmaSpace, "ListElementBasic");
-        api.Native(api.Find(action, ".ctor", 0), 0x17BAAE0);
-        api.Native(api.Find(action, "set_listElementStyle", 1), 0x17BABB0);
+        api.Native(api.Find(action, ".ctor", 0), 0x17C0DB0);
+        api.Native(api.Find(action, "set_listElementStyle", 1), 0x17C0E80);
         auto mouse = api.Class(UiImage, UiSpace, "MouseCaptureController");
-        api.Native(api.Find(mouse, "HasMouseCapture", 1), 0x52CA400);
-        api.Native(api.Find(mouse, "ReleaseMouse", 1), 0x52CA570);
-        api.NativeAt(0x16C52A0);
-        AddNativeHook(0x16C52A0, reinterpret_cast<void*>(&DragFlagHook), reinterpret_cast<void**>(&setDragging));
+        api.Native(api.Find(mouse, "HasMouseCapture", 1), 0x52A29C0);
+        api.Native(api.Find(mouse, "ReleaseMouse", 1), 0x52A2B30);
+        api.NativeAt(0x16BF1F0);
+        AddNativeHook(0x16BF1F0, reinterpret_cast<void*>(&DragFlagHook), reinterpret_cast<void**>(&setDragging));
         auto list = api.Class("Core.dll", FigmaSpace, "ListElementBase");
-        AddHook(api.Find(list, "<AssignClickAction>b__27_0", 0), 0x17B9BB0,
+        AddHook(api.Find(list, "<AssignClickAction>b__27_0", 0), 0x17BFE80,
             reinterpret_cast<void*>(&ActionHook), reinterpret_cast<void**>(&originalAction));
         auto dragger = api.Class("Core.dll", DragSpace, "ElementDraggerWithBounds");
-        api.Native(api.Find(dragger,"RemoveSnapPreview",0),0x16C8BA0);
-        AddHook(api.Find(dragger,"NotifyDragCompleted",0),0x16C79F0,
+        api.Native(api.Find(dragger,"RemoveSnapPreview",0),0x16C2AF0);
+        AddHook(api.Find(dragger,"NotifyDragCompleted",0),0x16C1940,
             reinterpret_cast<void*>(&NotifyHook),reinterpret_cast<void**>(&originalNotify));
-        AddHook(api.Find(dragger, "OnMouseDown", 1), 0x16C7B70,
+        AddHook(api.Find(dragger, "OnMouseDown", 1), 0x16C1AC0,
             reinterpret_cast<void*>(&DownHook), reinterpret_cast<void**>(&originalDown));
-        AddHook(api.Find(dragger, "OnMouseUp", 1), 0x16C80C0,
+        AddHook(api.Find(dragger, "OnMouseUp", 1), 0x16C2010,
             reinterpret_cast<void*>(&UpHook), reinterpret_cast<void**>(&originalUp));
         state.installed = true;
     }

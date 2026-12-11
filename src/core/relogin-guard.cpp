@@ -6,7 +6,7 @@ namespace reloginGuard {
 namespace {
 using namespace managed;
 // qb.pph(cvg): the login screen's handler of the launcher's account-details reply.
-constexpr uintptr_t HandlerRva = 0x19E4E70;
+constexpr uintptr_t HandlerRva = 0x18AA080;
 // cvf..ctor: the shared empty constructor (no field initializer).
 constexpr uintptr_t DetailsCtorRva = 0x63DDA0;
 // cvg: dhzm the launcher's error code, dhzn the account details parsed from its answer.

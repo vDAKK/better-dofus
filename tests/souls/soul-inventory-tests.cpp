@@ -125,13 +125,13 @@ void* Api::Native(Method method, uintptr_t rva) const {
     using namespace fake;
     const auto& m = *static_cast<const MethodInfo*>(method);
     static const std::map<std::string, std::pair<int, uintptr_t>> expected{
-        {"fgn.befn", {0, 0x13946C0}},
-        {"Inventory.get_content", {0, 0x6702A0}}, {"Inventory.GetItem", {1, 0x2B7B590}},
-        {"me.nff", {0, 0x2B09610}}, {"me.nfg", {0, 0xF301A0}}, {"me.nfh", {0, 0x8A19A0}},
-        {"me.ngz", {0, 0x2B0A450}}, {"me.nfu", {0, 0x2B09BF0}}, {"me.nhg", {1, 0x2B0AC60}},
-        {"me.ngv", {0, 0x2B0A350}},
-        {"ms.oty", {0, 0x2C6AF80}}, {"EquipmentBehavior..ctor", {8, 0x2C1E3F0}},
-        {"EquipmentBehavior.EquipItem", {1, 0x2C1C930}}
+        {"fgn.befn", {0, 0x138DC60}},
+        {"Inventory.get_content", {0, 0x6702A0}}, {"Inventory.GetItem", {1, 0x2B49C10}},
+        {"me.nff", {0, 0x29A4510}}, {"me.nfg", {0, 0xF29740}}, {"me.nfh", {0, 0x89A680}},
+        {"me.ngz", {0, 0x29A5330}}, {"me.nfu", {0, 0x29A4AF0}}, {"me.nhg", {1, 0x29A5B40}},
+        {"me.ngv", {0, 0x29A5230}},
+        {"ms.oty", {0, 0x2C2F020}}, {"EquipmentBehavior..ctor", {8, 0x2BECA70}},
+        {"EquipmentBehavior.EquipItem", {1, 0x2BEAFB0}}
     };
     Check(expected.at(m.klass->name + "." + m.name) == std::pair(m.argc, rva), "Native inventory ABI changed");
     return reinterpret_cast<void*>(rva);

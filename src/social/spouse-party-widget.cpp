@@ -242,19 +242,19 @@ void InstallSpousePartyWidget() {
     displayClass = api.Class("Core.dll", "Core.UILogic.Party", "PartyDisplayUi");
     slotClass = api.Class("Core.dll", "Core.UILogic.Party", "PartyMember");
     bindingClass = api.Class("Core.dll", "Core.UILogic.Bindings", "PartyMemberItemBinding");
-    getRoot = api.FindVerified(bindingClass, "get_member", 0, 0x1540C50);
-    getPortrait = api.FindVerified(bindingClass, "get_parentMember", 0, 0x1540D00);
+    getRoot = api.FindVerified(bindingClass, "get_member", 0, 0x153B670);
+    getPortrait = api.FindVerified(bindingClass, "get_parentMember", 0, 0x153B720);
     toggleClass = api.Class("Core.dll", Figma, "DofusToggleButtonCustom");
     iconClass = api.Class("Core.dll", Figma, "DofusIcon");
     tooltipClass = api.Class("Core.dll", "Core.UILogic.Components.Tooltips", "TooltipManipulator");
-    tooltipCtor = api.FindVerified(tooltipClass, ".ctor", 6, 0x164C3F0);
-    hideTooltip = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.Tooltips", "BaseTooltipManipulator"), "HideTooltip", 0, 0x163DF30);
+    tooltipCtor = api.FindVerified(tooltipClass, ".ctor", 6, 0x1646260);
+    hideTooltip = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.Tooltips", "BaseTooltipManipulator"), "HideTooltip", 0, 0x1637DA0);
     auto extensions = api.Class("UnityEngine.UIElementsModule.dll", Ui, "VisualElementExtensions");
-    addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x51959A0);
-    removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x5196E40);
-    api.FindVerified(iconClass, ".ctor", 0, 0x1795310);
-    api.FindVerified(iconClass, "set_icon", 1, 0x1795BC0);
-    api.FindVerified(iconClass, "set_color", 1, 0x1795970);
+    addManipulator = api.FindVerified(extensions, "AddManipulator", 2, 0x516DF60);
+    removeManipulator = api.FindVerified(extensions, "RemoveManipulator", 2, 0x516F400);
+    api.FindVerified(iconClass, ".ctor", 0, 0x179B5E0);
+    api.FindVerified(iconClass, "set_icon", 1, 0x179BE90);
+    api.FindVerified(iconClass, "set_color", 1, 0x179BC40);
     // The single shared Toggle hook is installed by SoulWidget, avoiding a second detour.
     state.installed = true;
 }

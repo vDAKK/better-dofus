@@ -28,7 +28,7 @@ struct Object {
 };
 struct MethodInfo { std::string name; uintptr_t rva; };
 struct NativeFailure {};
-MethodInfo start{"rtk", 0x26B27B0}, position{"rpp", 0x26933F0}, next{"ruu", 0x26B2D90}, lookup{"TryGetValue", 0};
+MethodInfo start{"rtk", 0x2680500}, position{"rpp", 0x2651DD0}, next{"ruu", 0x2680AE0}, lookup{"TryGetValue", 0};
 std::map<std::string, Type> classes;
 std::vector<std::unique_ptr<Object>> objects;
 std::map<GCHandle, Obj> handles;
@@ -187,7 +187,7 @@ bool DeferInstantMovement(std::function<void()> finish) {
     return true;
 }
 void AddNativeHook(uintptr_t rva, void* replacement, void** original) {
-    fake::Check(rva == 0x26B27B0, "Unexpected push hook target");
+    fake::Check(rva == 0x2680500, "Unexpected push hook target");
     fake::hook = reinterpret_cast<fake::StartFn>(replacement); *original = reinterpret_cast<void*>(fake::Original);
 }
 

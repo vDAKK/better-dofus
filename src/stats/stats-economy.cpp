@@ -537,27 +537,27 @@ void InstallKamas() {
     contract.frame = RequireField(storageHandler, "dslc", 0x10);
     contract.frameInventories = RequireField(storageFrame, "dslf", 0x28);
     contract.frameCharacter = RequireField(storageFrame, "dslh", 0x38);
-    const auto setKamas = api.FindVerified(playerInventory, "SetKamas", 1, 0x2B8E120);
-    const auto content = api.FindVerified(contentHandler, "bedu", 1, 0x1B8AEF0);
-    const auto storage = api.FindVerified(storageHandler, "bapi", 1, 0x1975D60);
+    const auto setKamas = api.FindVerified(playerInventory, "SetKamas", 1, 0x2B5C7A0);
+    const auto content = api.FindVerified(contentHandler, "bedu", 1, 0x1B9A170);
+    const auto storage = api.FindVerified(storageHandler, "bapi", 1, 0x197B320);
     contract.storageInventory = storageInventory; contract.playerInventory = playerInventory;
     contract.contentHandler = contentHandler; contract.inventories = inventories;
     contract.storageHandler = storageHandler; contract.storageFrame = storageFrame;
-    AddHook(setKamas, 0x2B8E120, reinterpret_cast<void*>(&SetKamasHook), reinterpret_cast<void**>(&originalSetKamas));
-    AddHook(content, 0x1B8AEF0, reinterpret_cast<void*>(&ContentHook), reinterpret_cast<void**>(&originalContent));
-    AddHook(storage, 0x1975D60, reinterpret_cast<void*>(&StorageHook), reinterpret_cast<void**>(&originalStorage));
+    AddHook(setKamas, 0x2B5C7A0, reinterpret_cast<void*>(&SetKamasHook), reinterpret_cast<void**>(&originalSetKamas));
+    AddHook(content, 0x1B9A170, reinterpret_cast<void*>(&ContentHook), reinterpret_cast<void**>(&originalContent));
+    AddHook(storage, 0x197B320, reinterpret_cast<void*>(&StorageHook), reinterpret_cast<void**>(&originalStorage));
 }
 void InstallTrade() {
     const auto exchangeFrame = api.Class(Core, "", "fcg");
     contract.exchangeCharacter = RequireField(exchangeFrame, "dubc", 0x38);
-    const auto started = api.FindVerified(exchangeFrame, "bcpg", 7, 0x1A7A020);
+    const auto started = api.FindVerified(exchangeFrame, "bcpg", 7, 0x1A85E50);
     contract.exchangeFrame = exchangeFrame;
-    AddHook(started, 0x1A7A020, reinterpret_cast<void*>(&TradeHook), reinterpret_cast<void**>(&originalTrade));
+    AddHook(started, 0x1A85E50, reinterpret_cast<void*>(&TradeHook), reinterpret_cast<void**>(&originalTrade));
 }
 void InstallHarvest() {
     const auto harvestFrame = api.Class(Core, "", "fev");
-    const auto shown = api.FindVerified(harvestFrame, "bdkq", 3, 0x1B0A380);
-    AddHook(shown, 0x1B0A380, reinterpret_cast<void*>(&HarvestHook), reinterpret_cast<void**>(&originalHarvest));
+    const auto shown = api.FindVerified(harvestFrame, "bdkq", 3, 0x1B151E0);
+    AddHook(shown, 0x1B151E0, reinterpret_cast<void*>(&HarvestHook), reinterpret_cast<void**>(&originalHarvest));
 }
 // Crafted objects: not counted in this build. 3.8.2.5's craft frame (fcn) has
 // no craft-result handler any more (3.7.14.18 had one), nor any message
@@ -573,10 +573,10 @@ void InstallQuest() {
     const auto questValidated = api.Class(Protocol, "", "idq");
     contract.questCharacter = RequireField(questFrame, "duyn", 0x20);
     contract.questId = RequireField(questValidated, "eixr", 0x20);
-    const auto validated = api.FindVerified(questFrame, "bdps", 1, 0x1B299D0);
+    const auto validated = api.FindVerified(questFrame, "bdps", 1, 0x1B4DBA0);
     contract.questFrame = questFrame;
     contract.questValidated = questValidated;
-    AddHook(validated, 0x1B299D0, reinterpret_cast<void*>(&QuestHook), reinterpret_cast<void**>(&originalQuest));
+    AddHook(validated, 0x1B4DBA0, reinterpret_cast<void*>(&QuestHook), reinterpret_cast<void**>(&originalQuest));
 }
 void InstallAchievement() {
     const auto achievementFrame = api.Class(Core, "", "ffb");
@@ -586,11 +586,11 @@ void InstallAchievement() {
     contract.finished = RequireField(achievementFinished, "fjdi", 0x18);
     contract.achievementId = RequireField(achievement, "fjhq", 0x1C);
     contract.achievedBy = RequireField(achievement, "fjhs", 0x20);
-    const auto unlocked = api.FindVerified(achievementFrame, "bdmg", 1, 0x1B140A0);
+    const auto unlocked = api.FindVerified(achievementFrame, "bdmg", 1, 0x1B1E390);
     contract.achievementFrame = achievementFrame;
     contract.achievementFinished = achievementFinished;
     contract.achievement = achievement;
-    AddHook(unlocked, 0x1B140A0, reinterpret_cast<void*>(&AchievementHook), reinterpret_cast<void**>(&originalAchievement));
+    AddHook(unlocked, 0x1B1E390, reinterpret_cast<void*>(&AchievementHook), reinterpret_cast<void**>(&originalAchievement));
 }
 // One part: ready once its hooks are prepared; a failure leaves it off (its
 // hooks, if any was prepared, only call the game's code).

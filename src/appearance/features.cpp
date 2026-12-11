@@ -95,7 +95,7 @@ void Features::Install() {
     entityLookClass = look;
     lookEntityRegistryClass = api.Class("Core.dll", "", "exu");
     clearCreatureLook = api.Find(lookAnimatedEntityClass, "ros", 0);
-    api.Native(clearCreatureLook, 0x2692580);
+    api.Native(clearCreatureLook, 0x2650F60);
     cloneLook = api.Find(look, "dcsk", 0);
     scaleX = api.Find(look, "dcrw", 1);
     scaleY = api.Find(look, "dcry", 1);
@@ -105,39 +105,39 @@ void Features::Install() {
     fighterTryGet = api.Find(api.Class("Core.dll", "", "exu"), "bbcq", 2);
     localIdGet = api.Find(api.Class("Core.dll", "", "eue"), "zta", 0);
     refreshCreatures = api.Find(converter, "bbow", 1);
-    api.Native(cloneLook, 0x770340); api.Native(scaleX, 0x76FEF0); api.Native(scaleY, 0x76FFD0);
-    api.Native(flagsTest, 0x19BBCB0); api.Native(excludedTest, 0x19BC170);
-    api.Native(refreshCreatures, 0x19FB540);
-    api.Native(teamTryGet, 0x19BBF20);
-    api.Native(fighterTryGet, 0x19C0F70);
-    api.Native(localIdGet, 0x1926D90);
+    api.Native(cloneLook, 0x76A5C0); api.Native(scaleX, 0x76A170); api.Native(scaleY, 0x76A250);
+    api.Native(flagsTest, 0x19CBB00); api.Native(excludedTest, 0x19CBFC0);
+    api.Native(refreshCreatures, 0x1A0B6F0);
+    api.Native(teamTryGet, 0x19CBD70);
+    api.Native(fighterTryGet, 0x19D0680);
+    api.Native(localIdGet, 0x1929C10);
     // « Apparence » categories. EntityInfo.bajh is the entity ID; balc reads
     // long metadata, where gzf.bnix stores the summoner under key 2 next to the
     // summoned flag (bool key 1). Party (fti, service fne): bfmh lists its lg
     // members, oab is a member's ID and li.dfaf marks an accepted member.
-    infoIdGet = api.FindVerified(info, "bazl", 0, 0x19BB800);
-    summonerTryGet = api.FindVerified(info, "bbbg", 2, 0x19BCAD0);
+    infoIdGet = api.FindVerified(info, "bazl", 0, 0x19CB650);
+    summonerTryGet = api.FindVerified(info, "bbbg", 2, 0x19CC920);
     characterClass = api.Class("Core.dll", "", "eue");
     partyClass = api.Class("Core.dll", "", "fvn");
     partyMemberClass = api.Class("Core.dll", "", "li");
-    partyMembersGet = api.FindVerified(partyClass, "bgcw", 0, 0x72AFC0);
+    partyMembersGet = api.FindVerified(partyClass, "bgcw", 0, 0x72E1C0);
     partyMemberIdGet = api.FindVerified(partyMemberClass, "ogv", 0, 0x6702A0);
     RequireField(partyMemberClass, "dfaf", 0x20);
     // « PNJ »: EntityInfo.baks reads integer metadata, where gwu.bmpa and
     // gzy.bnim store an NPC's ID under key 15. An NPC's look is the creature
     // look cache AnimatedEntity.dhhm (+0x380) of its root, found by its ID
     // Animated.fhtc (+0x210).
-    npcIdTryGet = api.FindVerified(info, "bbaw", 2, 0x19BC6F0);
+    npcIdTryGet = api.FindVerified(info, "bbaw", 2, 0x19CC540);
     RequireField(lookAnimatedEntityClass, "diyv", 0x380);
     RequireField(api.Class("Ankama.Dofus.Core.Characters.dll", "CoreAnimated", "Animated"), "fkje", 0x210);
-    AddHook(api.Find(converter, "bbpc", 2), 0x19FBAB0, reinterpret_cast<void*>(ConvertHook), reinterpret_cast<void**>(&originalConvert));
-    AddHook(api.Find(lookAnimatedEntityClass, "ror", 0), 0x2692310, reinterpret_cast<void*>(CreatureLookHook), reinterpret_cast<void**>(&originalCreatureLook));
+    AddHook(api.Find(converter, "bbpc", 2), 0x1A0BC60, reinterpret_cast<void*>(ConvertHook), reinterpret_cast<void**>(&originalConvert));
+    AddHook(api.Find(lookAnimatedEntityClass, "ror", 0), 0x2650CF0, reinterpret_cast<void*>(CreatureLookHook), reinterpret_cast<void**>(&originalCreatureLook));
     // These native predicates suppress attached renderers specifically for the
     // flattened creature appearance. Miniatures retains the attached looks.
     auto visibilityPolicy = api.Class("Core.dll", "", "yp");
-    api.Native(api.Find(lookAnimatedEntityClass, "rqs", 0), 0x26948D0);
-    AddHook(api.Find(visibilityPolicy, "rwn", 1), 0x26BA370, reinterpret_cast<void*>(CreatureHideHook), reinterpret_cast<void**>(&originalCreatureHide));
-    AddHook(api.Find(visibilityPolicy, "rwo", 1), 0x26B8680, reinterpret_cast<void*>(CreatureForcedHideHook), reinterpret_cast<void**>(&originalCreatureForcedHide));
+    api.Native(api.Find(lookAnimatedEntityClass, "rqs", 0), 0x2653230);
+    AddHook(api.Find(visibilityPolicy, "rwn", 1), 0x2689190, reinterpret_cast<void*>(CreatureHideHook), reinterpret_cast<void**>(&originalCreatureHide));
+    AddHook(api.Find(visibilityPolicy, "rwo", 1), 0x2687110, reinterpret_cast<void*>(CreatureForcedHideHook), reinterpret_cast<void**>(&originalCreatureForcedHide));
     installed = true;
 }
 void Features::InvalidateLookCache() {
@@ -230,7 +230,7 @@ bool Features::PreserveMiniatureAttachmentVisibility(Obj entity, uintptr_t calle
     // rmp is called by ric to set its creature-only forced-hidden flag. Other
     // callers and all native modes keep the original predicates unchanged.
     if (!module || !module->ready.load() || module->stopped ||
-        (caller != gameBase + 0x2694AFF && caller != gameBase + 0x269770B)) return false;
+        (caller != gameBase + 0x26533EE && caller != gameBase + 0x2655FBB)) return false;
     return SubentityLook(entity) != nullptr;
 }
 bool Features::Convert(Obj service, Obj info, Obj* look) {

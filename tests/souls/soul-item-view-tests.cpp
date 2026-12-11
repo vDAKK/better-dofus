@@ -112,12 +112,12 @@ std::string Api::String(Obj o)const{return fake::Get(o).text;}
 void* Api::Native(Method m,uintptr_t rva)const{
  const auto& v=*static_cast<const fake::MethodInfo*>(m);
  const std::map<uintptr_t,std::pair<std::string,int>> expected={
- {0x28A7420,{"SetCursor",4}},{0x28A7040,{"RemoveCursor",2}},
- {0x7BB4D0,{"set_sourcePlacementOrigin",1}},{0x7BB4E0,{"set_tooltipPlacementOrigin",1}},
- {0x16D42C0,{".ctor",0}},{0x16D4640,{"set_data",1}},{0x16D4ED0,{"set_slotSize",1}},{0x16D07A0,{"DisableDrag",0}},
- {0x16D4FD0,{"set_slotType",1}},
- {0x1F6B560,{"bggf",1}},{0x1F6C120,{"bggj",2}},{0x1F6D030,{"bggt",1}},
- {0x16B5130,{".ctor",2}},{0x16B4E00,{".ctor",4}},{0x169AA30,{"UpdateContent",2}},{0x16B9330,{".ctor",1}},{0x1692F20,{"CreateItemTooltip",9}}};
+ {0x287D5C0,{"SetCursor",4}},{0x287D1E0,{"RemoveCursor",2}},
+ {0x7B4140,{"set_sourcePlacementOrigin",1}},{0x7B4150,{"set_tooltipPlacementOrigin",1}},
+ {0x16CE210,{".ctor",0}},{0x16CE590,{"set_data",1}},{0x16CEE20,{"set_slotSize",1}},{0x16CA6F0,{"DisableDrag",0}},
+ {0x16CEF20,{"set_slotType",1}},
+ {0x1F6F310,{"bggf",1}},{0x1F6FED0,{"bggj",2}},{0x1F70DE0,{"bggt",1}},
+ {0x16AEFF0,{".ctor",2}},{0x16AECC0,{".ctor",4}},{0x16948A0,{"UpdateContent",2}},{0x16B31F0,{".ctor",1}},{0x168CD90,{"CreateItemTooltip",9}}};
  const auto& e=expected.at(rva);fake::Check(v.name==e.first&&v.argc==e.second,"Native guard contract mismatch");return reinterpret_cast<void*>(rva);
 }
 }
@@ -128,12 +128,12 @@ void Log(const std::string& s){fake::logs.push_back(s);}
 void AddHook(managed::Method m,uintptr_t rva,void* replace,void** original){
  const auto& v=*static_cast<const fake::MethodInfo*>(m);
  fake::Check(v.type->name=="Slot","Only Slot callbacks expected");
- if(rva==0x16D28F0){fake::Check(v.name=="Refresh"&&v.argc==0,"Refresh ABI");fake::refreshHook=reinterpret_cast<fake::RefreshFn>(replace);*original=reinterpret_cast<void*>(&fake::OriginalRefresh);return;}
+ if(rva==0x16CC840){fake::Check(v.name=="Refresh"&&v.argc==0,"Refresh ABI");fake::refreshHook=reinterpret_cast<fake::RefreshFn>(replace);*original=reinterpret_cast<void*>(&fake::OriginalRefresh);return;}
  fake::Check(v.argc==1,"Native event ABI");
- if(rva==0x16D1B50){fake::Check(v.name=="OnMouseEnter","Enter ABI");fake::enterHook=reinterpret_cast<fake::EventFn>(replace);*original=reinterpret_cast<void*>(&fake::OriginalEnter);}
- else if(rva==0x16D1BE0){fake::Check(v.name=="OnMouseLeave","Leave ABI");fake::leaveHook=reinterpret_cast<fake::EventFn>(replace);*original=reinterpret_cast<void*>(&fake::OriginalLeave);}
- else if(rva==0x16D17D0){fake::Check(v.name=="OnDetachedFromPanel","Detach ABI");fake::detachHook=reinterpret_cast<fake::EventFn>(replace);*original=reinterpret_cast<void*>(&fake::OriginalDetach);}
- else {fake::Check(rva==0x16D1220&&v.name=="OnClick","Click ABI");fake::clickHook=reinterpret_cast<fake::EventFn>(replace);*original=reinterpret_cast<void*>(&fake::OriginalClick);}
+ if(rva==0x16CBAA0){fake::Check(v.name=="OnMouseEnter","Enter ABI");fake::enterHook=reinterpret_cast<fake::EventFn>(replace);*original=reinterpret_cast<void*>(&fake::OriginalEnter);}
+ else if(rva==0x16CBB30){fake::Check(v.name=="OnMouseLeave","Leave ABI");fake::leaveHook=reinterpret_cast<fake::EventFn>(replace);*original=reinterpret_cast<void*>(&fake::OriginalLeave);}
+ else if(rva==0x16CB720){fake::Check(v.name=="OnDetachedFromPanel","Detach ABI");fake::detachHook=reinterpret_cast<fake::EventFn>(replace);*original=reinterpret_cast<void*>(&fake::OriginalDetach);}
+ else {fake::Check(rva==0x16CB170&&v.name=="OnClick","Click ABI");fake::clickHook=reinterpret_cast<fake::EventFn>(replace);*original=reinterpret_cast<void*>(&fake::OriginalClick);}
 }
 namespace fake {
 struct Fixture {

@@ -505,8 +505,8 @@ void InstallStatsFights() {
             next.at.healed = RequireField(next.statistics, "ddqh", 0x20);
             // The item accessors capture-detect reads souls with (soul-inventory.cpp's RVAs).
             next.item = api.Class("Core.dll", "", "me");
-            next.itemType = api.FindVerified(next.item, "nfu", 0, 0x2B09BF0);
-            next.quantity = api.FindVerified(next.item, "nfh", 0, 0x8A19A0);
+            next.itemType = api.FindVerified(next.item, "nfu", 0, 0x29A4AF0);
+            next.quantity = api.FindVerified(next.item, "nfh", 0, 0x89A680);
             next.reports = true;
             contract = next;
         } catch (...) {
@@ -521,9 +521,9 @@ void InstallStatsFights() {
             next.point = api.Class(DataCenter, WorldSpace, "WorldPoint");
             next.at.mapId = RequireField(next.point, "m_mapId", 0x10);
             next.dataCenter = api.Class(DataCenter, "Core.DataCenter", "DataCenterModule");
-            next.dungeons = api.FindVerified(next.dataCenter, "get_dungeonsDataRoot", 0, 0x7A5170);
+            next.dungeons = api.FindVerified(next.dataCenter, "get_dungeonsDataRoot", 0, 0x79DDE0);
             next.dungeonRoot = api.Class(DataCenter, WorldSpace, "DungeonsDataRoot");
-            next.dungeonByMap = api.FindVerified(next.dungeonRoot, "GetDungeonByMapId", 1, 0x7AB240);
+            next.dungeonByMap = api.FindVerified(next.dungeonRoot, "GetDungeonByMapId", 1, 0x7A3EB0);
             next.dungeon = api.Class(DataCenter, WorldSpace, "DungeonData");
             next.at.dungeonId = RequireField(next.dungeon, "id", 0x10);
             next.at.bosses = RequireField(next.dungeon, "bosses", 0x50);
@@ -560,8 +560,8 @@ void InstallStatsFights() {
             next.at.target = RequireField(next.loss, "eqzf", 0x38);
             next.at.life = RequireField(next.loss, "eqzh", 0x40);
             next.handler = api.Class("Core.dll", "", "gdm");
-            const auto listener = api.FindVerified(next.handler, "bjre", 1, 0x1F1E020);
-            AddHook(listener, 0x1F1E020, reinterpret_cast<void*>(&ActionHook), reinterpret_cast<void**>(&originalAction));
+            const auto listener = api.FindVerified(next.handler, "bjre", 1, 0x1F26A80);
+            AddHook(listener, 0x1F26A80, reinterpret_cast<void*>(&ActionHook), reinterpret_cast<void**>(&originalAction));
             next.actions = true;
             contract = next;
         } catch (...) {

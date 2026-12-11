@@ -78,15 +78,15 @@ const FieldData Fields[] = {{"eue", "drvh", 0x130}, {"z", "ddgk", 0x18}, {"z", "
 const FieldData MovedSize{"List`1", "_size", 0x1C};
 // The calls stats.cpp verifies, exactly as in the pinned snapshot.
 const MethodData Contracts[] = {
-    {"eue", "zta", 0, 0x1926D90}, {"SpellData", "GetById", 1, 0x7B5370}, {"SpellData", "get_name", 0, 0x7B5850},
-    {"SpellData", "get_spellVariant", 0, 0x7B5C00},
-    {"DataCenterModule", "get_dungeonsDataRoot", 0, 0x7A5170}, {"MetadataRoot`1", "GetObjects", 0, 0x3434060},
-    {"DungeonData", "get_name", 0, 0x7AB050}, {"WorldMapData", "GetWorldMapById", 1, 0x7BC6E0}, {"WorldMapData", "get_name", 0, 0x7BC770}};
+    {"eue", "zta", 0, 0x1929C10}, {"SpellData", "GetById", 1, 0x7ADFE0}, {"SpellData", "get_name", 0, 0x7AE4C0},
+    {"SpellData", "get_spellVariant", 0, 0x7AE870},
+    {"DataCenterModule", "get_dungeonsDataRoot", 0, 0x79DDE0}, {"MetadataRoot`1", "GetObjects", 0, 0x340FF60},
+    {"DungeonData", "get_name", 0, 0x7A3CC0}, {"WorldMapData", "GetWorldMapById", 1, 0x7B5350}, {"WorldMapData", "get_name", 0, 0x7B53E0}};
 // The method pointer the client's MethodInfo holds, the one FindVerified
 // compares (0: no such method): each contract's own address. Unity 6000.3
 // shares generic code fully: MetadataRoot<DungeonData>.GetObjectById returns
 // its type parameter T, so its MethodInfo holds a signature adapter (an
-// unresolved call stub), the shared code (0x3433F30) only behind it, and
+// unresolved call stub), the shared code (0x340FE30) only behind it, and
 // FindVerified never finds it there (1.15.0's log: STATS_DUNGEON_NAMES_DISABLED
 // Verified method unavailable: MetadataRoot`1.GetObjectById). GetObjects
 // returns a List<T>, a reference: its MethodInfo holds the shared code.
@@ -1090,7 +1090,7 @@ void ModuleSide() {
 // and only them.
 void DungeonNames() {
     std::string refused;
-    try { managed::api.FindVerified(managed::api.class_get_parent(fake::Type("DungeonsDataRoot")), "GetObjectById", 1, 0x3433F30); }
+    try { managed::api.FindVerified(managed::api.class_get_parent(fake::Type("DungeonsDataRoot")), "GetObjectById", 1, 0x340FE30); }
     catch (const std::exception& error) { refused = error.what(); }
     Check(refused == "Verified method unavailable: MetadataRoot`1.GetObjectById", "1.15.0's lookup by id, refused as in the client's log");
     const auto disabled = [] {

@@ -11,7 +11,7 @@ namespace {
 // Keep every constructor argument, including the trailing MethodInfo.
 using AnimationCtorFn = void(*)(Obj, Obj, Obj, bool, bool, int, int, Obj, bool, Obj, bool, Method);
 AnimationCtorFn originalAnimationCtor;
-constexpr uintptr_t DeathAnimationCtorReturn = 0x272F3C9;
+constexpr uintptr_t DeathAnimationCtorReturn = 0x2701A69;
 constexpr size_t MaxRetainedAnimations = 512;
 struct RecordedAnimation {
     Ref step;
@@ -83,10 +83,10 @@ void PumpCombatCleanup(bool inCombat) {
 }
 
 void InstallCombatCleanup() {
-    api.NativeAt(0x272F3C4); // Exact dyj.utl constructor call, not a shared ctor alias.
+    api.NativeAt(0x2701A64); // Exact dyj.utl constructor call, not a shared ctor alias.
     auto animationClass = api.Class("Core.dll", "", "gsu");
-    api.Native(api.Find(animationClass, ".ctor", 10), 0x20F7AE0);
-    AddNativeHook(0x20F7AE0, reinterpret_cast<void*>(AnimationCtorHook),
+    api.Native(api.Find(animationClass, ".ctor", 10), 0x21233D0);
+    AddNativeHook(0x21233D0, reinterpret_cast<void*>(AnimationCtorHook),
                   reinterpret_cast<void**>(&originalAnimationCtor));
     installed = true;
 }

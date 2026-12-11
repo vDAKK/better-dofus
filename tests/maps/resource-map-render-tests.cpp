@@ -133,29 +133,29 @@ Obj Api::Invoke(Method method,Obj self,std::initializer_list<void*> args)const{
         return Box(m.name=="LocalToWorld"?Vec2{root.origin.x+p.x*root.scale.x,root.origin.y+p.y*root.scale.y}:Vec2{(p.x-root.origin.x)/root.scale.x,(p.y-root.origin.y)/root.scale.y});
     }
     if(m.name=="bfgt"){
-        Check(m.rva==0x1CB3510,"Map to pixel RVA");const auto zoom=*static_cast<double*>(a[3]);
+        Check(m.rva==0x1CBD150,"Map to pixel RVA");const auto zoom=*static_cast<double*>(a[3]);
         return Box(Vec2{float((*static_cast<float*>(a[0])+.5)*100*zoom),float((*static_cast<float*>(a[1])+.5)*100*zoom)});
     }
     if(m.name=="bfgr"){
-        Check(m.rva==0x1CB32B0,"Pixel to map RVA");auto p=*static_cast<Vec2*>(a[0]);auto& root=Get(a[2]);
+        Check(m.rva==0x1CBCE80,"Pixel to map RVA");auto p=*static_cast<Vec2*>(a[0]);auto& root=Get(a[2]);
         auto result=Box(Vec2{float(std::floor((p.x-root.origin.x)/root.scale.x/(100*root.zoom))),float(std::floor((p.y-root.origin.y)/root.scale.y/(100*root.zoom)))});
         if(onConvert)onConvert();return result;
     }
     auto& o=Get(self);
     if(m.name=="bflk"){
-        Check(m.rva==0x1C66340&&a.size()==1&&*static_cast<bool*>(a[0]),"Native centering must request current player position");
+        Check(m.rva==0x1C6EC10&&a.size()==1&&*static_cast<bool*>(a[0]),"Native centering must request current player position");
         Check(o.type->name=="CartographyBannerView","Never center the full map from the mini-map control");
         centeredViews.push_back(self);return nullptr;
     }
-    if(m.name=="beuc"){Check(m.rva==0x1C01B60&&a.empty(),"Native hint size ABI");return Box(32.0f);} // fkb.beuc: the game's hint size, both views
+    if(m.name=="beuc"){Check(m.rva==0x1C08710&&a.empty(),"Native hint size ABI");return Box(32.0f);} // fkb.beuc: the game's hint size, both views
     if(m.name=="bfnt"){
         // fkb.bfnt: the game's layer of a hint category, created on demand as a child of the map content.
-        Check(m.rva==0x1C70D20&&*static_cast<int*>(a[0])==24,"Only the game's position group layer is requested");
+        Check(m.rva==0x1C79540&&*static_cast<int*>(a[0])==24,"Only the game's position group layer is requested");
         if(!o.refs["layer24"]){auto layer=Make("VisualElement");Attach(o.refs["dwcn"],layer);o.refs["layer24"]=layer;Get(o.refs["<dwch>k__BackingField"]).refs["groupLayer"]=layer;}
         return o.refs["layer24"];
     }
     if(m.name==".ctor"&&m.type->name=="fis"){
-        Check(m.rva==0x1CA69A0&&a.size()==15&&*static_cast<int*>(a[6])==-1,"Native icon marker ctor ABI");
+        Check(m.rva==0x1C227D0&&a.size()==15&&*static_cast<int*>(a[6])==-1,"Native icon marker ctor ABI");
         const float width=*static_cast<float*>(a[3]),height=*static_cast<float*>(a[4]);
         Check(width==32&&height==32,"The constructor receives the game's own hint size (fkb.beuc): the native placement sizes the root from it");
         o.numbers["size"]=width;
@@ -169,10 +169,10 @@ Obj Api::Invoke(Method method,Obj self,std::initializer_list<void*> args)const{
         o.origin={*static_cast<float*>(a[1]),*static_cast<float*>(a[2])};o.zoom=*static_cast<double*>(a[5]);
         Get(Group(a[9],Get(a[8]).text,true)).strings[Get(a[0]).text]=self;++creates;return nullptr;
     }
-    if(m.name=="bevl"){Check(m.rva==0x1C0D220,"Native group enable ABI");Get(o.refs["dvqc"]).strings[Get(a[0]).text]=a[0];return nullptr;}
+    if(m.name=="bevl"){Check(m.rva==0x1C0E5E0,"Native group enable ABI");Get(o.refs["dvqc"]).strings[Get(a[0]).text]=a[0];return nullptr;}
     if(m.name=="bevb"){auto group=Group(self,Get(a[1]).text);return group?Get(group).strings[Get(a[0]).text]:nullptr;}
     if(m.name=="beuw"){
-        Check(m.rva==0x1C0BFF0&&o.type->name=="fig","Native position group registration ABI");
+        Check(m.rva==0x1C0D3B0&&o.type->name=="fig","Native position group registration ABI");
         auto& marker=Get(a[1]);Check(marker.clusterable,"Position groups accept only opted-in markers");
         Check(Key(*static_cast<Vec2*>(a[0]))==Key(Vec2{float(std::round(marker.origin.x/100-.5)),float(std::round(marker.origin.y/100-.5))}),"Group key must be the marker's map coordinates");
         Check(a[2]==o.refs["groupLayer"]&&a[2]!=nullptr,"Position groups live in the game's own group layer");
@@ -183,18 +183,18 @@ Obj Api::Invoke(Method method,Obj self,std::initializer_list<void*> args)const{
         Get(cluster).strings[Get(marker.refs["id"]).text]=a[1];marker.refs["cluster"]=cluster;++groupJoins;return nullptr;
     }
     if(m.name=="beuy"){
-        Check(m.rva==0x1C0C400&&o.type->name=="fig","Native position group lookup ABI");
+        Check(m.rva==0x1C0D800&&o.type->name=="fig","Native position group lookup ABI");
         auto& groups=Get(o.refs["dvqd"]).strings;auto it=groups.find(Key(*static_cast<Vec2*>(a[0])));return it==groups.end()?nullptr:it->second;
     }
     if(m.name=="beux"){
-        Check(m.rva==0x1C0C240&&o.type->name=="fig","Native position group removal ABI");
+        Check(m.rva==0x1C0D600&&o.type->name=="fig","Native position group removal ABI");
         auto& marker=Get(a[0]);auto cluster=marker.refs["cluster"];if(!cluster)return nullptr; // native: no group contains it, nothing to do
         Get(cluster).strings.erase(Get(marker.refs["id"]).text);marker.refs["cluster"]=nullptr;++groupLeaves;
         if(Get(cluster).strings.empty()){Detach(cluster);std::erase_if(Get(o.refs["dvqd"]).strings,[&](const auto& entry){return entry.second==cluster;});}
         return nullptr;
     }
     if(m.name=="bews"){
-        Check(m.rva==0x1CA7070&&o.type->name=="fis"&&a.size()==3,"Native icon marker placement ABI");
+        Check(m.rva==0x1C22EA0&&o.type->name=="fis"&&a.size()==3,"Native icon marker placement ABI");
         Check(o.refs["cluster"]!=nullptr,"Position after joining the group so the group is placed too");
         Check(a[0]==o.refs["layer"],"The placement layer is the one given to the constructor (the native code ignores any other)");
         const double zoom=*static_cast<double*>(a[1]),scale=*static_cast<double*>(a[2]);
@@ -203,7 +203,7 @@ Obj Api::Invoke(Method method,Obj self,std::initializer_list<void*> args)const{
         Attach(a[0],o.refs["<dvsj>k__BackingField"]);return nullptr;
     }
     if(m.name=="bexc"){
-        Check(m.rva==0x1CA7170&&o.type->name=="fis","Native icon marker dispose ABI");
+        Check(m.rva==0x1C22FA0&&o.type->name=="fis","Native icon marker dispose ABI");
         if(nativeRemoveFails)throw std::runtime_error("Synthetic dispose failure");
         Check(!o.refs["cluster"],"Dispose must follow position group removal");
         auto root=o.refs["<dvsj>k__BackingField"];Detach(root);

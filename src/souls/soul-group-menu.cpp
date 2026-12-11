@@ -47,7 +47,7 @@ bool Fresh(const Menu& menu) {
     if (!collection.get() || collection.get()!=menu.collection.get() || !api.Value<bool>(api.Invoke(findEntity, collection.get(), {&id,&found})) || found!=menu.entity.get()) return false;
     Ref groups(api.Invoke(store,menu.statics.get()));
     found = nullptr;
-    return groups.get() && api.Value<bool>(api.Invoke(api.FindVerified(api.object_get_class(groups.get()),"bbgf",2,0x372C430),groups.get(),{&id,&found})) && found==menu.group.get();
+    return groups.get() && api.Value<bool>(api.Invoke(api.FindVerified(api.object_get_class(groups.get()),"bbgf",2,0x37083F0),groups.get(),{&id,&found})) && found==menu.group.get();
 }
 int Highest(const Menu& menu) {
     if (!Fresh(menu)) return 0;
@@ -92,7 +92,7 @@ Obj CreateHook(Obj maker, Method method) {
             int64_t id=api.Value<int64_t>(api.Invoke(entityId,entity.get()));
             Ref groups(api.Invoke(store,statics.get()));
             Obj group=nullptr;
-            if (groups.get() && api.Value<bool>(api.Invoke(api.FindVerified(api.object_get_class(groups.get()),"bbgf",2,0x372C430),groups.get(),{&id,&group})) && group) groupMenuExtension(result,group);
+            if (groups.get() && api.Value<bool>(api.Invoke(api.FindVerified(api.object_get_class(groups.get()),"bbgf",2,0x37083F0),groups.get(),{&id,&group})) && group) groupMenuExtension(result,group);
         }
     } catch (const std::exception& e) { Log(std::string("GROUP_MENU_EXTENSION_ERROR ")+e.what()); }
     try {
@@ -109,7 +109,7 @@ Obj CreateHook(Obj maker, Method method) {
         int64_t id=api.Value<int64_t>(api.Invoke(entityId,next->entity.get()));
         Ref groups(api.Invoke(store,next->statics.get()));
         Obj group=nullptr;
-        if (groups.get() && api.Value<bool>(api.Invoke(api.FindVerified(api.object_get_class(groups.get()),"bbgf",2,0x372C430),groups.get(),{&id,&group}))) next->group.reset(group);
+        if (groups.get() && api.Value<bool>(api.Invoke(api.FindVerified(api.object_get_class(groups.get()),"bbgf",2,0x37083F0),groups.get(),{&id,&group}))) next->group.reset(group);
         const int highest=next->group.get() ? Highest(*next) : 0;
         if (highest == 0) return result;
         const auto* required=soul::RequiredStone(highest);
@@ -184,15 +184,15 @@ void InstallSoulGroupMenu() {
     const auto verify=[](const char* ns,const char* type,const char* name,int argc,uintptr_t rva) {
         return api.FindVerified(api.Class("Core.dll",ns,type),name,argc,rva);
     };
-    append=verify(MenuSpace,"DofusContextualMenu","AppendDefaultItem",13,0x1744C70);
-    entityId=verify("Core.Services.Entities.EntityInformationServices","EntityInfo","bazl",0,0x19BB800);
-    store=verify("","exz","bbft",0,0x716080);
-    variant=verify("","exg","bawf",1,0x19A2470);
+    append=verify(MenuSpace,"DofusContextualMenu","AppendDefaultItem",13,0x173EBC0);
+    entityId=verify("Core.Services.Entities.EntityInformationServices","EntityInfo","bazl",0,0x19CB650);
+    store=verify("","exz","bbft",0,0x719280);
+    variant=verify("","exg","bawf",1,0x19B0DB0);
     entities=verify("","erk","ybv",0,0x6702C0);
-    rpService=verify("","erk","yce",0,0x93EA60);
-    staticService=verify("","erk","ybx",0,0x716080);
-    findEntity=verify("","exu","bbcq",2,0x19C0F70);
-    auto create=verify(MakerSpace,"MonsterGroupMenuMaker","CreateMenu",0,0x174F4E0);
-    AddHook(create,0x174F4E0,reinterpret_cast<void*>(&CreateHook),reinterpret_cast<void**>(&originalCreate));
+    rpService=verify("","erk","yce",0,0x937740);
+    staticService=verify("","erk","ybx",0,0x719280);
+    findEntity=verify("","exu","bbcq",2,0x19D0680);
+    auto create=verify(MakerSpace,"MonsterGroupMenuMaker","CreateMenu",0,0x1749430);
+    AddHook(create,0x1749430,reinterpret_cast<void*>(&CreateHook),reinterpret_cast<void**>(&originalCreate));
     installed=true;
 }

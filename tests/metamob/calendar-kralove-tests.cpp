@@ -373,10 +373,10 @@ void Log(const std::string& message) { fixture::logs.push_back(message); }
 void AddHook(managed::Method method, uintptr_t rva, void* replacement, void** original) {
     const auto& info = *static_cast<const fixture::MethodData*>(method);
     fixture::Check(info.type == "CalendarUI" && info.argc == 0, "Calendar hook ABI");
-    if (rva == 0x2EBDA40) {
+    if (rva == 0x2EA0240) {
         fixture::Check(info.name == "OnEnable", "OnEnable hook");
         fixture::enableHook = reinterpret_cast<fixture::HookFn>(replacement); *original = reinterpret_cast<void*>(fixture::NativeEnable);
-    } else if (rva == 0x2EBD9B0) {
+    } else if (rva == 0x2EA01B0) {
         fixture::Check(info.name == "OnDisable", "OnDisable hook");
         fixture::disableHook = reinterpret_cast<fixture::HookFn>(replacement); *original = reinterpret_cast<void*>(fixture::NativeDisable);
     } else throw std::runtime_error("Unexpected hook");
@@ -599,27 +599,27 @@ void Install() {
     InstallCalendarKralove();
     Check(installed && enableHook && disableHook && clickHandler && clickHandlers == 1 && Logged("CALENDAR_KRALOVE_READY") == 1, "Installed");
     const std::vector<std::tuple<std::string, std::string, int, uintptr_t>> expected{
-        {"CalendarUIBinding", "get_ctr_days", 0, 0x2F5D5D0}, {"CalendarUIBinding", "get_gd_events", 0, 0x2F5DAC0},
-        {"CalendarUIBinding", "get_gd_calendarFilters", 0, 0x2F5DA10}, {"CalendarUI", "OnEnable", 0, 0x2EBDA40},
-        {"CalendarUI", "OnDisable", 0, 0x2EBD9B0}, {"DofusUISettings", "GetSettings", 0, 0x15F91D0},
-        {"DofusUISettings", "get_calendarLine", 0, 0x15FACB0}, {"DofusUISettings", "get_calendarCard", 0, 0x15FABF0},
-        {"DofusUISettings", "get_calendarFilterItem", 0, 0x15FAC70}, {"VisualTreeAsset", "CloneTree", 1, 0x519E7F0},
-        {"VisualElement", "Insert", 2, 0x5105B20}, {"VisualElement", "IndexOf", 1, 0x51059C0}, {"VisualElement", "AddToClassList", 1, 0x50FFC30},
-        {"VisualElement", "RemoveFromClassList", 1, 0x5107EC0}, {"VisualElement", "get_childCount", 0, 0x5115D80},
-        {"VisualElement", "ElementAt", 1, 0x51031F0}, {"VisualElement", "get_name", 0, 0x4E9F260}, {"VisualElement", "set_visible", 1, 0x511A580},
-        {"VisualElement", "RemoveFromHierarchy", 0, 0x5107FE0}, {"VisualElement", "get_layout", 0, 0x5116D40},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_backgroundColor", 1, 0x50F2FB0},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_backgroundColor", 0, 0x50F11A0},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_unityBackgroundImageTintColor", 1, 0x50F5940},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_unityBackgroundImageTintColor", 0, 0x50F23D0},
-        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_left", 1, 0x50F42C0},
-        {"DofusIcon", "set_icon", 1, 0x1795BC0}, {"CheckboxCustom", "set_iconValue", 1, 0x177C8B0}, {"CheckboxCustom", "get_value", 0, 0x177C6C0},
-        {"CheckboxCustom", "SetValueWithoutNotify", 1, 0x177BBA0}, {"ColorSquare", "SetColor", 1, 0x17800E0},
-        {"ColorSquare", "set_selectable", 1, 0x1780A70}, {"TooltipManipulator", ".ctor", 6, 0x164C3F0},
-        {"BaseTooltipManipulator", "HideTooltip", 0, 0x163DF30}, {"VisualElementExtensions", "AddManipulator", 2, 0x51959A0},
-        {"VisualElementExtensions", "RemoveManipulator", 2, 0x5196E40}, {"ExtendedClickable", ".ctor", 1, 0x17B1B40},
-        {"DofusCursor", "EnableCursorHandler", 3, 0x28A5E70}, {"DofusCursor", "RemoveCursorHandler", 1, 0x28A6E70},
-        {"Application", "OpenURL", 1, 0x4ED3DE0}, {"DofusLabel", ".ctor", 0, 0x15F4AE0}, {"TextElement", "set_enableRichText", 1, 0x516B790}};
+        {"CalendarUIBinding", "get_ctr_days", 0, 0x2F394D0}, {"CalendarUIBinding", "get_gd_events", 0, 0x2F399C0},
+        {"CalendarUIBinding", "get_gd_calendarFilters", 0, 0x2F39910}, {"CalendarUI", "OnEnable", 0, 0x2EA0240},
+        {"CalendarUI", "OnDisable", 0, 0x2EA01B0}, {"DofusUISettings", "GetSettings", 0, 0x15F3BF0},
+        {"DofusUISettings", "get_calendarLine", 0, 0x15F56D0}, {"DofusUISettings", "get_calendarCard", 0, 0x15F5610},
+        {"DofusUISettings", "get_calendarFilterItem", 0, 0x15F5690}, {"VisualTreeAsset", "CloneTree", 1, 0x5176DB0},
+        {"VisualElement", "Insert", 2, 0x50DE0E0}, {"VisualElement", "IndexOf", 1, 0x50DDF80}, {"VisualElement", "AddToClassList", 1, 0x50D81F0},
+        {"VisualElement", "RemoveFromClassList", 1, 0x50E0480}, {"VisualElement", "get_childCount", 0, 0x50EE340},
+        {"VisualElement", "ElementAt", 1, 0x50DB7B0}, {"VisualElement", "get_name", 0, 0x4E77820}, {"VisualElement", "set_visible", 1, 0x50F2B40},
+        {"VisualElement", "RemoveFromHierarchy", 0, 0x50E05A0}, {"VisualElement", "get_layout", 0, 0x50EF300},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_backgroundColor", 1, 0x50CB570},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_backgroundColor", 0, 0x50C9760},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_unityBackgroundImageTintColor", 1, 0x50CDF00},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_unityBackgroundImageTintColor", 0, 0x50CA990},
+        {"InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_left", 1, 0x50CC880},
+        {"DofusIcon", "set_icon", 1, 0x179BE90}, {"CheckboxCustom", "set_iconValue", 1, 0x1782B80}, {"CheckboxCustom", "get_value", 0, 0x1782990},
+        {"CheckboxCustom", "SetValueWithoutNotify", 1, 0x1781E70}, {"ColorSquare", "SetColor", 1, 0x17863B0},
+        {"ColorSquare", "set_selectable", 1, 0x1786D40}, {"TooltipManipulator", ".ctor", 6, 0x1646260},
+        {"BaseTooltipManipulator", "HideTooltip", 0, 0x1637DA0}, {"VisualElementExtensions", "AddManipulator", 2, 0x516DF60},
+        {"VisualElementExtensions", "RemoveManipulator", 2, 0x516F400}, {"ExtendedClickable", ".ctor", 1, 0x17B7E10},
+        {"DofusCursor", "EnableCursorHandler", 3, 0x287C010}, {"DofusCursor", "RemoveCursorHandler", 1, 0x287D010},
+        {"Application", "OpenURL", 1, 0x4EAC3A0}, {"DofusLabel", ".ctor", 0, 0x15EF500}, {"TextElement", "set_enableRichText", 1, 0x5143D50}};
     for (const auto& contract : expected)
         Check(std::find(contracts.begin(), contracts.end(), contract) != contracts.end(), "Contract verified: " + std::get<1>(contract));
     InstallCalendarKralove();
@@ -735,7 +735,7 @@ void Openings() {
         "Clique pour voir toutes les ouvertures sur metamob.fr.", "Its tooltip tells the others");
     Check(Get(more->root.get()).cursor && Get(enterMap).keys.contains(more->root.get()), "It is clickable too: the hand cursor");
     for (const auto& contract : std::vector<std::tuple<std::string, std::string, int, uintptr_t>>{
-        {"Dictionary`2", "ContainsKey", 1, 0x384BBF0}, {"Dictionary`2", "Remove", 1, 0x384DE90}})
+        {"Dictionary`2", "ContainsKey", 1, 0x38241F0}, {"Dictionary`2", "Remove", 1, 0x3826490}})
         Check(std::find(contracts.begin(), contracts.end(), contract) != contracts.end(), "Cursor caches' " + std::get<1>(contract) + " verified");
     // Every element of the clones that registered itself (4 buttons a card, the
     // entry's checkbox and colour square) was released at once: the caches hold

@@ -59,14 +59,14 @@ bool CanCast(Selection& result) {
 }
 void InstallSpell() {
     controlled = Verify("fxt", "bgkq", 0, 0x6702A0);
-    list = Verify("fye", "bidk", 2, 0x1E4B600);
-    id = Verify("hv", "nog", 0, 0x275E940);
+    list = Verify("fye", "bidk", 2, 0x1E5A960);
+    id = Verify("hv", "nog", 0, 0x2755860);
     owner = Verify("hv", "noj", 0, 0x6654A0);
     level = Verify("hv", "nod", 0, 0x6702B0);
-    grade = Verify("ht", "nnc", 0, 0xF4C8C0);
-    range = Verify("hv", "npg", 0, 0x275F350);
-    allowed = Verify("fxt", "bgks", 5, 0x1E0A5C0);
-    cast = Verify("gar", "bgrd", 2, 0x1ECFB90);
+    grade = Verify("ht", "nnc", 0, 0xF45E60);
+    range = Verify("hv", "npg", 0, 0x2756220);
+    allowed = Verify("fxt", "bgks", 5, 0x1E28580);
+    cast = Verify("gar", "bgrd", 2, 0x1EDB870);
     SetSpellClick(CastCaptureSpell);
     installed = true;
 }

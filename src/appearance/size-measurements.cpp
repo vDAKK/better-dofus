@@ -7,7 +7,7 @@ using namespace managed;
 void SizeMeasurements::Install() {
     library = api.Class("Ankama.Dofus.Core.Characters.dll", "", "mnx");
     resolveKey = api.Find(library, "dccr", 3);
-    api.Native(resolveKey, 0x747700);
+    api.Native(resolveKey, 0x75B440);
     idle.reset(api.string_new("AnimStatique"));
     installed = true;
 }

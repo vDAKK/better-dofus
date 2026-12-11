@@ -73,10 +73,10 @@ Api api{};
 Klass Api::Class(const char*,const char*,const char* name) const { return fake::Type(name); }
 Method Api::FindVerified(Klass,const char* name,int argc,uintptr_t rva) const {
     static const std::map<std::string,uintptr_t> expected={
-        {"bbcp",0x19C0EE0},{"bbcq",0x19C0F70},{"bazl",0x19BB800},{"bazw",0x19BBCB0},
-        {"bbaw",0x19BC6F0},{"bbah",0x19BC110},{"bbac",0x19BBF20},{"vxf",0x27D7360},{"bapz",0x197B940},
-        {"qnz",0x16BFAC0},{"rqk",0x2694790},{"dcku",0x75B4A0},{"op_Implicit",0x4F5F560},
-        {"get_enabled",0x4F18BB0},{"get_gameObject",0x4F500B0},{"get_activeInHierarchy",0x4F58540}};
+        {"bbcp",0x19D05F0},{"bbcq",0x19D0680},{"bazl",0x19CB650},{"bazw",0x19CBB00},
+        {"bbaw",0x19CC540},{"bbah",0x19CBF60},{"bbac",0x19CBD70},{"vxf",0x27A66E0},{"bapz",0x1981B90},
+        {"qnz",0x16B9980},{"rqk",0x26530F0},{"dcku",0x73E820},{"op_Implicit",0x4F37B20},
+        {"get_enabled",0x4EF1170},{"get_gameObject",0x4F28670},{"get_activeInHierarchy",0x4F30B00}};
     fake::Check(expected.at(name)==rva,"Unexpected glow method RVA");
     auto value=std::make_unique<fake::MethodInfo>(fake::MethodInfo{name,argc});
     auto result=value.get(); fake::methods.push_back(std::move(value)); return result;

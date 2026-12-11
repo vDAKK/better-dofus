@@ -212,10 +212,10 @@ Method Api::FindVerified(Klass klass, const char* name, int argc, uintptr_t rva)
     auto& type = *static_cast<fake::Class*>(klass);
     const auto key = type.name + "." + name;
     static const std::map<std::string, std::pair<int, uintptr_t>> expected{
-        {"erf.xzx", {0, 0x18C8C70}}, {"MapInformationData.GetMapInformationById", {1, 0x7ACDD0}},
-        {"MapInformationData.get_subArea", {0, 0x7AD080}}, {"SubAreaData.get_worldmapId", {0, 0x7B99B0}},
-        {"DataCenterModule.get_havenBagThemesDataRoot", {0, 0x7A69D0}}, {"HavenbagThemesDataRoot.IsMapIdInHavenbag", {1, 0x7CC400}},
-        {"fdw.bdbr", {1, 0x1ACB750}}, {"me.nfg", {0, 0xF301A0}}, {"me.nfq", {0, 0x2B09B80}}, {"fgn.bejf", {2, 0x1BC5C70}}};
+        {"erf.xzx", {0, 0x18CE1A0}}, {"MapInformationData.GetMapInformationById", {1, 0x7A5A40}},
+        {"MapInformationData.get_subArea", {0, 0x7A5CF0}}, {"SubAreaData.get_worldmapId", {0, 0x7B2620}},
+        {"DataCenterModule.get_havenBagThemesDataRoot", {0, 0x79F640}}, {"HavenbagThemesDataRoot.IsMapIdInHavenbag", {1, 0x7C5070}},
+        {"fdw.bdbr", {1, 0x1ADD890}}, {"me.nfg", {0, 0xF29740}}, {"me.nfq", {0, 0x29A4A80}}, {"fgn.bejf", {2, 0x1BC1D00}}};
     if (key == fake::fail) throw std::runtime_error("Verified method unavailable");
     const auto found = expected.find(key);
     fake::Check(found != expected.end() && found->second == std::pair(argc, rva), "Statistics native outside the pinned contract");
@@ -282,8 +282,8 @@ managed::Obj Module::FindService(const char* name) const {
 void Log(const std::string& line) { fake::logs.push_back(line); }
 void AddHook(managed::Method method, uintptr_t rva, void* replacement, void** original) {
     const auto& m = *static_cast<const fake::MethodInfo*>(method);
-    if (rva == 0x1ACB750) { fake::Check(m.name == "bdbr", "The teleport hook is fdw.bdbr"); *original = reinterpret_cast<void*>(&fake::TeleportOriginal); }
-    else if (rva == 0x1BC5C70) { fake::Check(m.name == "bejf", "The item hook is fgn.bejf"); *original = reinterpret_cast<void*>(&fake::UseOriginal); }
+    if (rva == 0x1ADD890) { fake::Check(m.name == "bdbr", "The teleport hook is fdw.bdbr"); *original = reinterpret_cast<void*>(&fake::TeleportOriginal); }
+    else if (rva == 0x1BC1D00) { fake::Check(m.name == "bejf", "The item hook is fgn.bejf"); *original = reinterpret_cast<void*>(&fake::UseOriginal); }
     else throw std::runtime_error("Unexpected statistics hook");
     fake::hooks[rva] = replacement;
 }
@@ -331,8 +331,8 @@ void Pump(int times = 1) {
     }
 }
 bool Logged(const std::string& line) { return std::find(logs.begin(), logs.end(), line) != logs.end(); }
-TeleportFn Teleport() { return reinterpret_cast<TeleportFn>(hooks.at(0x1ACB750)); }
-UseFn Use() { return reinterpret_cast<UseFn>(hooks.at(0x1BC5C70)); }
+TeleportFn Teleport() { return reinterpret_cast<TeleportFn>(hooks.at(0x1ADD890)); }
+UseFn Use() { return reinterpret_cast<UseFn>(hooks.at(0x1BC1D00)); }
 // A new scenario: nothing remembered by the statistics or the store.
 void Fresh() {
     RestoreStatsTravel();
@@ -354,13 +354,13 @@ void Install() {
     Check(logs == std::vector<std::string>{"STATS_TRAVEL_DISABLED stage=places"} && stats_travel::walkStep,
           "An unverified Havre-Sac test turns off the worlds and Havre-Sac entries only");
     attempt("fdw.bdbr");
-    Check(logs == std::vector<std::string>{"STATS_TRAVEL_DISABLED stage=teleports"} && hooks.size() == 1 && hooks.contains(0x1BC5C70),
+    Check(logs == std::vector<std::string>{"STATS_TRAVEL_DISABLED stage=teleports"} && hooks.size() == 1 && hooks.contains(0x1BC1D00),
           "An unverified teleport request leaves the recall potions");
     attempt("diq.dkhp");
-    Check(logs == std::vector<std::string>{"STATS_TRAVEL_DISABLED stage=teleports"} && hooks.size() == 1 && hooks.contains(0x1BC5C70),
+    Check(logs == std::vector<std::string>{"STATS_TRAVEL_DISABLED stage=teleports"} && hooks.size() == 1 && hooks.contains(0x1BC1D00),
           "A moved request field: no teleport hook");
     attempt("EffectInstanceData.actionId");
-    Check(logs == std::vector<std::string>{"STATS_TRAVEL_DISABLED stage=recall"} && hooks.size() == 1 && hooks.contains(0x1ACB750),
+    Check(logs == std::vector<std::string>{"STATS_TRAVEL_DISABLED stage=recall"} && hooks.size() == 1 && hooks.contains(0x1ADD890),
           "A moved effect field turns off the recall potions only, before their hook is created");
     attempt("z.ddgj");
     Check(logs == std::vector<std::string>{"STATS_TRAVEL_DISABLED stage=character"} && hooks.empty() &&
@@ -377,8 +377,8 @@ void Install() {
         "xv.djbl", "epw.<dpyz>k__BackingField", "MapPoint.dpys", "Animated.fkje", "diq.dkhn", "diq.dkho", "diq.dkhp",
         "SubAreaData.id", "fdw.<dulh>k__BackingField", "ItemData.possibleEffects", "EffectInstanceData.actionId"},
         "Every field read has its pinned offset checked by name");
-    Check(guarded == std::set<uintptr_t>{0x18C8C70, 0x7ACDD0, 0x7AD080, 0x7B99B0, 0x7A69D0, 0x7CC400, 0x1ACB750, 0xF301A0,
-        0x2B09B80, 0x1BC5C70}, "Exactly the verified natives, each behind a signature guard");
+    Check(guarded == std::set<uintptr_t>{0x18CE1A0, 0x7A5A40, 0x7A5CF0, 0x7B2620, 0x79F640, 0x7C5070, 0x1ADD890, 0xF29740,
+        0x29A4A80, 0x1BC1D00}, "Exactly the verified natives, each behind a signature guard");
     Check(hooks.size() == 2 && stats_travel::walkStep && stats_travel::modTrip, "Both hooks and both calls are installed");
 }
 void CountingOff() {

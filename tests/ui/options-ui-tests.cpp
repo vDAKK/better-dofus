@@ -341,28 +341,28 @@ Method Api::FindVerified(Klass klass, const char* name, int argc, uintptr_t rva)
     // Exact contracts of the pinned snapshot verified by the options UI.
     struct Contract { uintptr_t rva; const char* owner; const char* method; int argc; };
     static const Contract contracts[] = {
-        {0x2E422D0, "TextButtonOptionElement", "get_m_textButtonOption", 0}, {0x4ED3DE0, "Application", "OpenURL", 1},
-        {0x2E41F40, "TextButtonOptionElement", "Init", 1},
-        {0x17DEA60, "TextInput", ".ctor", 0}, {0x17DEB70, "TextInput", "get_text", 0}, {0x17DFA20, "TextInput", "set_text", 1},
-        {0x17DF870, "TextInput", "set_placeholderText", 1}, {0x17DF780, "TextInput", "set_maxLength", 1},
-        {0x17DF6C0, "TextInput", "set_isPassword", 1},
-        {0x5117590, "VisualElement", "get_parent", 0}, {0x51059C0, "VisualElement", "IndexOf", 1},
-        {0x5105B20, "VisualElement", "Insert", 2}, {0x5107FE0, "VisualElement", "RemoveFromHierarchy", 0},
-        {0x51178B0, "VisualElement", "get_style", 0}, {0x51154C0, "VisualElement", ".ctor", 0}, {0x50FFEE0, "VisualElement", "Add", 1},
-        {0x17A0350, "DofusVisualElement", "SetEnabled", 1},
-        {0x50F1680, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_display", 0}, {0x50F3C00, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_display", 1},
-        {0x50F17D0, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_flexDirection", 0}, {0x50F3E90, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_flexDirection", 1},
-        {0x50F1070, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_alignItems", 0}, {0x50F2C80, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_alignItems", 1},
-        {0x50F2AC0, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_whiteSpace", 0}, {0x50F6780, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_whiteSpace", 1},
-        {0x1793D60, "DofusButtonCustom", ".ctor", 0}, {0x1794A50, "DofusButtonCustom", "set_size", 1}, {0x1794930, "DofusButtonCustom", "set_mainStyle", 1},
-        {0x1794B20, "DofusButtonCustom", "set_status", 1}, {0x1794700, "DofusButtonCustom", "set_icon", 1}, {0x1794D10, "DofusButtonCustom", "set_text", 1},
-        {0x15F4AE0, "DofusLabel", ".ctor", 0}, {0x15F5710, "DofusLabel", "set_text", 1},
-        {0x2E5EDC0, "MultipleChoiceOption", "set_needRebuild", 1}};
+        {0x2E24AE0, "TextButtonOptionElement", "get_m_textButtonOption", 0}, {0x4EAC3A0, "Application", "OpenURL", 1},
+        {0x2E24750, "TextButtonOptionElement", "Init", 1},
+        {0x17E4D30, "TextInput", ".ctor", 0}, {0x17E4E40, "TextInput", "get_text", 0}, {0x17E5CF0, "TextInput", "set_text", 1},
+        {0x17E5B40, "TextInput", "set_placeholderText", 1}, {0x17E5A50, "TextInput", "set_maxLength", 1},
+        {0x17E5990, "TextInput", "set_isPassword", 1},
+        {0x50EFB50, "VisualElement", "get_parent", 0}, {0x50DDF80, "VisualElement", "IndexOf", 1},
+        {0x50DE0E0, "VisualElement", "Insert", 2}, {0x50E05A0, "VisualElement", "RemoveFromHierarchy", 0},
+        {0x50EFE70, "VisualElement", "get_style", 0}, {0x50EDA80, "VisualElement", ".ctor", 0}, {0x50D84A0, "VisualElement", "Add", 1},
+        {0x17A6620, "DofusVisualElement", "SetEnabled", 1},
+        {0x50C9C40, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_display", 0}, {0x50CC1C0, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_display", 1},
+        {0x50C9D90, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_flexDirection", 0}, {0x50CC450, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_flexDirection", 1},
+        {0x50C9630, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_alignItems", 0}, {0x50CB240, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_alignItems", 1},
+        {0x50CB080, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.get_whiteSpace", 0}, {0x50CED40, "InlineStyleAccess", "UnityEngine.UIElements.IStyle.set_whiteSpace", 1},
+        {0x179A030, "DofusButtonCustom", ".ctor", 0}, {0x179AD20, "DofusButtonCustom", "set_size", 1}, {0x179AC00, "DofusButtonCustom", "set_mainStyle", 1},
+        {0x179ADF0, "DofusButtonCustom", "set_status", 1}, {0x179A9D0, "DofusButtonCustom", "set_icon", 1}, {0x179AFE0, "DofusButtonCustom", "set_text", 1},
+        {0x15EF500, "DofusLabel", ".ctor", 0}, {0x15F0130, "DofusLabel", "set_text", 1},
+        {0x2E415D0, "MultipleChoiceOption", "set_needRebuild", 1}};
     const auto& owner = static_cast<fake::Class*>(klass)->name;
     fake::Check(std::any_of(std::begin(contracts), std::end(contracts), [&](const Contract& contract) {
         return contract.rva == rva && owner == contract.owner && std::string(name) == contract.method && argc == contract.argc;
     }), "Wrong verified options contract");
-    if (rva == 0x2E5EDC0 && fake::failRebuildContract) throw std::runtime_error("Synthetic missing contract: set_needRebuild");
+    if (rva == 0x2E415D0 && fake::failRebuildContract) throw std::runtime_error("Synthetic missing contract: set_needRebuild");
     fake::verifiedRvas.push_back(rva);
     return Find(klass, name, argc);
 }
@@ -602,16 +602,16 @@ void OpenStatsWindow() { ++fake::statsOpens; }
 void OpenModFolder(const std::filesystem::path& folder) { fake::openedFolders.push_back(folder); }
 void AddHook(managed::Method, uintptr_t rva, void* replacement, void** original) {
     ++fake::uiHooks;
-    if (rva == 0x2E38F40) {
+    if (rva == 0x2E1B750) {
         fake::enableHook = reinterpret_cast<fake::EnableFn>(replacement);
         *original = reinterpret_cast<void*>(fake::NativeEnable);
-    } else if (rva == 0x2E3D990) {
+    } else if (rva == 0x2E201A0) {
         fake::initHook = reinterpret_cast<fake::InitFn>(replacement);
         *original = reinterpret_cast<void*>(fake::NativeInit);
-    } else if (rva == 0x2E421A0) {
+    } else if (rva == 0x2E249B0) {
         fake::textButtonHook = reinterpret_cast<fake::TextButtonFn>(replacement);
         *original = reinterpret_cast<void*>(fake::NativeTextButton);
-    } else if (rva == 0x2E41F40) {
+    } else if (rva == 0x2E24750) {
         fake::textInitHook = reinterpret_cast<fake::TextButtonFn>(replacement);
         *original = reinterpret_cast<void*>(fake::NativeTextInit);
     } else throw std::runtime_error("Unexpected hook in options test");
@@ -747,7 +747,7 @@ std::vector<ExpectedSection> Layout(OptionsUi& ui) {
             CheckRow(ui.githubOption, ui.githubSource, "Mises à jour GitHub", true),
             // 1.20.2: the relogin after an inactivity disconnection, on by default.
             CheckRow(ui.extraOptions[ReloginGuardExtra], ui.extraSources[ReloginGuardExtra], "Reconnexion après une déconnexion", true)}},
-        {"À propos", {ButtonRow(ui.creditsOption, "Better Dofus 2.19.4 — par DAKK"), ButtonRow(ui.modFolderOption, "Dossier du mod")}}};
+        {"À propos", {ButtonRow(ui.creditsOption, "Better Dofus 2.20.0 — par DAKK"), ButtonRow(ui.modFolderOption, "Dossier du mod")}}};
 }
 std::vector<Obj> Models(const ExpectedSection& section) {
     std::vector<Obj> models;
@@ -854,8 +854,8 @@ void Refresh(Fixture& f) { f.Ui().nextKeyFieldRefresh = 0; f.Ui().Tick(); }
 void CheckLayout(Fixture& f) {
     const auto parent = f.Categories().back();
     Check(Name(parent) == ModCategoryTitle, "Loaded revision missing from category");
-    Check(std::string(ModCategoryTitle) == "Better Dofus" && std::string(ModSemanticVersion) == "2.19.4" && std::string(ModVersion) == "2.19.4" &&
-        ModRevision == 2019004,
+    Check(std::string(ModCategoryTitle) == "Better Dofus" && std::string(ModSemanticVersion) == "2.20.0" && std::string(ModVersion) == "2.20.0" &&
+        ModRevision == 2020000,
         "Tab name carries no revision; version is x.y.z");
     const auto layout = Layout(f.Ui());
     Check(!Get(parent).booleans["isSubCategory"] && Rows(parent).empty() && Sections(parent).size() == SectionCount && layout.size() == SectionCount,
@@ -902,9 +902,9 @@ void CheckLayout(Fixture& f) {
     // « À propos »: the credits row alone, named after the x.y.z version.
     const auto credits = Rows(Section(parent, AboutSection)).at(0);
     const auto description = Description(credits);
-    Check(Label(credits).find("2.19.4") != std::string::npos && Label(credits).find("par DAKK") != std::string::npos &&
+    Check(Label(credits).find("2.20.0") != std::string::npos && Label(credits).find("par DAKK") != std::string::npos &&
         description.find("DAKK") != std::string::npos && description.find("Altansar") != std::string::npos &&
-        description.find("3.8.2.5") != std::string::npos && description.find("3.7.14.18") == std::string::npos &&
+        description.find("3.8.4.8") != std::string::npos && description.find("3.8.2.5") == std::string::npos &&
         description.find("https://github.com/vDAKK/better-dofus") != std::string::npos &&
         description.find("révision") == std::string::npos,
         "Credits must name the version, the author and the project page, without the revision");
@@ -913,8 +913,8 @@ void CheckLayout(Fixture& f) {
     Check(sourceModels == 81 && optionModels == 81 + 4,
         "The UI must create eighty-one private sources and eighty-five rows");
     Check(uiHooks == 4, "Only native page callbacks, the text button action and its view Init must be hooked");
-    for (const uintptr_t rva : {uintptr_t{0x2E41F40}, uintptr_t{0x17DF6C0}, uintptr_t{0x5105B20}, uintptr_t{0x5107FE0}, uintptr_t{0x50F3C00},
-        uintptr_t{0x50F1680}, uintptr_t{0x17A0350}, uintptr_t{0x1793D60}, uintptr_t{0x15F4AE0}, uintptr_t{0x50FFEE0}})
+    for (const uintptr_t rva : {uintptr_t{0x2E24750}, uintptr_t{0x17E5990}, uintptr_t{0x50DE0E0}, uintptr_t{0x50E05A0}, uintptr_t{0x50CC1C0},
+        uintptr_t{0x50C9C40}, uintptr_t{0x17A6620}, uintptr_t{0x179A030}, uintptr_t{0x15EF500}, uintptr_t{0x50D84A0}})
         Check(std::find(verifiedRvas.begin(), verifiedRvas.end(), rva) != verifiedRvas.end(), "The view Init and the key row's calls must be exact verified contracts");
     Check(clickHandler != nullptr, "The key row's buttons are handled through the game's click");
     const auto& displayed = Get(Get(f.page).refs.at("m_optionsDisplayed")).items;
@@ -2865,7 +2865,7 @@ void ModFolderRow() {
         ui.modFolderMarker.get() != ui.metamobKeyMarker.get(), "« Dossier du mod » is an owned text button known by its own description reference");
     Check(Label(row) == "Dossier du mod" && ButtonText(row) == "Ouvrir", "Its button: « Ouvrir »");
     const auto text = Description(row);
-    for (const char* term : {"Ouvre dans l’Explorateur de Windows le dossier de cette version du mod", "BetterDofus-2.19.4",
+    for (const char* term : {"Ouvre dans l’Explorateur de Windows le dossier de cette version du mod", "BetterDofus-2.20.0",
             "BetterDofus.dll", "module.log", "BetterDofus-settings.ini", "dans le dossier au-dessus",
             "ne modifie ni ne supprime aucun fichier"})
         Check(text.find(term) != std::string::npos, std::string("« Dossier du mod » says: ") + term);

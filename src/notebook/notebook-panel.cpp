@@ -780,28 +780,28 @@ void InstallNotebookPanel(){
     if(!nativeClick::Available())throw std::runtime_error("Native click unavailable");
     if(!toolsUi::Available())throw std::runtime_error("Tool panels unavailable");
     auto inputClass=api.Class("Core.dll",Figma,"TextInput");
-    api.FindVerified(inputClass,"set_isMultiline",1,0x17DEF20);
-    api.FindVerified(api.Class(Ui,UiSpace,"TextElement"),"set_enableRichText",1,0x516B790);
-    unsubscribe=api.FindVerified(api.Class("Core.dll","Core.Engine.Inputs.Events","InputCustomEvent"),"UnSubscribe",1,0x2180C60);
+    api.FindVerified(inputClass,"set_isMultiline",1,0x17E51F0);
+    api.FindVerified(api.Class(Ui,UiSpace,"TextElement"),"set_enableRichText",1,0x5143D50);
+    unsubscribe=api.FindVerified(api.Class("Core.dll","Core.Engine.Inputs.Events","InputCustomEvent"),"UnSubscribe",1,0x218E790);
     auto tab=api.Class("Core.dll",Figma,"DofusTab");
-    api.FindVerified(tab,".ctor",0,0x17995F0);api.FindVerified(tab,"set_text",1,0x1799F30);api.FindVerified(tab,"set_size",1,0x1799D90);
-    api.FindVerified(tab,"set_fontCase",1,0x1799800);api.FindVerified(tab,"get_isOn",0,0x1799780);api.FindVerified(tab,"SetValueWithoutNotify",1,0x17981A0);
+    api.FindVerified(tab,".ctor",0,0x179F8C0);api.FindVerified(tab,"set_text",1,0x17A0200);api.FindVerified(tab,"set_size",1,0x17A0060);
+    api.FindVerified(tab,"set_fontCase",1,0x179FAD0);api.FindVerified(tab,"get_isOn",0,0x179FA50);api.FindVerified(tab,"SetValueWithoutNotify",1,0x179E470);
     auto button=api.Class("Core.dll",Figma,"DofusButtonCustom");
-    api.FindVerified(button,".ctor",0,0x1793D60);api.FindVerified(button,"set_icon",1,0x1794700);api.FindVerified(button,"set_text",1,0x1794D10);
-    api.FindVerified(button,"set_mainStyle",1,0x1794930);api.FindVerified(button,"set_size",1,0x1794A50);api.FindVerified(button,"set_status",1,0x1794B20);
+    api.FindVerified(button,".ctor",0,0x179A030);api.FindVerified(button,"set_icon",1,0x179A9D0);api.FindVerified(button,"set_text",1,0x179AFE0);
+    api.FindVerified(button,"set_mainStyle",1,0x179AC00);api.FindVerified(button,"set_size",1,0x179AD20);api.FindVerified(button,"set_status",1,0x179ADF0);
     auto section=api.Class("Core.dll",Figma,"SectionHeader");
-    api.FindVerified(section,".ctor",5,0x17C56B0);api.FindVerified(section,"set_title",1,0x17B2D30);api.FindVerified(section,"set_icon",1,0x17C59B0);
-    api.FindVerified(section,"set_isOpen",1,0x17C5AA0);api.FindVerified(section,"set_canBeOpened",1,0x17C5840);api.FindVerified(section,"AddSubContent",1,0x17C3AE0);
+    api.FindVerified(section,".ctor",5,0x17CB980);api.FindVerified(section,"set_title",1,0x17B9000);api.FindVerified(section,"set_icon",1,0x17CBC80);
+    api.FindVerified(section,"set_isOpen",1,0x17CBD70);api.FindVerified(section,"set_canBeOpened",1,0x17CBB10);api.FindVerified(section,"AddSubContent",1,0x17C9DB0);
     auto divider=api.Class("Core.dll",Figma,"Divider");
-    api.FindVerified(divider,".ctor",0,0x1792200);api.FindVerified(divider,"set_componentStyle",1,0x17923B0);
-    api.FindVerified(divider,"set_orientation",1,0x1792750);api.FindVerified(divider,"set_inlineText",1,0x17926B0);
+    api.FindVerified(divider,".ctor",0,0x17984D0);api.FindVerified(divider,"set_componentStyle",1,0x1798680);
+    api.FindVerified(divider,"set_orientation",1,0x1798A20);api.FindVerified(divider,"set_inlineText",1,0x1798980);
     auto listElement=api.Class("Core.dll",Figma,"ListElementBase");
-    api.FindVerified(listElement,"set_icon",1,0x17BA000);api.FindVerified(listElement,"set_isActivated",1,0x17BA020);
+    api.FindVerified(listElement,"set_icon",1,0x17C02D0);api.FindVerified(listElement,"set_isActivated",1,0x17C02F0);
     auto dropdown=api.Class("Core.dll",Figma,"Dropdown");
-    api.FindVerified(dropdown,".ctor",0,0x17A6ED0);api.FindVerified(dropdown,"set_dropdownType",1,0x17A7340);api.FindVerified(dropdown,"set_dropdownSize",1,0x17A7230);
-    api.FindVerified(dropdown,"AddListElementBasic",6,0x17A3450);api.FindVerified(dropdown,"SelectItemIdWithoutNotify",1,0x17A5130);
-    api.FindVerified(dropdown,"get_selectedElement",0,0x15DF860);api.FindVerified(dropdown,"set_choiceText",1,0x17A7160);
-    api.FindVerified(api.Class("Core.dll","Core.UILogic.Components","ResizableWindow"),"set_headerShowCloseButton",1,0x1645230);
+    api.FindVerified(dropdown,".ctor",0,0x17AD1A0);api.FindVerified(dropdown,"set_dropdownType",1,0x17AD610);api.FindVerified(dropdown,"set_dropdownSize",1,0x17AD500);
+    api.FindVerified(dropdown,"AddListElementBasic",6,0x17A9720);api.FindVerified(dropdown,"SelectItemIdWithoutNotify",1,0x17AB400);
+    api.FindVerified(dropdown,"get_selectedElement",0,0x15DA280);api.FindVerified(dropdown,"set_choiceText",1,0x17AD430);
+    api.FindVerified(api.Class("Core.dll","Core.UILogic.Components","ResizableWindow"),"set_headerShowCloseButton",1,0x163F0A0);
     notebook::InstallNative();notebook::SetRowMenu({RowEntry,RowDone});
     soul::SetAuxiliaryPanelAction(Action);nativeClick::AddHandler(Action);
     // The panel's ⋯ menu lists its two layouts as the game's radio rows
@@ -831,7 +831,7 @@ void RestoreNotebookPanel() {
             *static_cast<bool*>(api.FieldAddress(state.dragger.get(),"m_active"))=false;
             api.Invoke(api.Find(mouse,"ReleaseMouse",1),nullptr,{state.header.get()});
             // Only the window that still owns capture may clear the drag flag.
-            reinterpret_cast<void(*)(bool,Method)>(api.NativeAt(0x16C52A0))(false,nullptr);
+            reinterpret_cast<void(*)(bool,Method)>(api.NativeAt(0x16BF1F0))(false,nullptr);
         }
         if(state.dragger.get()) api.Call(state.dragger.get(),"RemoveSnapPreview");
         bool locked=true; int none=0;

@@ -321,7 +321,7 @@ Obj Invoke(Method method,Obj self,std::initializer_list<void*> arguments) {
     if(m.name=="RemoveFromHierarchy") { Detach(self);return nullptr; }
     if(m.name=="set_icon"||m.name=="set_mainStyle"||m.name=="set_size"||m.name=="set_status"||m.name=="set_fontCase"||m.name=="set_componentStyle"||m.name=="set_orientation") {obj.enums[m.name]=*static_cast<int*>(args.at(0));return nullptr;}
     if(m.name=="set_isActivated"||m.name=="set_canBeOpened"||m.name=="SetHeaderSize") {obj.enums[m.name]=*static_cast<bool*>(args.at(0))?1:0;return nullptr;}
-    // Native SectionHeader.set_isOpen (0x17C5AA0) keeps the previous state unless canBeOpened is on; both are off after the constructor.
+    // Native SectionHeader.set_isOpen (0x17CBD70) keeps the previous state unless canBeOpened is on; both are off after the constructor.
     if(m.name=="set_isOpen") {if(obj.enums["set_canBeOpened"]==1)obj.enums[m.name]=*static_cast<bool*>(args.at(0))?1:0;return nullptr;}
     if(m.name=="set_inlineText"||m.name=="set_title"||m.name=="set_choiceText") {obj.text=Get(args.at(0)).text;return nullptr;}
     // Native Dropdown: items with an id, selection without notification, read back by the owner.
@@ -389,41 +389,41 @@ void* Api::FieldAddress(Obj self,const char* name) const {
     if(std::string(name)=="id")return &fake::Get(self).id;
     throw std::runtime_error("Unexpected native field");
 }
-void* Api::NativeAt(uintptr_t rva) const {fake::Check(rva==0x16C52A0,"Unexpected native helper");return reinterpret_cast<void*>(&fake::DragFlag);}
+void* Api::NativeAt(uintptr_t rva) const {fake::Check(rva==0x16BF1F0,"Unexpected native helper");return reinterpret_cast<void*>(&fake::DragFlag);}
 void* Api::Native(Method method,uintptr_t rva) const {
     const auto& m=*static_cast<const fake::MethodInfo*>(method);
-    if(rva==0x11F7330&&m.name=="get_menu"&&m.count==0)return reinterpret_cast<void*>(rva);
+    if(rva==0x11F08D0&&m.name=="get_menu"&&m.count==0)return reinterpret_cast<void*>(rva);
     const std::map<uintptr_t,std::pair<std::string,int>> expected={
-        {0x1848D80,{"AddPresetContextualMenuItems",1}},{0x17443E0,{"AppendCheckboxItem",9}},{0x17452A0,{"AppendRadioButtonItem",12}},
-        {0x5262FA0,{".ctor",0}},{0x5262FB0,{"get_contentContainer",0}},
-        {0x5100CF0,{"BringToFront",0}},{0x15F5150,{"set_isSingleLine",1}},
-        {0x17DEF20,{"set_isMultiline",1}},{0x516B790,{"set_enableRichText",1}},
-        {0x17DEA60,{".ctor",0}},{0x17DEB70,{"get_text",0}},{0x17DFA20,{"set_text",1}},{0x17DF870,{"set_placeholderText",1}},{0x17DF780,{"set_maxLength",1}},
-        {0x16451B0,{"set_headerIconRight",1}},{0x17B3F10,{"set_showRightButton",1}},
-        {0x173EBD0,{".ctor",4}},{0x173E4F0,{"OnContextualMenuEvent",1}},
-        {0x1745F70,{"AppendTitle",1}},{0x17456B0,{"AppendSeparator",0}},{0x1744C70,{"AppendDefaultItem",13}},{0x51959A0,{"AddManipulator",2}},{0x5196E40,{"RemoveManipulator",2}},
-        {0x15F9090,{"get_slotType",0}},{0x16D4610,{"get_slotSize",0}},
-        {0x2EFE6F0,{"piw",0}}, {0x1615C60,{".ctor",0}}, {0x1614E90,{"Init",1}},
-        {0x16162C0,{"set_hasBackground",1}}, {0x16452E0,{"set_headerTitle",1}}, {0x16451F0,{"set_headerIcon",1}},
-        {0x1645260,{"set_headerSize",1}}, {0x1645230,{"set_headerShowCloseButton",1}},
-        {0x16453D0,{"set_verticalResizable",1}}, {0x1645320,{"set_horizontalResizable",1}},
-        {0x1645010,{"set_cornerResizable",1}}, {0x16450B0,{"set_dragPosition",1}}, {0x1645340,{"set_isUILocked",1}},
-        {0x15EBEA0,{"get_headerWidget",0}}, {0x15EBEC0,{"get_contentContainer",0}},
+        {0x184F040,{"AddPresetContextualMenuItems",1}},{0x173E330,{"AppendCheckboxItem",9}},{0x173F1F0,{"AppendRadioButtonItem",12}},
+        {0x523B560,{".ctor",0}},{0x523B570,{"get_contentContainer",0}},
+        {0x50D92B0,{"BringToFront",0}},{0x15EFB70,{"set_isSingleLine",1}},
+        {0x17E51F0,{"set_isMultiline",1}},{0x5143D50,{"set_enableRichText",1}},
+        {0x17E4D30,{".ctor",0}},{0x17E4E40,{"get_text",0}},{0x17E5CF0,{"set_text",1}},{0x17E5B40,{"set_placeholderText",1}},{0x17E5A50,{"set_maxLength",1}},
+        {0x163F020,{"set_headerIconRight",1}},{0x17BA1E0,{"set_showRightButton",1}},
+        {0x1738B20,{".ctor",4}},{0x1738440,{"OnContextualMenuEvent",1}},
+        {0x173FEC0,{"AppendTitle",1}},{0x173F600,{"AppendSeparator",0}},{0x173EBC0,{"AppendDefaultItem",13}},{0x516DF60,{"AddManipulator",2}},{0x516F400,{"RemoveManipulator",2}},
+        {0x15F3AB0,{"get_slotType",0}},{0x16CE560,{"get_slotSize",0}},
+        {0x2D90F00,{"piw",0}}, {0x1610680,{".ctor",0}}, {0x160F8B0,{"Init",1}},
+        {0x1610CE0,{"set_hasBackground",1}}, {0x163F150,{"set_headerTitle",1}}, {0x163F060,{"set_headerIcon",1}},
+        {0x163F0D0,{"set_headerSize",1}}, {0x163F0A0,{"set_headerShowCloseButton",1}},
+        {0x163F240,{"set_verticalResizable",1}}, {0x163F190,{"set_horizontalResizable",1}},
+        {0x163EE80,{"set_cornerResizable",1}}, {0x163EF20,{"set_dragPosition",1}}, {0x163F1B0,{"set_isUILocked",1}},
+        {0x15E68C0,{"get_headerWidget",0}}, {0x15E68E0,{"get_contentContainer",0}},
         {0x6702B0,{"bghv",0}}, {0x6654F0,{"bghz",0}}, {0x67D620,{"yta",0}},
-        {0x719F90,{"ytc",0}}, {0x11F7330,{"yte",0}}, {0x11F72F0,{"ytg",0}},
-        {0x6702C0,{"get_Target",0}}, {0x2180C60,{"UnSubscribe",1}}, {0x16C8BA0,{"RemoveSnapPreview",0}},
-        {0x17BAAE0,{".ctor",0}}, {0x17BABB0,{"set_listElementStyle",1}},
-        {0x52CA400,{"HasMouseCapture",1}}, {0x52CA570,{"ReleaseMouse",1}},
-        {0x1615630,{"SetHeaderSize",1}},{0x184A490,{"CreateHeaderSubMenu",0}},{0x184E760,{"SetAllHeaderState",1}},
-        {0x1746860,{"InsertItem",2}},{0x1746C00,{"RemoveItemAt",1}}, // tools-ui: the mod's rows among the game's header sub-menu rows
-        {0x17B19B0,{"ProcessUpEvent",3}},{0x72AA90,{"get_active",0}},{0x50B0A00,{"ContainsPointer",1}},{0x3395EE0,{"get_target",0}},{0x5116300,{"get_enabledInHierarchy",0}},
-        {0x17995F0,{".ctor",0}},{0x1799F30,{"set_text",1}},{0x1799D90,{"set_size",1}},{0x1799800,{"set_fontCase",1}},{0x1799780,{"get_isOn",0}},{0x17981A0,{"SetValueWithoutNotify",1}},
-        {0x1793D60,{".ctor",0}},{0x1794700,{"set_icon",1}},{0x1794D10,{"set_text",1}},{0x1794930,{"set_mainStyle",1}},{0x1794A50,{"set_size",1}},{0x1794B20,{"set_status",1}},
-        {0x17C56B0,{".ctor",5}},{0x17B2D30,{"set_title",1}},{0x17C59B0,{"set_icon",1}},{0x17C5AA0,{"set_isOpen",1}},{0x17C5840,{"set_canBeOpened",1}},{0x17C3AE0,{"AddSubContent",1}},
-        {0x1792200,{".ctor",0}},{0x17923B0,{"set_componentStyle",1}},{0x1792750,{"set_orientation",1}},{0x17926B0,{"set_inlineText",1}},
-        {0x17BA000,{"set_icon",1}},{0x17BA020,{"set_isActivated",1}},
-        {0x17A6ED0,{".ctor",0}},{0x17A7340,{"set_dropdownType",1}},{0x17A7230,{"set_dropdownSize",1}},{0x17A3450,{"AddListElementBasic",6}},
-        {0x17A5130,{"SelectItemIdWithoutNotify",1}},{0x15DF860,{"get_selectedElement",0}},{0x17A7160,{"set_choiceText",1}}
+        {0x71D190,{"ytc",0}}, {0x11F08D0,{"yte",0}}, {0x11F0890,{"ytg",0}},
+        {0x6702C0,{"get_Target",0}}, {0x218E790,{"UnSubscribe",1}}, {0x16C2AF0,{"RemoveSnapPreview",0}},
+        {0x17C0DB0,{".ctor",0}}, {0x17C0E80,{"set_listElementStyle",1}},
+        {0x52A29C0,{"HasMouseCapture",1}}, {0x52A2B30,{"ReleaseMouse",1}},
+        {0x1610050,{"SetHeaderSize",1}},{0x1850750,{"CreateHeaderSubMenu",0}},{0x1854A20,{"SetAllHeaderState",1}},
+        {0x17407B0,{"InsertItem",2}},{0x1740B50,{"RemoveItemAt",1}}, // tools-ui: the mod's rows among the game's header sub-menu rows
+        {0x17B7C80,{"ProcessUpEvent",3}},{0x72DC90,{"get_active",0}},{0x5088FC0,{"ContainsPointer",1}},{0x3371DE0,{"get_target",0}},{0x50EE8C0,{"get_enabledInHierarchy",0}},
+        {0x179F8C0,{".ctor",0}},{0x17A0200,{"set_text",1}},{0x17A0060,{"set_size",1}},{0x179FAD0,{"set_fontCase",1}},{0x179FA50,{"get_isOn",0}},{0x179E470,{"SetValueWithoutNotify",1}},
+        {0x179A030,{".ctor",0}},{0x179A9D0,{"set_icon",1}},{0x179AFE0,{"set_text",1}},{0x179AC00,{"set_mainStyle",1}},{0x179AD20,{"set_size",1}},{0x179ADF0,{"set_status",1}},
+        {0x17CB980,{".ctor",5}},{0x17B9000,{"set_title",1}},{0x17CBC80,{"set_icon",1}},{0x17CBD70,{"set_isOpen",1}},{0x17CBB10,{"set_canBeOpened",1}},{0x17C9DB0,{"AddSubContent",1}},
+        {0x17984D0,{".ctor",0}},{0x1798680,{"set_componentStyle",1}},{0x1798A20,{"set_orientation",1}},{0x1798980,{"set_inlineText",1}},
+        {0x17C02D0,{"set_icon",1}},{0x17C02F0,{"set_isActivated",1}},
+        {0x17AD1A0,{".ctor",0}},{0x17AD610,{"set_dropdownType",1}},{0x17AD500,{"set_dropdownSize",1}},{0x17A9720,{"AddListElementBasic",6}},
+        {0x17AB400,{"SelectItemIdWithoutNotify",1}},{0x15DA280,{"get_selectedElement",0}},{0x17AD430,{"set_choiceText",1}}
     };
     const auto& contract=expected.at(rva);
     fake::Check(m.name==contract.first&&m.count==contract.second,"Native metadata contract mismatch");
@@ -445,31 +445,31 @@ managed::Obj Module::FindService(const char* name) const {
 void Log(const std::string& message) {fake::logs.push_back(message);}
 void AddHook(managed::Method m,uintptr_t rva,void* replacement,void** original) {
     const auto& method=*static_cast<const fake::MethodInfo*>(m);
-    if(rva==0x1848D80) {fake::modulesHook=reinterpret_cast<fake::DragFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalPopulate);return;}
-    if(rva==0x173E4F0) {
+    if(rva==0x184F040) {fake::modulesHook=reinterpret_cast<fake::DragFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalPopulate);return;}
+    if(rva==0x1738440) {
         fake::Check(method.name=="OnContextualMenuEvent"&&method.count==1,"Native menu population ABI");
         fake::populateHook=reinterpret_cast<fake::DragFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalPopulate);return;
     }
-    if(rva==0x16C79F0) {
+    if(rva==0x16C1940) {
         fake::Check(method.name=="NotifyDragCompleted"&&method.count==0,"Native magnetic notification ABI");
         fake::notifyHook=reinterpret_cast<fake::ActionFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalNotify);return;
     }
-    if(rva==0x17B9BB0) {
+    if(rva==0x17BFE80) {
         fake::Check(method.name=="<AssignClickAction>b__27_0"&&method.count==0,"Action hook ABI");
         fake::actionHook=reinterpret_cast<fake::ActionFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalAction);return;
     }
-    if(rva==0x16C7B70) {
+    if(rva==0x16C1AC0) {
         fake::Check(method.name=="OnMouseDown"&&method.count==1,"Drag-down hook ABI");
         fake::downHook=reinterpret_cast<fake::DragFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalDown);return;
     }
-    if(rva==0x17B19B0) {fake::Check(method.name=="ProcessUpEvent"&&method.count==3,"Native button click hook ABI");fake::clickHook=reinterpret_cast<fake::UpFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalButtonUp);return;}
-    if(rva==0x184A490) {fake::Check(method.name=="CreateHeaderSubMenu"&&method.count==0,"Header sub-menu hook ABI");fake::subMenuHook=reinterpret_cast<fake::SubMenuFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalSubMenu);return;}
-    if(rva==0x184E760) {fake::Check(method.name=="SetAllHeaderState"&&method.count==1,"All headers hook ABI");fake::allHeadersHook=reinterpret_cast<fake::AllFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalAllHeaders);return;}
-    fake::Check(rva==0x16C80C0&&method.name=="OnMouseUp"&&method.count==1,"Drag hook ABI");
+    if(rva==0x17B7C80) {fake::Check(method.name=="ProcessUpEvent"&&method.count==3,"Native button click hook ABI");fake::clickHook=reinterpret_cast<fake::UpFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalButtonUp);return;}
+    if(rva==0x1850750) {fake::Check(method.name=="CreateHeaderSubMenu"&&method.count==0,"Header sub-menu hook ABI");fake::subMenuHook=reinterpret_cast<fake::SubMenuFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalSubMenu);return;}
+    if(rva==0x1854A20) {fake::Check(method.name=="SetAllHeaderState"&&method.count==1,"All headers hook ABI");fake::allHeadersHook=reinterpret_cast<fake::AllFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalAllHeaders);return;}
+    fake::Check(rva==0x16C2010&&method.name=="OnMouseUp"&&method.count==1,"Drag hook ABI");
     fake::upHook=reinterpret_cast<fake::DragFn>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalUp);
 }
 void AddNativeHook(uintptr_t rva,void* replacement,void** original) {
-    fake::Check(rva==0x16C52A0,"Unexpected raw hook");
+    fake::Check(rva==0x16BF1F0,"Unexpected raw hook");
     fake::flagHook=reinterpret_cast<fake::FlagFn>(replacement);*original=reinterpret_cast<void*>(&fake::DragFlag);
 }
 
