@@ -1224,8 +1224,11 @@ void InstallBossAchievements() {
         cloneTree = api.FindVerified(api.Class(Ui, UiSpace, "VisualTreeAsset"), "CloneTree", 1, 0x5176DB0);
         loadIcon = api.FindVerified(api.Class("Core.dll", "", "pv"), "phz", 7, 0x2D8E5B0);
         resourceMap::InstallIcons();
-        iconTypeField = api.class_get_field_from_name(api.Class("Core.dll", "", "sf"), "dgkc");
-        if (!iconTypeField || api.field_get_offset(iconTypeField) != 800) throw std::runtime_error("Achievement icon catalog layout");
+        // The achievements' entry type of the icon catalog, as AchievementItem.Init
+        // reads it (sf + 0x3A0 in 3.8.4.8). 3.8 added entries to this catalog: the
+        // one at 800 now holds another kind of image (the game's « ? » placeholder).
+        iconTypeField = api.class_get_field_from_name(api.Class("Core.dll", "", "sf"), "dgkg");
+        if (!iconTypeField || api.field_get_offset(iconTypeField) != 928) throw std::runtime_error("Achievement icon catalog layout");
         const auto display = api.Class("Core.dll", "Core.UILogic.Fight", "UIChallengeSelectionDisplay");
         Field(display, "m_successList", 312);
         Field(api.Class("Core.dll", "Core.UILogic.Bindings", "ChallengeSelectionDisplayBinding"), "_success_list", 72);

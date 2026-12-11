@@ -10,9 +10,15 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.8.4.8 — VERSION 2.20.0
+BETTER DOFUS — Dofus Unity 3.8.4.8 — VERSION 2.20.1
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.20.1 : ICÔNES DES SUCCÈS
+- Les succès des monstres et des boss (panneau de combat, fenêtre des succès,
+  infobulle des monstres) montraient un « ? » à la place de leur image depuis
+  Dofus 3.8 : le mod demandait une autre catégorie d’images au jeu. Ils ont de
+  nouveau leur image.
 
 VERSION 2.20.0 : DOFUS 3.8.4.8
 - Le mod suit la mise à jour de Dofus du 10 décembre 2026 (3.8.4.8). Il reste lié
