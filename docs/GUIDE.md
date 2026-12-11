@@ -1,6 +1,6 @@
 # Guide détaillé (français)
 
-Mod expérimental pour **Dofus Unity 3.8.4.8**, version **2.20.1**.
+Mod expérimental pour **Dofus Unity 3.8.4.8**, version **2.21.0**.
 
 Miniatures au choix, animations à la carte, surbrillance, curseurs dans le style
 de Dofus, jauges à la verticale, aide à la capture d’âmes, trajets en un clic
@@ -889,9 +889,14 @@ Dans l’onglet **Vente** de l’hôtel de vente, le champ **Prix du lot** est
 pré-rempli avec le prix le plus bas en vente pour l’objet et la quantité choisis
 (1, 10, 100 ou 1000), moins 1 kama, jamais moins de 1. Il se met à jour à
 l’arrivée des prix et quand la quantité change. Si tu as déjà le lot le moins
-cher pour cette quantité, le prix reste le tien. La modification d’un lot déjà en
-vente n’est pas touchée, et le mod ne met rien en vente : le bouton **Mettre en
-vente** reste à cliquer. **Options → Better Dofus → Hôtel de vente → Pré-remplir
+cher pour cette quantité, le prix reste le tien.
+
+Quand tu choisis un de tes lots déjà en vente pour modifier son prix, le champ
+est baissé de la même façon, mais seulement si un autre vendeur est passé en
+dessous pour cet objet et cette quantité. Un lot encore le moins cher (ou à égalité)
+garde son prix, et le mod ne monte jamais un prix. Le mod ne met rien en vente et
+ne modifie rien lui-même : les boutons **Mettre en vente** et **Modifier** restent
+à cliquer. **Options → Better Dofus → Hôtel de vente → Pré-remplir
 le prix de vente (-1 kama)**, coché par défaut.
 
 ## Performances

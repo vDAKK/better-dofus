@@ -94,7 +94,7 @@ constexpr CheckRow ExtraRows[] = {
     // 2.11.0: boss-achievements.cpp, the game's tooltip of a group.
     {"Quêtes et succès au survol des monstres", "Au survol d’un groupe de monstres, son infobulle montre les quêtes actives qui le concernent et le succès qu’il fait avancer, et marque les monstres encore à vaincre. Pour les succès, le mod demande au serveur leur avancement, au plus une fois en dix minutes par succès."},
     // Auction house sell tab: auto-fill lowest active listing price minus 1 kama.
-    {"Pré-remplir le prix de vente (-1 kama)", "Dans l’onglet Vente de l’hôtel de vente, pré-remplit automatiquement le champ Prix du lot avec le prix le plus bas actuellement en vente pour la quantité choisie, moins 1 kama (ou à l’identique si tu détiens déjà le lot le moins cher). Se met à jour dès que tu changes la quantité du lot. Activé par défaut."}};
+    {"Pré-remplir le prix de vente (-1 kama)", "Dans l’onglet Vente de l’hôtel de vente, pré-remplit automatiquement le champ Prix du lot avec le prix le plus bas actuellement en vente pour la quantité choisie, moins 1 kama (ou à l’identique si tu détiens déjà le lot le moins cher). Se met à jour dès que tu changes la quantité du lot. Quand tu modifies le prix d’un lot déjà en vente, le champ est baissé de la même façon si un autre vendeur est passé en dessous ; un lot encore le moins cher garde son prix, qui n’est jamais monté. Activé par défaut."}};
 // « Dimension avec les coordonnées » on the big map, the mini-map and in the
 // chat: the same three choices, each id the saved mode (Settings'
 // coordsWorld*Mode), « Oui, sauf dans le Monde des Douze » by default.

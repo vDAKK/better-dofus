@@ -48,6 +48,20 @@ int main() {
         // Own lot on a different quantity tier does not block undercutting the selected tier.
         const std::vector<MarketLot> ownOtherTier{{425, 10, 2974}};
         Check(SuggestPrice(425, 100, chanvre, ownOtherTier) == 19880, "Own lot on another quantity tier does not match");
+
+        // Modifying a lot already for sale: lowered only when another seller is cheaper.
+        const std::vector<MarketLot> listed{{425, 100, 21000}};
+        const std::vector<MarketLot> withListed{{425, 100, 19881}, {425, 100, 21000}};
+        Check(SuggestModifiedPrice(425, 100, 21000, withListed, listed) == 19880, "A listed lot undercut by a seller goes 1 kama below");
+        const std::vector<MarketLot> stillCheapest{{425, 100, 19000}, {425, 100, 21000}};
+        const std::vector<MarketLot> ownCheapestLot{{425, 100, 19000}};
+        Check(!SuggestModifiedPrice(425, 100, 19000, stillCheapest, ownCheapestLot), "The cheapest listed lot keeps its price");
+        Check(!SuggestModifiedPrice(425, 100, 19000, {{425, 100, 21000}}, ownCheapestLot), "Market without the own lot: never raised");
+        Check(!SuggestModifiedPrice(425, 100, 19881, {{425, 100, 19881}, {425, 100, 19881}}, {{425, 100, 19881}}), "Tied with a seller: still the lowest price, kept");
+        Check(SuggestModifiedPrice(425, 100, 21000, {{425, 100, 19000}, {425, 100, 21000}},
+            {{425, 100, 19000}, {425, 100, 21000}}) == 19000, "Another own lot cheaper: matched, not undercut");
+        Check(!SuggestModifiedPrice(425, 10, 21000, withListed, listed), "Another quantity tier: nothing");
+        Check(!SuggestModifiedPrice(425, 100, 0, withListed, listed), "A lot without a price: nothing");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

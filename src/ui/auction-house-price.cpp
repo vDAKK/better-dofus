@@ -9,22 +9,24 @@ using namespace managed;
 using namespace auctionHousePrice;
 constexpr const char* Sell = "Core.UILogic.TradeCenter.Sell";
 // AuctionHouseSell fields verified at install time.
-constexpr size_t SellQuantities = 584, SellCurrentObject = 744, SellItemCard = 1024;
+constexpr size_t SellQuantities = 584, SellCurrentLot = 664, SellCurrentObject = 744, SellItemCard = 1024;
 constexpr size_t SellLots = 1376, SellOtherItems = 1384, SellMode = 1432, SellExchangeQuantity = 1448;
 // BasicItemCardBinding struct fields (unboxed offsets inside m_itemCardBinding).
 constexpr size_t CardInputPrice = 144 - 16, CardDropdownQuantity = 176 - 16;
 // Core.UILogic.Components.Figma.Dropdown.selectedIndex.
 constexpr size_t DropdownSelectedIndex = 1016;
 // ItemToSale struct (40 bytes inside ItemToSale[] arrays).
-constexpr size_t LotSize = 40, LotItem = 16 - 16, LotPrice = 24 - 16, LotQuantity = 44 - 16;
+constexpr size_t LotSize = 40, LotItem = 16 - 16, LotPrice = 24 - 16, LotQuantity = 44 - 16, LotInit = 48 - 16;
 // Managed List<int> and SZ[] array layout.
 constexpr size_t ListItems = 0x10, ListSize = 0x18;
 constexpr size_t ArrayLength = 0x18, ArrayData = 0x20;
 
 using BidListFn = void (*)(Obj, Obj, Method);
 using QtyFn = void (*)(Obj, int, Method);
+using LotFn = void (*)(Obj, void*, Method);
 BidListFn originalBidList = nullptr;
 QtyFn originalQuantity = nullptr;
+LotFn originalStockLot = nullptr;
 Method setInputValue{};
 int depth = 0;
 bool installed = false, reported = false;
@@ -103,13 +105,43 @@ void ApplySuggestedPrice(Obj sell, int explicitIndex = -1) {
     Ref managedText(api.string_new(text.c_str()));
     api.Invoke(setInputValue, inputPrice, {managedText.get()});
 }
+// The modification of a lot already for sale (m_mode false, the lot chosen in
+// the list of lots for sale, m_currentItemToSale): its item, quantity and
+// price are the lot's own. Lowered only when another lot is now cheaper.
+void ApplyModifiedPrice(Obj sell) {
+    if (!sell || Read<bool>(sell, SellMode)) return;
+    const auto lot = static_cast<char*>(sell) + SellCurrentLot;
+    const auto wrapper = Read<Obj>(lot, LotItem);
+    const int gid = ItemGid(wrapper);
+    const int qty = Read<int>(lot, LotQuantity);
+    const auto price = Read<int64_t>(lot, LotPrice);
+    if (gid <= 0 || qty <= 0 || price <= 0) return;
+    const auto inputPrice = Read<Obj>(sell, SellItemCard + CardInputPrice);
+    if (!inputPrice) return;
+    const auto marketLots = ReadLots(sell, SellOtherItems);
+    if (marketLots.empty()) return;
+    const auto suggested = SuggestModifiedPrice(gid, qty, price, marketLots, ReadLots(sell, SellLots));
+    if (!suggested) return;
+    const std::string text = std::to_string(*suggested);
+    Ref managedText(api.string_new(text.c_str()));
+    api.Invoke(setInputValue, inputPrice, {managedText.get()});
+}
 
 void BidListHook(Obj sell, Obj message, Method method) {
     originalBidList(sell, message, method);
     if (depth || !sell || !Ready()) return;
     Depth inside;
-    try { ApplySuggestedPrice(sell); }
+    try { ApplySuggestedPrice(sell); ApplyModifiedPrice(sell); }
     catch (const std::exception& error) { Report("bidList", error); }
+}
+// A lot chosen in the list of lots for sale: the market list may already be
+// that item's, without a new answer from the server.
+void StockLotHook(Obj sell, void* lot, Method method) {
+    originalStockLot(sell, lot, method);
+    if (depth || !sell || !Ready()) return;
+    Depth inside;
+    try { ApplyModifiedPrice(sell); }
+    catch (const std::exception& error) { Report("stockLot", error); }
 }
 void QuantityHook(Obj sell, int quantityIndex, Method method) {
     originalQuantity(sell, quantityIndex, method);
@@ -125,6 +157,7 @@ void InstallAuctionHousePrice() {
     try {
         const auto sell = api.Class("Core.dll", Sell, "AuctionHouseSell");
         Field(sell, "m_quantities", SellQuantities);
+        Field(sell, "m_currentItemToSale", SellCurrentLot);
         Field(sell, "m_currentObject", SellCurrentObject);
         Field(sell, "m_itemCardBinding", SellItemCard);
         Field(sell, "itemsToSale", SellLots);
@@ -141,13 +174,15 @@ void InstallAuctionHousePrice() {
         Field(lot, "itemWrapper", LotItem + 16);
         Field(lot, "price", LotPrice + 16);
         Field(lot, "quantity", LotQuantity + 16);
-        Field(lot, "isInit", 48);
+        Field(lot, "isInit", LotInit + 16);
         api.FindVerified(api.Class("Core.dll", "", "me"), "nfg", 0, 0xF29740);
         setInputValue = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.Figma", "TextInput"), "SetValue", 1, 0x17E3730);
         AddHook(api.FindVerified(sell, "OnBidObjectListUpdate", 1, 0x28CAAE0), 0x28CAAE0,
             reinterpret_cast<void*>(&BidListHook), reinterpret_cast<void**>(&originalBidList));
         AddHook(api.FindVerified(sell, "OnCbQuantitySelected", 1, 0x28CC130), 0x28CC130,
             reinterpret_cast<void*>(&QuantityHook), reinterpret_cast<void**>(&originalQuantity));
+        AddHook(api.FindVerified(sell, "OnSelectItemFromStockItemList", 1, 0x28D2AE0), 0x28D2AE0,
+            reinterpret_cast<void*>(&StockLotHook), reinterpret_cast<void**>(&originalStockLot));
         installed = true;
         Log("AUCTION_PRICE_READY");
     } catch (const std::exception& error) {

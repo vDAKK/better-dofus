@@ -10,9 +10,16 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.8.4.8 — VERSION 2.20.1
+BETTER DOFUS — Dofus Unity 3.8.4.8 — VERSION 2.21.0
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.21.0 : PRIX D’UN LOT DÉJÀ EN VENTE
+- Hôtel de vente : quand tu choisis un de tes lots déjà en vente pour modifier son
+  prix, le champ est baissé au prix le plus bas moins 1 kama, mais seulement si un
+  autre vendeur est passé en dessous pour cet objet et cette quantité. Un lot
+  encore le moins cher garde son prix, qui n’est jamais monté. Le bouton
+  « Modifier » reste à cliquer. Même option que le pré-remplissage du prix de vente.
 
 VERSION 2.20.1 : ICÔNES DES SUCCÈS
 - Les succès des monstres et des boss (panneau de combat, fenêtre des succès,

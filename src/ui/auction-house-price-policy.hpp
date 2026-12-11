@@ -31,4 +31,20 @@ inline std::optional<int64_t> SuggestPrice(
     }
     return *lowest > 1 ? (*lowest - 1) : 1;
 }
+
+// A lot already for sale, its price being modified: the same price, but only
+// to lower it, when another lot of that item and quantity is now cheaper. A
+// lot that is still the cheapest (or tied with the player's own cheapest)
+// keeps its price, and a price is never raised.
+inline std::optional<int64_t> SuggestModifiedPrice(
+    int currentGid,
+    int quantity,
+    int64_t currentPrice,
+    const std::vector<MarketLot>& marketLots,
+    const std::vector<MarketLot>& ownLots) {
+    if (currentPrice <= 0) return std::nullopt;
+    const auto suggested = SuggestPrice(currentGid, quantity, marketLots, ownLots);
+    if (!suggested || *suggested >= currentPrice) return std::nullopt;
+    return suggested;
+}
 }
