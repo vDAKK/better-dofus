@@ -30,8 +30,8 @@ constexpr const char* Protocol = "Ankama.Dofus.Protocol.Game.dll";
 constexpr const char* InventorySpace = "Core.UILogic.Inventory";
 // Character ids long enough never to be mistaken for an amount in a log line.
 constexpr int64_t A = 77001001, B = 77002002, C = 77003003;
-constexpr uintptr_t SetKamasRva = 0x2B5C7A0, ContentRva = 0x1B9A170, StorageRva = 0x197B320, TradeRva = 0x1A85E50;
-constexpr uintptr_t HarvestRva = 0x1B151E0, QuestRva = 0x1B4DBA0, AchievementRva = 0x1B1E390;
+constexpr uintptr_t SetKamasRva = 0x2B91410, ContentRva = 0x1BC81A0, StorageRva = 0x197F750, TradeRva = 0x1A7ED40;
+constexpr uintptr_t HarvestRva = 0x1B32D90, QuestRva = 0x1B59630, AchievementRva = 0x1B417C0;
 struct Class { std::string image, space, name; std::map<std::string, size_t> layout; std::map<std::string, Class*> nested; };
 struct MethodInfo { Class* klass; std::string name; int argc; uintptr_t rva; };
 struct Raw {
@@ -90,23 +90,23 @@ std::string Hex(uintptr_t value) { char text[32]; std::snprintf(text, sizeof(tex
 void Initialize() {
     Define("", "", "Other");
     // Pinned 3.7.12.12 contracts (work/r74-analysis/contracts-new.json).
-    Define(Core, "", "eue", {{"drvh", 0x130}, {"<drwj>k__BackingField", 0x1F0}});
-    Define(Core, "", "z", {{"ddgj", 0x10}});
+    Define(Core, "", "esj", {{"bxps", 0x130}, {"<bxqr>k__BackingField", 0x1F0}});
+    Define(Core, "", "z", {{"bjix", 0x10}});
     Define(Core, InventorySpace, "Inventory", {{"<kamas>k__BackingField", 0x30}});
     Define(Core, InventorySpace, "PlayerInventory", {{"m_playedCharacterService", 0x60}});
-    Define(Core, "", "fgl", {{"dveh", 0x28}});
-    Define(Core, "", "fgn", {{"<dvfl>k__BackingField", 0xF0}, {"dvfm", 0xF8}});
-    Define(Core, "", "ewj", {{"dslc", 0x10}});
-    Define(Core, "", "ewk", {{"dslf", 0x28}, {"dslh", 0x38}});
-    Define(Core, "", "fcg", {{"dubc", 0x38}});
-    Define(Core, "", "fev");
-    Define(Core, "", "ffk", {{"duyn", 0x20}});
-    Define(Core, "", "ffb", {{"duwi", 0x28}});
-    Define(Protocol, "", "idq", {{"eixr", 0x20}});
-    Define(Protocol, "", "miw", {{"fjdi", 0x18}});
-    Define(Protocol, "", "mjq", {{"fjhq", 0x1C}, {"fjhs", 0x20}});
-    Define(Protocol, "", "iuf", {{"emrj", 0x28}}); // InventoryContentEvent: kamas
-    Define(Protocol, "", "iwd", {{"encw", 0x20}}); // StorageKamasUpdateEvent: the storage's kamas
+    Define(Core, "", "fei", {{"caym", 0x28}});
+    Define(Core, "", "fek", {{"<cazu>k__BackingField", 0xF0}, {"cazv", 0xF8}});
+    Define(Core, "", "eun", {{"byfk", 0x10}});
+    Define(Core, "", "euo", {{"byfn", 0x28}, {"byfp", 0x38}});
+    Define(Core, "", "fam", {{"bzwz", 0x38}});
+    Define(Core, "", "fcs");
+    Define(Core, "", "fdh", {{"cass", 0x20}});
+    Define(Core, "", "fcy", {{"caqm", 0x28}});
+    Define(Protocol, "", "cqmc", {{"epgf", 0x20}});
+    Define(Protocol, "", "cuqu", {{"fpmc", 0x18}});
+    Define(Protocol, "", "curo", {{"fpqk", 0x1C}, {"fpqm", 0x20}});
+    Define(Protocol, "", "crcp", {{"eszw", 0x28}}); // InventoryContentEvent: kamas
+    Define(Protocol, "", "crem", {{"etlj", 0x20}}); // StorageKamasUpdateEvent: the storage's kamas
     api.object_get_class = [](Obj object) -> Klass { return Get(object).klass; };
     api.gchandle_new = [](Obj object, bool) -> GCHandle { handles.emplace(++nextHandle, object); return nextHandle; };
     api.gchandle_get_target = [](GCHandle handle) -> Obj {
@@ -137,7 +137,7 @@ void SetKamas(Obj inventory, int64_t kamas) {
     if (hook == detours.end()) GameSetKamas(inventory, kamas, nullptr);
     else reinterpret_cast<SetKamasFn>(hook->second)(inventory, kamas, nullptr);
 }
-// fgl.bedu: InventoryContentEvent, the character's kamas through its inventory's SetKamas.
+// fei.yfy: InventoryContentEvent, the character's kamas through its inventory's SetKamas.
 bool GameContent(Obj handler, Obj message, Method) {
     ++calls[ContentRva];
     const Obj inventory = Peek<Obj>(Peek<Obj>(handler, 0x28), 0xF0);
@@ -145,7 +145,7 @@ bool GameContent(Obj handler, Obj message, Method) {
     Throws("content");
     return handled;
 }
-// ewj.bapi: the storage inventory (fgn.beia creates it when missing), then its SetKamas.
+// eun.usl: the storage inventory (fek.ykg creates it when missing), then its SetKamas.
 bool GameStorage(Obj handler, Obj message, Method) {
     ++calls[StorageRva];
     const Obj inventories = Peek<Obj>(Peek<Obj>(handler, 0x10), 0x28);
@@ -155,7 +155,7 @@ bool GameStorage(Obj handler, Obj message, Method) {
     Throws("storage");
     return handled;
 }
-// fcg.bcpg, then fcg.bcpd: the exchange is open (eue.zvp(true)).
+// fam.wtr, then fam.wto: the exchange is open (esj.tyt(true)).
 void GameTrade(Obj frame, int32_t, int64_t, int64_t, int32_t, int32_t, int32_t, int32_t, Method) {
     ++calls[TradeRva];
     Set<bool>(Peek<Obj>(frame, 0x38), 0x1F0, true);
@@ -187,19 +187,19 @@ template<class F> F Hook(uintptr_t rva) {
 struct World {
     Obj character, info, inventories, inventory, content, storageFrame, storage, exchange, harvest, quests, achievements;
     explicit World(int64_t id, int64_t kamas = 0) {
-        character = Make("eue"); inventories = Make("fgn");
+        character = Make("esj"); inventories = Make("fek");
         Become(id);
         inventory = Make("PlayerInventory");
         Set<Obj>(inventory, 0x60, character); Set<int64_t>(inventory, 0x30, kamas);
         Set<Obj>(inventories, 0xF0, inventory);
-        content = Make("fgl"); Set<Obj>(content, 0x28, inventories);
-        storageFrame = Make("ewk"); Set<Obj>(storageFrame, 0x28, inventories); Set<Obj>(storageFrame, 0x38, character);
-        storage = Make("ewj"); Set<Obj>(storage, 0x10, storageFrame);
-        exchange = Make("fcg"); Set<Obj>(exchange, 0x38, character);
-        harvest = Make("fev");
-        quests = Make("ffk"); Set<Obj>(quests, 0x20, character);
-        achievements = Make("ffb"); Set<Obj>(achievements, 0x28, character);
-        services = {{"fpk", character}, {"fos", inventories}};
+        content = Make("fei"); Set<Obj>(content, 0x28, inventories);
+        storageFrame = Make("euo"); Set<Obj>(storageFrame, 0x28, inventories); Set<Obj>(storageFrame, 0x38, character);
+        storage = Make("eun"); Set<Obj>(storage, 0x10, storageFrame);
+        exchange = Make("fam"); Set<Obj>(exchange, 0x38, character);
+        harvest = Make("fcs");
+        quests = Make("fdh"); Set<Obj>(quests, 0x20, character);
+        achievements = Make("fcy"); Set<Obj>(achievements, 0x28, character);
+        services = {{"fni", character}, {"fmq", inventories}};
     }
     // A new z, as the game builds one at character selection, reconnection or a look change.
     void Become(int64_t id) { info = Make("z"); Set<int64_t>(info, 0x10, id); Set<Obj>(character, 0x130, info); }
@@ -207,36 +207,36 @@ struct World {
     int64_t Kamas() const { return Peek<int64_t>(inventory, 0x30); }
 };
 // The server's messages, as the game's handlers apply them.
-void KamasUpdate(World& world, int64_t total) { SetKamas(world.inventory, total); }   // fgl.beeb
-void Characteristics(World& world, int64_t total) { if (world.Kamas() != total) SetKamas(world.inventory, total); } // eue.zyc
+void KamasUpdate(World& world, int64_t total) { SetKamas(world.inventory, total); }   // fei.ygd
+void Characteristics(World& world, int64_t total) { if (world.Kamas() != total) SetKamas(world.inventory, total); } // esj.ubg
 bool Content(World& world, int64_t total) {
-    const Obj message = Make("iuf"); Set<int64_t>(message, 0x28, total);
+    const Obj message = Make("crcp"); Set<int64_t>(message, 0x28, total);
     return Hook<HandlerFn>(ContentRva)(world.content, message, nullptr);
 }
 bool StorageUpdate(World& world, int64_t total) {
-    const Obj message = Make("iwd"); Set<int64_t>(message, 0x20, total);
+    const Obj message = Make("crem"); Set<int64_t>(message, 0x20, total);
     return Hook<HandlerFn>(StorageRva)(world.storage, message, nullptr);
 }
-// StorageInventoryContentEvent (fcg.bcoy, not hooked): a bank, chest or Havre-Sac chest opens.
+// StorageInventoryContentEvent (fam.wtj, not hooked): a bank, chest or Havre-Sac chest opens.
 void OpenStorage(World& world, int64_t total) {
     Obj storage = Peek<Obj>(world.inventories, 0xF8);
     if (!storage) { storage = Make("Inventory"); Set<Obj>(world.inventories, 0xF8, storage); }
     Set<int64_t>(storage, 0x30, total);
 }
-// fcf.bcoc: fcg.bcpg(1, the message's second id, its first id, ...); fcf.bcob: -1, -1.
+// fal.wsn: fam.wtr(1, the message's second id, its first id, ...); fal.wsm: -1, -1.
 void TradeStart(World& world, int64_t first, int64_t second, int32_t kind = 1) {
     Hook<TradeFn>(TradeRva)(world.exchange, kind, first, second, 0, 0, 0, 0, nullptr);
 }
-void TradeEnd(World& world) { Set<bool>(world.character, 0x1F0, false); } // ExchangeLeaveEvent: eue.zvp(false)
+void TradeEnd(World& world) { Set<bool>(world.character, 0x1F0, false); } // ExchangeLeaveEvent: esj.tyt(false)
 bool Harvest(World& world, int32_t item, int32_t quantity, int32_t bonus = 0) {
     return Hook<HarvestFn>(HarvestRva)(world.harvest, item, quantity, bonus, nullptr);
 }
-bool Quest(World& world, int32_t quest, const std::string& klass = "idq") {
+bool Quest(World& world, int32_t quest, const std::string& klass = "cqmc") {
     const Obj message = Make(klass); Set<int32_t>(message, 0x20, quest);
     return Hook<HandlerFn>(QuestRva)(world.quests, message, nullptr);
 }
 bool Achievement(World& world, int32_t id, int64_t by) {
-    const Obj message = Make("miw"), achievement = Make("mjq");
+    const Obj message = Make("cuqu"), achievement = Make("curo");
     Set<Obj>(message, 0x18, achievement); Set<int32_t>(achievement, 0x1C, id); Set<int64_t>(achievement, 0x20, by);
     return Hook<HandlerFn>(AchievementRva)(world.achievements, message, nullptr);
 }
@@ -285,9 +285,9 @@ Method Api::FindVerified(Klass klass, const char* name, int argc, uintptr_t rva)
     auto& type = *static_cast<fake::Class*>(klass);
     const auto key = type.name + "." + name;
     static const std::map<std::string, std::pair<int, uintptr_t>> expected{
-        {"PlayerInventory.SetKamas", {1, 0x2B5C7A0}}, {"fgl.bedu", {1, 0x1B9A170}}, {"ewj.bapi", {1, 0x197B320}},
-        {"fcg.bcpg", {7, 0x1A85E50}}, {"fev.bdkq", {3, 0x1B151E0}},
-        {"ffk.bdps", {1, 0x1B4DBA0}}, {"ffb.bdmg", {1, 0x1B1E390}}};
+        {"PlayerInventory.SetKamas", {1, 0x2B91410}}, {"fei.yfy", {1, 0x1BC81A0}}, {"eun.usl", {1, 0x197F750}},
+        {"fam.wtr", {7, 0x1A7ED40}}, {"fcs.xmu", {3, 0x1B32D90}},
+        {"fdh.xrw", {1, 0x1B59630}}, {"fcy.xok", {1, 0x1B417C0}}};
     if (fake::fails.contains(key)) throw std::runtime_error("Verified method unavailable");
     const auto found = expected.find(key);
     fake::Check(found != expected.end() && found->second == std::pair(argc, rva), "Economy native outside the pinned contract");
@@ -357,11 +357,11 @@ void Fresh() {
 
 void InstallContract() {
     // A moved character field: nothing is prepared at all.
-    fails = {"eue.drvh"};
+    fails = {"esj.bxps"};
     InstallStatsEconomy();
     Check(Logged("STATS_ECONOMY_DISABLED stage=character") && detours.empty(), "Without the character, no hook");
     // A hook MinHook refuses, and the crafts 3.8.2.5 has no handler for: those parts stay off alone.
-    fails = {"hook:197B320"};
+    fails = {"hook:197F750"};
     InstallStatsEconomy();
     Check(Logged("STATS_ECONOMY_DISABLED stage=kamas") && Logged("STATS_ECONOMY_DISABLED stage=craft"), "Each failed part says so");
     Check(detours.size() == 6 && detours.contains(SetKamasRva) && detours.contains(ContentRva) && !detours.contains(StorageRva) &&
@@ -390,8 +390,8 @@ void InstallContract() {
           "Every part installed but the crafts, which have no hook");
     // The crafts: no handler to hook in 3.8.2.5, said at each installation, nothing looked up for them.
     Check(logs == std::vector<std::string>{"STATS_ECONOMY_DISABLED stage=craft"}, "The crafts say they are off, alone");
-    Check(layouts == std::set<std::string>{"Inventory.<kamas>k__BackingField", "PlayerInventory.m_playedCharacterService", "fgl.dveh",
-        "fgn.<dvfl>k__BackingField", "fgn.dvfm", "ewj.dslc", "ewk.dslf", "ewk.dslh"},
+    Check(layouts == std::set<std::string>{"Inventory.<kamas>k__BackingField", "PlayerInventory.m_playedCharacterService", "fei.caym",
+        "fek.<cazu>k__BackingField", "fek.cazv", "eun.byfk", "euo.byfn", "euo.byfp"},
         "Every field the retried part reads is checked against its pinned offset");
     Check(guarded == std::set<uintptr_t>{SetKamasRva, ContentRva, StorageRva}, "Each retried hook behind its signature guard");
     const auto before = detours;
@@ -490,7 +490,7 @@ void NewInventory() {
     World world(A);
     Tick();
     Content(world, 3000);
-    // A reconnection: the game builds a new, empty player inventory (fgn.behy).
+    // A reconnection: the game builds a new, empty player inventory (fek.yke).
     const Obj fresh = Make("PlayerInventory");
     Set<Obj>(fresh, 0x60, world.character);
     Set<Obj>(world.inventories, 0xF0, fresh);
@@ -585,7 +585,7 @@ void OwnTrades() {
     KamasUpdate(world, 20500);
     TradeEnd(world);
     Wait(3000);
-    TradeStart(world, -1, -1); // fcf.bcob: no ids
+    TradeStart(world, -1, -1); // fal.wsm: no ids
     Tick();
     KamasUpdate(world, 21000);
     TradeEnd(world);

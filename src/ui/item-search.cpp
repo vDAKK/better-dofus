@@ -78,7 +78,7 @@ Obj Root() {
 }
 bool Current() {
     return Session() && state.window.get() && !state.cleanup && state.cached.get() == module->cached.get() &&
-        state.compositor.get() == module->compositor.get() && state.dependencies.get() == module->FindService("frw") &&
+        state.compositor.get() == module->compositor.get() && state.dependencies.get() == module->FindService("fpv") &&
         api.Call(state.window.get(), "get_parent") == state.root.get() && api.Call(state.window.get(), "get_panel");
 }
 void Retain(const char* field) {
@@ -116,12 +116,12 @@ bool Action(Obj owner) {
     return true;
 }
 void Create(Obj root) {
-    state.root.reset(root); state.dependencies.reset(module->FindService("frw"));
-    if (!state.dependencies.get() || api.object_get_class(state.dependencies.get()) != api.Class("Core.dll", "", "gqy"))
+    state.root.reset(root); state.dependencies.reset(module->FindService("fpv"));
+    if (!state.dependencies.get() || api.object_get_class(state.dependencies.get()) != api.Class("Core.dll", "", "gog"))
         throw std::runtime_error("Item search native dependencies unavailable");
-    state.cached.reset(api.Call(state.dependencies.get(), "bghz")); state.compositor.reset(module->compositor.get());
-    Ref input(api.Call(state.dependencies.get(), "bghv"));
-    if (state.cached.get() != module->cached.get() || !input.get() || api.object_get_class(input.get()) != api.Class("Core.dll", "", "esm"))
+    state.cached.reset(api.Call(state.dependencies.get(), "bakd")); state.compositor.reset(module->compositor.get());
+    Ref input(api.Call(state.dependencies.get(), "bajz"));
+    if (state.cached.get() != module->cached.get() || !input.get() || api.object_get_class(input.get()) != api.Class("Core.dll", "", "eqr"))
         throw std::runtime_error("Item search native session mismatch");
     state.window.reset(api.New(api.Class("Core.dll", "Core.UILogic.Components", "MagneticDragWindow")));
     Text(state.window.get(), "", "set_name"); Text(state.window.get(), "Recherche d’objets", "set_headerTitle");
@@ -141,7 +141,7 @@ void Create(Obj root) {
     Ref draggers(api.Field(state.window.get(), "m_registeredElementDraggers"));
     state.dragger.reset(api.Call(draggers.get(), "get_Item", {state.header.get()}));
     Retain("m_elementDraggers"); Retain("m_resizerList");
-    const char* getters[] = {"yta", "ytc", "yte", "ytg"};
+    const char* getters[] = {"swo", "swq", "sws", "swu"};
     for (size_t i = 0; i < 4; ++i) state.inputEvents[i].reset(api.Call(input.get(), getters[i]));
     api.Call(state.window.get(), "Init", {state.dependencies.get()});
     Ref content(toolsUi::ScrollBody(state.window.get(), root, true));
@@ -173,7 +173,7 @@ void InstallItemSearch() {
     if (!soul::PanelReady()) throw std::runtime_error("Soul panel unavailable");
     if (!nativeClick::Available()) throw std::runtime_error("Native click unavailable");
     if (!toolsUi::Available()) throw std::runtime_error("Tool panels unavailable");
-    unsubscribe = api.FindVerified(api.Class("Core.dll", "Core.Engine.Inputs.Events", "InputCustomEvent"), "UnSubscribe", 1, 0x218E790);
+    unsubscribe = api.FindVerified(api.Class("Core.dll", "Core.Engine.Inputs.Events", "InputCustomEvent"), "UnSubscribe", 1, 0x218A810);
     soul::SetAuxiliaryPanelAction(Action); nativeClick::AddHandler(Action);
     toolsUi::Register(Key, "Recherche d’objets", IconMagnifier, [] { return wanted; }, [] { wanted = !wanted; return true; }, {},
         [] { return module && module->settings.itemSearchButton; });
@@ -191,7 +191,7 @@ void RestoreItemSearch() {
         if (state.header.get() && api.Value<bool>(api.Invoke(api.Find(mouse, "HasMouseCapture", 1), nullptr, {state.header.get()}))) {
             *static_cast<bool*>(api.FieldAddress(state.dragger.get(), "m_active")) = false;
             api.Invoke(api.Find(mouse, "ReleaseMouse", 1), nullptr, {state.header.get()});
-            reinterpret_cast<void (*)(bool, Method)>(api.NativeAt(0x16BF1F0))(false, nullptr);
+            reinterpret_cast<void (*)(bool, Method)>(api.NativeAt(0x16C67D0))(false, nullptr);
         }
         if (state.dragger.get()) api.Call(state.dragger.get(), "RemoveSnapPreview");
         bool locked = true; int none = 0;

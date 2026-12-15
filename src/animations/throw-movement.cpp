@@ -144,7 +144,7 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
             // async bounces and unexpected tweens stay on their native path.
             if (!tween || Read<Obj>(state, 0x50) || Read<Obj>(tween, 0x88) ||
                 !Read<bool>(tween, 0xE8) || Read<bool>(tween, 0xE9) || Read<bool>(tween, 0x111)) return;
-            // Exact yd+yi.rvk order, after rfw has finished notifying its start.
+            // Exact yd+yc.mer order, after rfw has finished notifying its start.
             stopFlight(state, nullptr);
             if (!finishing.OwnsState()) return;
             // Once the arc is killed, finish its owned transaction even if the
@@ -165,14 +165,14 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
 
 void InstallInstantThrowMovement() {
     if (!FightEntityCheckAvailable()) throw std::runtime_error("Fight entity check unavailable");
-    throwClass = api.Class("Core.dll", "", "yl");
-    routeClass = api.Class("Core.dll", "", "epw");
-    stateClass = api.Class("Core.dll", "", "ym");
-    api.Native(api.Find(throwClass, "rtk", 8), 0x2683960);
-    stopFlight = reinterpret_cast<StateFn>(api.Native(api.Find(stateClass, "rwc", 0), 0x2686AE0));
-    arrive = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "rvy", 1), 0x2684510));
-    cancel = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "rvz", 1), 0x26848C0));
-    api.Native(api.Find(throwClass, "rwa", 1), 0x2684A00);
-    AddNativeHook(0x2684A00, reinterpret_cast<void*>(FinishHook), reinterpret_cast<void**>(&originalFinish));
-    AddNativeHook(0x2683960, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
+    throwClass = api.Class("Core.dll", "", "yf");
+    routeClass = api.Class("Core.dll", "", "enz");
+    stateClass = api.Class("Core.dll", "", "yg");
+    api.Native(api.Find(throwClass, "mct", 8), 0x26C2900);
+    stopFlight = reinterpret_cast<StateFn>(api.Native(api.Find(stateClass, "mfj", 0), 0x26C4540));
+    arrive = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "mff", 1), 0x26C3510));
+    cancel = reinterpret_cast<FinishFn>(api.Native(api.Find(throwClass, "mfg", 1), 0x26C3760));
+    api.Native(api.Find(throwClass, "mfh", 1), 0x26C38E0);
+    AddNativeHook(0x26C38E0, reinterpret_cast<void*>(FinishHook), reinterpret_cast<void**>(&originalFinish));
+    AddNativeHook(0x26C2900, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
 }

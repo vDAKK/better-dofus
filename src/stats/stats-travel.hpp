@@ -12,7 +12,7 @@ namespace stats_travel {
 inline void (*walkStep)(void* state) noexcept = nullptr;
 inline void (*modTrip)() noexcept = nullptr;
 }
-// animations/movement.cpp NextHook, before the game's xy.rto: a walk state
+// animations/movement.cpp NextHook, before the game's xs.mcx: a walk state
 // (xq+xm) about to take its next segment, its target cell just reached or not.
 inline void StatsWalkStep(void* state) noexcept { if (const auto step = stats_travel::walkStep) step(state); }
 // travel/game-travel.cpp: a trip the mod has asked the game's autopilot for (one call per request).

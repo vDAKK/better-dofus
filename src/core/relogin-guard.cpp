@@ -5,8 +5,8 @@
 namespace reloginGuard {
 namespace {
 using namespace managed;
-// qb.pph(cvg): the login screen's handler of the launcher's account-details reply.
-constexpr uintptr_t HandlerRva = 0x18AA080;
+// pw.kcr(cvg): the login screen's handler of the launcher's account-details reply.
+constexpr uintptr_t HandlerRva = 0x19E0700;
 // cvf..ctor: the shared empty constructor (no field initializer).
 constexpr uintptr_t DetailsCtorRva = 0x63DDA0;
 // cvg: dhzm the launcher's error code, dhzn the account details parsed from its answer.
@@ -51,14 +51,14 @@ bool Repair(Obj reply) {
 void InstallReloginGuard() {
     using namespace reloginGuard;
     try {
-        auto handlerClass = api.Class("Core.dll", "", "qb");
-        auto replyClass = api.Class("Core.dll", "", "cwp");
-        detailsClass = api.Class("Core.dll", "", "cwo");
-        RequireField(replyClass, "djrk", ErrorCodeOffset);
-        RequireField(replyClass, "djrl", DetailsOffset);
+        auto handlerClass = api.Class("Core.dll", "", "pw");
+        auto replyClass = api.Class("Core.dll", "", "cvj");
+        detailsClass = api.Class("Core.dll", "", "cvi");
+        RequireField(replyClass, "bppl", ErrorCodeOffset);
+        RequireField(replyClass, "bppm", DetailsOffset);
         detailsCtor = api.FindVerified(detailsClass, ".ctor", 0, DetailsCtorRva);
         api.NativeAt(DetailsCtorRva);
-        AddHook(api.FindVerified(handlerClass, "pph", 1, HandlerRva), HandlerRva,
+        AddHook(api.FindVerified(handlerClass, "kcr", 1, HandlerRva), HandlerRva,
             reinterpret_cast<void*>(&Handler), reinterpret_cast<void**>(&originalHandler));
         installed = true;
         Log("RELOGIN_GUARD_READY");

@@ -20,7 +20,7 @@ void StartGameTravel(ChatTpTarget target) {
     if (dispatching || !Available()) return;
     dispatching=true; struct Guard { ~Guard(){dispatching=false;} } guard;
     try {
-        Ref character(module->FindService("fpk"));
+        Ref character(module->FindService("fni"));
         if (!character.get() || api.object_get_class(character.get())!=characterClass || target.world<0) {
             Log("GAME_TRAVEL destination context unavailable"); return;
         }
@@ -28,7 +28,7 @@ void StartGameTravel(ChatTpTarget target) {
             Log("GAME_TRAVEL native automatic travel unavailable");
             Notice("voyage automatique indisponible dans l’état actuel du personnage."); return;
         }
-        // eue.zyh resolves the coordinates (eue.zym, its last map) and sends the
+        // esj.ubl resolves the coordinates (esj.ubq, its last map) and sends the
         // game's autopilot request, without the confirmation window.
         int x=target.x, y=target.y, world=target.world; bool immediate=true;
         api.Invoke(autopilot,character.get(),{&x,&y,&world,&immediate});
@@ -40,8 +40,8 @@ void StartGameTravel(ChatTpTarget target) {
     }
 }
 void InstallGameTravel() {
-    characterClass=api.Class("Core.dll","","eue");
-    eligible=api.FindVerified(characterClass,"zyg",0,0x192C060);
-    autopilot=api.FindVerified(characterClass,"zyh",4,0x192C0D0);
+    characterClass=api.Class("Core.dll","","esj");
+    eligible=api.FindVerified(characterClass,"ubk",0,0x1931D40);
+    autopilot=api.FindVerified(characterClass,"ubl",4,0x1931DB0);
     installed=true;
 }

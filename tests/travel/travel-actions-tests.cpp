@@ -40,7 +40,7 @@ bool combat=false,ready=true,allowed=true,eligible=true,mapValid=true;
 int cast=0,equipped=0;
 bool failAppend=false;
 std::vector<int64_t> resolvedMaps{123};
-// eue.zyh, the game's autopilot to a position: each call's x, y, world and
+// esj.ubl, the game's autopilot to a position: each call's x, y, world and
 // immediate; and the trips counted for the statistics (StatsModTrip).
 struct Autopilot { int x=0,y=0,world=0; bool immediate=false; bool operator==(const Autopilot&) const=default; };
 std::vector<Autopilot> autopilots;
@@ -73,9 +73,9 @@ Obj List(std::initializer_list<Obj> values={}) { auto list=Make("List");Get(list
 Obj Info(int64_t id,int x,int y,int world) { auto info=Make("MapInformationData"),area=Make("SubAreaData");Raw<int16_t>(info,0x18,static_cast<int16_t>(x));Raw<int16_t>(info,0x1A,static_cast<int16_t>(y));Get(info).fields["area"]=area;Get(area).numbers["world"]=world;mapInfos[id]=info;return info; }
 Obj OriginalCreate(Obj,Method) { lastMenu=Make("DofusContextualMenu");auto rows=List({Make("NativeBestiary"),Make("NativeShare")});Get(lastMenu).fields["rows"]=rows;auto root=Make("Root");Get(root).fields["data"]=lastMenu;Get(root).fields["panel"]=root;Get(lastMenu).fields["dofusContextualMenuRoot"]=root;return lastMenu; }
 void OriginalMapMenu(Obj,Obj,Point point,Point mouse,Method){++nativeMenus;nativeCoordinates=point;nativeMouse=mouse;}
-// A map view's right-click menu builder (CartographyBannerView.bedm, fkb.beul):
-// the menu, fkb.bfkp first (MenuHook), then the game's other rows; only the
-// mini-map's ends with the filters sub-menu (fkb.bfkl).
+// A map view's right-click menu builder (CartographyBannerView.bedm, fhy.ywj):
+// the menu, fhy.zms first (MenuHook), then the game's other rows; only the
+// mini-map's ends with the filters sub-menu (fhy.zmo).
 Obj OriginalBuild(Obj owner,Point mouse,Method){
     ++nativeBuilds;auto menu=OriginalCreate(nullptr,nullptr);mapMenuHook(owner,menu,{9,10},mouse,nullptr);
     auto& rows=Get(Get(menu).fields["rows"]).items;rows.push_back(Make("NativeFlag"));rows.push_back(Make("NativeTravel"));
@@ -85,7 +85,7 @@ Obj OriginalBuild(Obj owner,Point mouse,Method){
 Obj Invoke(Method method,Obj self,std::initializer_list<void*> args) {
     const auto& m=*static_cast<const MethodData*>(method);std::vector<void*> a(args);const auto& name=m.name;
     if (name==".ctor") {
-        if(m.type=="cxx"){
+        if(m.type=="cwr"){
             Check(a.size()==12&&*static_cast<unsigned*>(a[0])==0x200&&*static_cast<unsigned*>(a[11])==4,"Native local error/status channel and display flags");
             Check(*static_cast<int64_t*>(a[2])==0&&*static_cast<int64_t*>(a[3])==0&&*static_cast<int64_t*>(a[4])==0&&!a[5]&&!a[6]&&!a[10],"Local notice has no sender or recipient");
             Get(self).text=Get(a[1]).text;
@@ -93,8 +93,8 @@ Obj Invoke(Method method,Obj self,std::initializer_list<void*> args) {
         if (m.type=="DofusContextualMenu") Get(self).fields["rows"]=List();
         return nullptr;
     }
-    if(name=="bnyc"){auto msg=Make("ChatMessage");Get(msg).text=Get(a[0]).text;return msg;}
-    if(name=="bntg"){Check(Get(self).type=="hdk","Only the local chat history receives feedback");notices.push_back(Get(a[0]).text);return nullptr;}
+    if(name=="bhuw"){auto msg=Make("ChatMessage");Get(msg).text=Get(a[0]).text;return msg;}
+    if(name=="bhqa"){Check(Get(self).type=="han","Only the local chat history receives feedback");notices.push_back(Get(a[0]).text);return nullptr;}
     if (name=="GetMapInformationById") return mapInfos.contains(*static_cast<int64_t*>(a[0]))?mapInfos[*static_cast<int64_t*>(a[0])]:nullptr;
     if (name=="GetById"&&m.type=="MonsterData") {auto id=*static_cast<int64_t*>(a[0]);return monsterInfos.contains(id)?monsterInfos[id]:nullptr;}
     auto& n=Get(self);
@@ -140,37 +140,37 @@ Obj Invoke(Method method,Obj self,std::initializer_list<void*> args) {
     }
     if (name=="set_isOn") { n.numbers["isOn"]=*static_cast<bool*>(a[0]);++n.numbers["isOnSets"];return nullptr; }
     if (name=="GetChildItemsInMenu") return n.fields["views"];
-    if (name=="bfhq") return n.fields["world"];
-    // eue.zyg: the character may travel automatically; eue.zyh: the game's own
+    if (name=="zjt") return n.fields["world"];
+    // esj.ubk: the character may travel automatically; esj.ubl: the game's own
     // autopilot to a position, only ever asked on the character service.
-    if (name=="zyg") {++eligibleChecks;return Box(eligible);}
-    if (name=="zyh") {
-        Check(self==services["fpk"]&&n.type=="eue"&&a.size()==4,"The game's autopilot to a position: eue.zyh(x, y, world, immediate) on the character service");
+    if (name=="ubk") {++eligibleChecks;return Box(eligible);}
+    if (name=="ubl") {
+        Check(self==services["fni"]&&n.type=="esj"&&a.size()==4,"The game's autopilot to a position: esj.ubl(x, y, world, immediate) on the character service");
         if(failAutopilot)throw std::runtime_error("Autopilot refused");
         autopilots.push_back({*static_cast<int*>(a[0]),*static_cast<int*>(a[1]),*static_cast<int*>(a[2]),*static_cast<bool*>(a[3])});
         return nullptr;
     }
-    if (name=="zym") {resolvedFor={*static_cast<int*>(a[0]),*static_cast<int*>(a[1]),*static_cast<int*>(a[2])};auto result=List();if(mapValid)for(auto map:resolvedMaps)Get(result).items.push_back(Box<int64_t>(map));return result;}
-    if (name=="zta") return Box<int64_t>(localId);
+    if (name=="ubq") {resolvedFor={*static_cast<int*>(a[0]),*static_cast<int*>(a[1]),*static_cast<int*>(a[2])};auto result=List();if(mapValid)for(auto map:resolvedMaps)Get(result).items.push_back(Box<int64_t>(map));return result;}
+    if (name=="twj") return Box<int64_t>(localId);
     if (name=="get_subArea") return n.fields["area"];
     if (name=="get_worldmapId") return Box(static_cast<int>(n.numbers["world"]));
-    if (name=="bazl") return Box<int64_t>(99);
-    if (name=="bbft") return groupStore;
-    if (name=="bbgf") {*static_cast<Obj*>(a[1])=group;return Box(group!=nullptr);}
-    if (name=="ybv") return collection;
-    if (name=="yce") return services["fpx"];
-    if (name=="ybx") return services["fuv"];
-    if (name=="bbcq") {*static_cast<Obj*>(a[1])=entity;return Box(entity!=nullptr);}
-    if (name=="bawf") return variants;
-    if (name=="bgkq") return Box(controlled);
-    if (name=="bidk") {Check(a.size()==2&&*static_cast<int64_t*>(a[0])==localId&&*static_cast<int*>(a[1])==2,"Read only the local participant's native preferred spell list");return spellList;}
-    if (name=="nog") return Box(static_cast<unsigned>(n.numbers["id"]));
-    if (name=="noj") return Box(n.numbers["owner"]);
-    if (name=="nod") return n.fields["level"];
-    if (name=="npg") return Box(0);
-    if (name=="nnc") return Box<unsigned>(1);
-    if (name=="bgks") {++allowedChecks;if(failSpellEligibility)throw std::runtime_error("Cast state not ready");Check(*static_cast<unsigned*>(a[0])==413&&*static_cast<int64_t*>(a[2])==localId&&a[3]==nullptr,"Native selfcast validation ABI");return Box(allowed);}
-    if (name=="bgrd") {Check(a[0]==spell&&*static_cast<int64_t*>(a[1])==localId,"Native selfcast ABI");++cast;return nullptr;}
+    if (name=="vcy") return Box<int64_t>(99);
+    if (name=="vje") return groupStore;
+    if (name=="vjq") {*static_cast<Obj*>(a[1])=group;return Box(group!=nullptr);}
+    if (name=="sfp") return collection;
+    if (name=="sfy") return services["fnu"];
+    if (name=="sfr") return services["fst"];
+    if (name=="vgd") {*static_cast<Obj*>(a[1])=entity;return Box(entity!=nullptr);}
+    if (name=="uzo") return variants;
+    if (name=="bamt") return Box(controlled);
+    if (name=="bceh") {Check(a.size()==2&&*static_cast<int64_t*>(a[0])==localId&&*static_cast<int*>(a[1])==2,"Read only the local participant's native preferred spell list");return spellList;}
+    if (name=="ich") return Box(static_cast<unsigned>(n.numbers["id"]));
+    if (name=="ick") return Box(n.numbers["owner"]);
+    if (name=="ice") return n.fields["level"];
+    if (name=="ide") return Box(0);
+    if (name=="ibd") return Box<unsigned>(1);
+    if (name=="bamv") {++allowedChecks;if(failSpellEligibility)throw std::runtime_error("Cast state not ready");Check(*static_cast<unsigned*>(a[0])==413&&*static_cast<int64_t*>(a[2])==localId&&a[3]==nullptr,"Native selfcast validation ABI");return Box(allowed);}
+    if (name=="batb") {Check(a[0]==spell&&*static_cast<int64_t*>(a[1])==localId,"Native selfcast ABI");++cast;return nullptr;}
     throw std::runtime_error("Unexpected call "+m.type+"."+name);
 }
 void Initialize() {
@@ -187,7 +187,7 @@ void Initialize() {
     // The two map views derive from fhw; any other class only from itself.
     api.class_is_assignable_from=[](Klass expected,Klass actual){
         const auto& base=*static_cast<std::string*>(expected);const auto& type=*static_cast<std::string*>(actual);
-        return expected==actual||(base=="fkb"&&(type=="CartographyBannerView"||type=="CartographyMapView"));};
+        return expected==actual||(base=="fhy"&&(type=="CartographyBannerView"||type=="CartographyMapView"));};
     api.class_is_valuetype=[](Klass c){return *static_cast<std::string*>(c)=="ValueStruct";};
     api.class_get_field_from_name=[](Klass,const char*)->void*{return nullptr;};
     api.field_get_offset=[](void* field)->size_t{return *static_cast<size_t*>(field);};
@@ -204,17 +204,17 @@ struct Fixture {
         autopilots.clear();eligibleChecks=modTrips=0;failAutopilot=false;
         // The statistics' side of a trip (stats-travel.cpp), counted here.
         stats_travel::modTrip=[]() noexcept {++modTrips;};
-        for(auto name:{"fmh","frq","fts","frv","fuq","fpd","fpq","fnk","fnr","fjx","ftw","fuj","fya","fpx","fuv","fos"}) services[name]=Make(name);
-        services["fpk"]=Make("eue");services["hdl"]=Make("hdk");
-        localCharacter=services["fpk"];
-        banner=Make("BannerMenu");auto callback=Make("Action");Get(callback).fields["target"]=banner;auto event=Make("InputCustomEvent");Get(event).fields["m_input"]=List({callback});Get(services["frq"]).fields["event"]=event;
-        entity=Make("EntityInfo");collection=Make("exu");groupStore=Make("ewi");group=Make("eyc");auto leader=Make("fh");Get(leader).numbers={{"ddvr",1},{"ddvt",51}};Get(group).fields["dsuq"]=leader;Get(group).fields["dsur"]=List();Get(group).fields["dsus"]=List();variants=nullptr;
-        auto context=Make("erk");Get(services["fpx"]).fields["dsou"]=context;
-        spell=Make("hv");Get(spell).numbers={{"id",413},{"owner",localId}};Get(spell).fields["level"]=Make("ht");spellList=List({spell});
+        for(auto name:{"fke","fpo","frq","frv","fso","fnb","fno","fnk","fnr","fjx","fru","fsh","fvs","fnu","fst","fmq"}) services[name]=Make(name);
+        services["fni"]=Make("esj");services["hao"]=Make("han");
+        localCharacter=services["fni"];
+        banner=Make("BannerMenu");auto callback=Make("Action");Get(callback).fields["target"]=banner;auto event=Make("InputCustomEvent");Get(event).fields["m_input"]=List({callback});Get(services["fpo"]).fields["event"]=event;
+        entity=Make("EntityInfo");collection=Make("evy");groupStore=Make("eum");group=Make("ewg");auto leader=Make("fh");Get(leader).numbers={{"bjyc",1},{"bjye",51}};Get(group).fields["byoz"]=leader;Get(group).fields["bypa"]=List();Get(group).fields["bypb"]=List();variants=nullptr;
+        auto context=Make("epn");Get(services["fnu"]).fields["byjc"]=context;
+        spell=Make("ht");Get(spell).numbers={{"id",413},{"owner",localId}};Get(spell).fields["level"]=Make("hr");spellList=List({spell});
         failSpellEligibility=false;allowedChecks=0;
     }
-    Obj Maker() { auto maker=Make("MonsterGroupMenuMaker");Get(maker).fields={{"m_data",entity},{"m_rolePlayEntitiesService",services["fpx"]},{"m_staticInfoService",services["fuv"]}};return maker; }
-    Obj MapOwner(int world=1,const char* type="CartographyBannerView") {auto cartographer=Make(type),root=Make("MapRoot"),data=Make("WorldMapData");Get(root).fields["panel"]=root;Get(data).fields["id"]=Box(world);Get(cartographer).fields={{"dwcv",localCharacter},{"dwcs",services["fmh"]},{"dwcn",root},{"world",data}};return cartographer;}
+    Obj Maker() { auto maker=Make("MonsterGroupMenuMaker");Get(maker).fields={{"m_data",entity},{"m_rolePlayEntitiesService",services["fnu"]},{"m_staticInfoService",services["fst"]}};return maker; }
+    Obj MapOwner(int world=1,const char* type="CartographyBannerView") {auto cartographer=Make(type),root=Make("MapRoot"),data=Make("WorldMapData");Get(root).fields["panel"]=root;Get(data).fields["id"]=Box(world);Get(cartographer).fields={{"cbxh",localCharacter},{"cbxe",services["fke"]},{"cbwz",root},{"world",data}};return cartographer;}
     Obj MapMenu(Obj cartographer) {auto menu=OriginalCreate(nullptr,nullptr);mapMenuHook(cartographer,menu,{9,10},{30,40},nullptr);return menu;}
     // The game's right-click on a map: its builder (OriginalBuild, hooked for each map).
     Obj Build(Obj cartographer) {return (Get(cartographer).type=="CartographyMapView"?bigBuildHook:miniBuildHook)(cartographer,{30,40},nullptr);}
@@ -253,10 +253,10 @@ void Module::Change(Settings next,bool){++fake::changes;settings=next;} // Saved
 managed::Obj Module::FindService(const char* name)const{return fake::services[name];}
 void Log(const std::string& text){fake::logs.push_back(text);}
 void AddHook(managed::Method,uintptr_t rva,void* replacement,void** original){
-    if(rva==0x1749430){fake::createHook=reinterpret_cast<decltype(fake::createHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalCreate);}
-    else if(rva==0x1C6C760){fake::mapMenuHook=reinterpret_cast<decltype(fake::mapMenuHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalMapMenu);}
-    else if(rva==0x1C08C80){fake::miniBuildHook=reinterpret_cast<decltype(fake::miniBuildHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalBuild);}
-    else if(rva==0x1C619E0){fake::bigBuildHook=reinterpret_cast<decltype(fake::bigBuildHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalBuild);}
+    if(rva==0x1750A10){fake::createHook=reinterpret_cast<decltype(fake::createHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalCreate);}
+    else if(rva==0x1C98A20){fake::mapMenuHook=reinterpret_cast<decltype(fake::mapMenuHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalMapMenu);}
+    else if(rva==0x1C0C760){fake::miniBuildHook=reinterpret_cast<decltype(fake::miniBuildHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalBuild);}
+    else if(rva==0x1C8DFB0){fake::bigBuildHook=reinterpret_cast<decltype(fake::bigBuildHook)>(replacement);*original=reinterpret_cast<void*>(&fake::OriginalBuild);}
     else throw std::runtime_error("Unexpected hook");
 }
 namespace soul {
@@ -284,7 +284,7 @@ Added AddMapPosition(int x,int y,int world,int64_t map){
 void MapTravelTests() {
     using namespace fake;
     const auto run=[](auto scenario) {const auto before=handles.size();{Fixture f;scenario(f);}Check(handles.size()==before,"Map travel must release managed references");};
-    // fkb.bfkp, the first fragment of a map's right-click menu: always the game's
+    // fhy.zms, the first fragment of a map's right-click menu: always the game's
     // own first, with its arguments; opening a menu starts nothing.
     run([](Fixture& f){f.MapMenu(f.MapOwner());
         Check(nativeMenus==1&&nativeMouse.x==30&&nativeMouse.y==40&&nativeCoordinates.x==9&&nativeCoordinates.y==10,"The game's own menu fragment is built first, with its arguments");
@@ -334,10 +334,10 @@ void MapTravelTests() {
     for(int invalid=0;invalid<6;++invalid)run([invalid](Fixture& f){PositionReset("Zone");auto owner=f.MapOwner();auto menu=f.MapMenu(owner);
         auto cb=Get(Get(Get(menu).fields["rows"]).items.back()).fields["callback"];auto view=lastView;
         if(invalid==0)combat=true;
-        if(invalid==1)services["fpk"]=Make("AnotherCharacter");
+        if(invalid==1)services["fni"]=Make("AnotherCharacter");
         if(invalid==2)Get(owner).fields["world"]=Make("OtherWorld");
         if(invalid==3)Get(view).fields["panel"]=nullptr;
-        if(invalid==4)Get(Get(owner).fields["dwcn"]).fields["panel"]=nullptr;
+        if(invalid==4)Get(Get(owner).fields["cbwz"]).fields["panel"]=nullptr;
         if(invalid==5)f.owner.cached.reset(Make("OtherCache"));
         Check(HandleMapTravelCallback(cb,view)&&addedPositions.empty()&&notices.empty(),"A stale, closed or changed map menu row is consumed without adding");});
     run([](Fixture& f){PositionReset("Zone");combat=true;auto menu=f.MapMenu(f.MapOwner());
@@ -470,9 +470,9 @@ void MapMenuSettingsTests() {
         if(invalid==4)Get(item).numbers["disabled"]=1;
         if(invalid==5)f.owner.settings.mapMenuSettings=false;
         if(invalid==6){auto& rows=Get(Get(menu).fields["rows"]).items;rows.erase(std::find(rows.begin(),rows.end(),item));}
-        if(invalid==7)Get(Get(owner).fields["dwcn"]).fields["panel"]=nullptr;
+        if(invalid==7)Get(Get(owner).fields["cbwz"]).fields["panel"]=nullptr;
         if(invalid==8)Get(owner).fields["world"]=Make("OtherWorld");
-        if(invalid==9)services["fpk"]=Make("AnotherCharacter");
+        if(invalid==9)services["fni"]=Make("AnotherCharacter");
         if(invalid==10)item=Get(Get(sub).fields["rows"]).items[0]; // a radio row's handler with a checkbox's view
         const auto saved=f.owner.settings;
         Check(HandleMapTravelCallback(Get(item).fields["callback"],view)&&!changes&&f.owner.settings==saved,
@@ -502,7 +502,7 @@ void MapMenuSettingsTests() {
             Check(Get(choices[row]).numbers["isOn"]==(row==0?1:0)&&Get(ViewOf(sub,choices[row])).numbers["isOn"]==(row==0?1:0),"It shows in the sub-menu too, this map's choice");
         Check(!changes,"Showing it saves nothing");});
     // Only the banner's and the window's exact classes count: another cartography view gets no settings.
-    run([](Fixture& f){auto menu=bigBuildHook(f.MapOwner(1,"fkb"),{30,40},nullptr);
+    run([](Fixture& f){auto menu=bigBuildHook(f.MapOwner(1,"fhy"),{30,40},nullptr);
         Check(Labels(menu)==std::vector<std::string>({"NativeBestiary","NativeShare","Ajouter aux positions","NativeFlag","NativeTravel","NativeFilters"}),
             "Another cartography view gets no map settings");});
     run([&](Fixture& f){combat=true;Check(Labels(f.Build(f.MapOwner()))==maps[0].game,"In combat the menu stays the game's");});
@@ -518,7 +518,7 @@ void MapMenuSettingsTests() {
         Check(nativeMenus==0&&Labels(f.Build(owner))==expected(maps[0],false,true)&&nativeMenus==1,"Without a valid cell: the game's fragment, the map's settings, no « Ajouter aux positions »");});
 }
 // Every trip the mod starts is one call of the game's own autopilot to a
-// position (eue.zyh on the character service, immediate), which chooses the
+// position (esj.ubl on the character service, immediate), which chooses the
 // way itself, zaaps included: no quote, no teleport, no route of the mod.
 void GameTravelTests() {
     using namespace fake;
@@ -528,7 +528,7 @@ void GameTravelTests() {
     // The normal trip: one request with the target's coordinates and world,
     // without the game's confirmation window; one trip counted; logged.
     run([&](Fixture&){StartGameTravel({10,-4,1});
-        Check(autopilots==std::vector<Autopilot>{{10,-4,1,true}},"Exactly one eue.zyh(x, y, world, immediate=true)");
+        Check(autopilots==std::vector<Autopilot>{{10,-4,1,true}},"Exactly one esj.ubl(x, y, world, immediate=true)");
         Check(eligibleChecks==1&&modTrips==1,"The game's own eligibility is asked once and one trip is counted");
         Check(logged("GAME_TRAVEL x=10 y=-4 world=1")&&notices.empty(),"The request is logged; the game tells the rest itself");});
     run([&](Fixture&){StartGameTravel({7,8,14});StartGameTravel({-20,31,0});
@@ -549,8 +549,8 @@ void GameTravelTests() {
         Check(idle()&&!eligibleChecks&&notices.empty()&&logs.empty(),"In combat or with an inactive module: nothing is read, asked, told or logged");});
     // No character service, another class than esg, or a negative world: no request.
     for(int invalid=0;invalid<3;++invalid)run([&,invalid](Fixture&){
-        if(invalid==0)services["fpk"]=nullptr;
-        if(invalid==1)services["fpk"]=Make("OtherCharacter");
+        if(invalid==0)services["fni"]=nullptr;
+        if(invalid==1)services["fni"]=Make("OtherCharacter");
         StartGameTravel({10,10,invalid==2?-1:1});
         Check(idle()&&!eligibleChecks&&notices.empty(),"Without the exact character service or a valid world: no eligibility read, no request");});
     // A native failure is caught, logged and told; no trip is counted.
@@ -561,7 +561,7 @@ void GameTravelTests() {
     // The local chat notice: the native local history only, same text within 2 s once.
     run([&](Fixture&){PostChatNotice("Carnet : essai.");PostChatNotice("Carnet : essai.");PostChatNotice("Carnet : autre.");
         Check(notices==std::vector<std::string>{"Carnet : essai.","Carnet : autre."},"The same notice within 2 s is shown once");
-        services["hdl"]=Make("OtherChat");PostChatNotice("Carnet : perdu.");Check(notices.size()==2,"Only the game's chat history class receives notices");});
+        services["hao"]=Make("OtherChat");PostChatNotice("Carnet : perdu.");Check(notices.size()==2,"Only the game's chat history class receives notices");});
     run([&](Fixture& f){f.owner.servicesReady=false;PostChatNotice("Carnet : inactif.");f.owner.servicesReady=true;f.owner.stopped=true;PostChatNotice("Carnet : arrêté.");
         Check(notices.empty(),"No notice while the module is not ready or is stopping");});
 }
@@ -587,7 +587,7 @@ int main(){using namespace fake;try{
     {Fixture f;createHook(f.Maker(),nullptr);Check(equipped==0&&Get(Get(lastMenu).fields["rows"]).items.size()==3,"Menu preserves native entries and has no equip side effect");auto item=Get(lastView).fields["data"];Check(Get(item).numbers["icon"]==128,"Native equip icon");auto callback=Get(item).fields["callback"];Check(HandleSoulGroupMenuCallback(callback,lastView)&&equipped==1,"Explicit exact-tier action");HandleSoulGroupMenuCallback(callback,lastView);Check(equipped==1,"Duplicate equip is gated");}
     {Fixture f;createHook(f.Maker(),nullptr);auto callback=Get(Get(lastView).fields["data"]).fields["callback"];entity=Make("ReplacementEntity");HandleSoulGroupMenuCallback(callback,lastView);Check(equipped==0,"Same ID with replaced entity is stale");}
     {Fixture f;inventory.equippedGenericId=9687;createHook(f.Maker(),nullptr);auto item=Get(lastView).fields["data"];Check(Get(item).numbers["disabled"]&&Get(item).numbers["icon"]==91,"Already equipped native state");HandleSoulGroupMenuCallback(Get(item).fields["callback"],lastView);Check(equipped==0,"Disabled row never equips");}
-    {Fixture f;createHook(f.Maker(),nullptr);auto callback=Get(Get(lastView).fields["data"]).fields["callback"];auto adjusted=Make("fh");Get(adjusted).numbers={{"ddvr",1},{"ddvt",40}};variants=List({adjusted});Get(group).fields["dsus"]=List({Make("eyd")});HandleSoulGroupMenuCallback(callback,lastView);Check(equipped==0&&Get(variants).items.size()==1,"Party-size tier change rechecked without mutating native variants");createHook(f.Maker(),nullptr);auto item=Get(lastView).fields["data"];Check(Get(item).text.find("50")!=std::string::npos&&Get(item).numbers["disabled"],"Native variant uses exact required tier, not a larger bag stone");}
+    {Fixture f;createHook(f.Maker(),nullptr);auto callback=Get(Get(lastView).fields["data"]).fields["callback"];auto adjusted=Make("fh");Get(adjusted).numbers={{"bjyc",1},{"bjye",40}};variants=List({adjusted});Get(group).fields["bypb"]=List({Make("ewh")});HandleSoulGroupMenuCallback(callback,lastView);Check(equipped==0&&Get(variants).items.size()==1,"Party-size tier change rechecked without mutating native variants");createHook(f.Maker(),nullptr);auto item=Get(lastView).fields["data"];Check(Get(item).text.find("50")!=std::string::npos&&Get(item).numbers["disabled"],"Native variant uses exact required tier, not a larger bag stone");}
     {Fixture f;combat=true;bool enabled=false;
         Get(spell).numbers["owner"]=0;
         Check(soul::CaptureSpell(enabled)==spell&&enabled&&cast==0,"Local learned wrapper with default owner0 must be visible before its first cast");
@@ -597,8 +597,8 @@ int main(){using namespace fake;try{
         controlled=7;failSpellEligibility=true;
         Check(soul::CaptureSpell(enabled)==spell&&!enabled,"Unavailable cast state must not hide the learned icon");
         spellClick(spell);Check(cast==0,"Unavailable cast state cannot dispatch");failSpellEligibility=false;
-        auto casting=services["fuj"];services.erase("fuj");
-        Check(soul::CaptureSpell(enabled)==spell&&!enabled,"Late casting service only disables the displayed action");services["fuj"]=casting;
+        auto casting=services["fsh"];services.erase("fsh");
+        Check(soul::CaptureSpell(enabled)==spell&&!enabled,"Late casting service only disables the displayed action");services["fsh"]=casting;
         Get(spell).numbers["owner"]=8;Check(!soul::CaptureSpell(enabled)&&!enabled,"Foreign explicit owner cannot supply the capture icon");
         Get(spell).numbers["owner"]=0;Get(spellList).items.push_back(spell);
         Check(!soul::CaptureSpell(enabled),"Ambiguous list cannot authorize a spell");Get(spellList).items.pop_back();

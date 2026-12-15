@@ -10,9 +10,13 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.8.4.8 — VERSION 2.21.0
+BETTER DOFUS — Dofus Unity 3.8.4.9 — VERSION 2.22.0
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.22.0 : DOFUS 3.8.4.9
+- Le mod suit la mise à jour de Dofus du 15 décembre 2026 (3.8.4.9). Il reste lié
+  à cette version exacte du jeu.
 
 VERSION 2.21.0 : PRIX D’UN LOT DÉJÀ EN VENTE
 - Hôtel de vente : quand tu choisis un de tes lots déjà en vente pour modifier son

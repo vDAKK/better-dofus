@@ -170,7 +170,7 @@ struct Settings {
     // sont l'ancien mode « Raccourcies » ; animationMode (0 à 3) n'est plus
     // qu'écrit pour les révisions antérieures et lu quand ces clés manquent.
     bool noSpellEffects = true; // FightSequence.biwv : sans étapes de projectiles et d'effets des sorts
-    bool shortSpellCasts = true; // eal.vgj, ebe.vjb : animation de lancer réduite du jeu (personnages joueurs)
+    bool shortSpellCasts = true; // dys.pnv, dzl.pqk : animation de lancer réduite du jeu (personnages joueurs)
     bool noAttackAnimations = false; // animations des combattants (gpy) terminées sans être jouées, la mort exceptée
     bool noDeathAnimations = false; // animation de mort (dwp) : seulement sans déplacements ni attentes instantanés
     bool instantMovements = false; // marche, poussée, lancer et saut finis aussitôt

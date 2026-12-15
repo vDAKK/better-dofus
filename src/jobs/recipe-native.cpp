@@ -43,29 +43,29 @@ int64_t Quantity(Obj inventory, int item) {
 void Install() {
     if (installed) return;
     const auto data = api.Class(DataImage, "Core.DataCenter", "DataCenterModule");
-    recipesRoot = api.FindVerified(data, "get_recipesDataRoot", 0, 0x7A1C60);
-    recipeByResult = api.FindVerified(api.Class(DataImage, JobSpace, "RecipesDataRoot"), "GetRecipeByResultId", 1, 0x7CB300);
+    recipesRoot = api.FindVerified(data, "get_recipesDataRoot", 0, 0x7A8FC0);
+    recipeByResult = api.FindVerified(api.Class(DataImage, JobSpace, "RecipesDataRoot"), "GetRecipeByResultId", 1, 0x7D27A0);
     const auto recipe = api.Class(DataImage, JobSpace, "RecipeData");
     Field(recipe, "resultId", 16); Field(recipe, "resultLevel", 36); Field(recipe, "ingredientIds", 40); Field(recipe, "quantities", 48);
     const auto item = api.Class(DataImage, "Core.DataCenter.Metadata.Item", "ItemData");
-    itemById = api.FindVerified(item, "GetItemById", 1, 0x7C5980);
-    itemName = api.FindVerified(item, "get_name", 0, 0x7C5D40);
-    priceClass = api.Class("Core.dll", "", "fbq");
-    averagePrice = api.FindVerified(priceClass, "bcka", 1, 0x1A6C610);
-    const auto inventories = api.Class("Core.dll", "", "fgn");
-    bagInventory = api.FindVerified(inventories, "befn", 0, 0x138DC60);
-    Field(inventories, "dvfm", 248); // The bank's inventory, null until the game creates it.
+    itemById = api.FindVerified(item, "GetItemById", 1, 0x7CCE20);
+    itemName = api.FindVerified(item, "get_name", 0, 0x7CD1E0);
+    priceClass = api.Class("Core.dll", "", "ezr");
+    averagePrice = api.FindVerified(priceClass, "wng", 1, 0x1A660D0);
+    const auto inventories = api.Class("Core.dll", "", "fek");
+    bagInventory = api.FindVerified(inventories, "yhu", 0, 0x1394B60);
+    Field(inventories, "cazv", 248); // The bank's inventory, null until the game creates it.
     inventoryClass = inventories;
     const auto inventory = api.Class("Core.dll", "Core.UILogic.Inventory", "Inventory");
-    quantityOf = api.FindVerified(inventory, "GetItemsQuantityFromGid", 1, 0x2B49CA0);
-    objectNumber = api.FindVerified(inventory, "get_objectNumber", 0, 0x2B4CE70);
-    itemWithGid = api.FindVerified(inventory, "GetItemWithGid", 1, 0x2B49B80);
-    viewOf = api.FindVerified(inventory, "GetView", 1, 0x2B49EA0);
-    viewContent = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Inventory.Views", "AbstractStorageView"), "get_content", 0, 0x2B454C0);
-    const auto places = api.Class("Core.dll", "", "mb");
-    bankOf = api.FindVerified(places, "oku", 0, 0x299E730);
-    havenBagOf = api.FindVerified(places, "okv", 0, 0x299E760);
-    api.FindVerified(api.Class("Core.dll", "", "me"), "nfj", 0, 0x722360);
+    quantityOf = api.FindVerified(inventory, "GetItemsQuantityFromGid", 1, 0x2B7E910);
+    objectNumber = api.FindVerified(inventory, "get_objectNumber", 0, 0x2B81AE0);
+    itemWithGid = api.FindVerified(inventory, "GetItemWithGid", 1, 0x2B7E7F0);
+    viewOf = api.FindVerified(inventory, "GetView", 1, 0x2B7EB10);
+    viewContent = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Inventory.Views", "AbstractStorageView"), "get_content", 0, 0x2B7A130);
+    const auto places = api.Class("Core.dll", "", "lz");
+    bankOf = api.FindVerified(places, "iys", 0, 0x2B07170);
+    havenBagOf = api.FindVerified(places, "iyt", 0, 0x2B071A0);
+    api.FindVerified(api.Class("Core.dll", "", "mc"), "htk", 0, 0x722580);
     installed = true;
 }
 
@@ -99,7 +99,7 @@ std::string ItemName(int item) {
 int64_t AveragePrice(int item) {
     if (!Session()) return 0;
     try {
-        Obj service = Service("fly", priceClass);
+        Obj service = Service("fjv", priceClass);
         if (!service) return 0;
         Ref value(api.Invoke(averagePrice, service, {&item}));
         return api.Value<int64_t>(value.get());
@@ -110,11 +110,11 @@ Stock Owned(int item) {
     Stock stock;
     if (!Session()) return stock;
     try {
-        Obj service = Service("fos", inventoryClass);
+        Obj service = Service("fmq", inventoryClass);
         if (!service) return stock;
         Ref bag(api.Invoke(bagInventory, service));
         if (bag.get()) { stock.bag = Quantity(bag.get(), item); stock.bagKnown = true; }
-        Ref bank(api.Field(service, "dvfm"));
+        Ref bank(api.Field(service, "cazv"));
         if (bank.get() && api.Value<int>(api.Invoke(objectNumber, bank.get())) > 0) {
             stock.bank = Quantity(bank.get(), item);
             stock.bankKnown = true;
@@ -122,7 +122,7 @@ Stock Owned(int item) {
         // An item of the bag knows what the bank and the havenbag hold of it, as its
         // tooltip shows, whether or not the bank has been opened.
         Ref wrapper(bag.get() ? api.Invoke(itemWithGid, bag.get(), {&item}) : nullptr);
-        Ref places(wrapper.get() ? api.Call(wrapper.get(), "nfj") : nullptr);
+        Ref places(wrapper.get() ? api.Call(wrapper.get(), "htk") : nullptr);
         if (places.get()) {
             stock.bank = std::max<int64_t>(stock.bank, api.Value<int>(api.Invoke(bankOf, places.get())));
             stock.bankKnown = true;
@@ -136,7 +136,7 @@ Stock Owned(int item) {
 std::vector<Found> Search(const std::string& query) {
     std::vector<Found> found;
     if (!Session()) return found;
-    Obj service = Service("fos", inventoryClass);
+    Obj service = Service("fmq", inventoryClass);
     if (!service) return found;
     std::set<int> seen;
     const auto scan = [&](Obj inventory, int viewName) {
@@ -147,7 +147,7 @@ std::vector<Found> Search(const std::string& query) {
         if (count < 0 || count > 20000) throw std::runtime_error("Inventory view bounds");
         for (int i = 0; i < count; ++i) {
             Ref item(api.Call(items.get(), "get_Item", {&i}));
-            Ref data(item.get() ? api.Call(item.get(), "nfq") : nullptr);
+            Ref data(item.get() ? api.Call(item.get(), "htr") : nullptr);
             if (!data.get()) continue;
             const int id = api.Value<int>(api.Field(data.get(), "id"));
             if (!id || !seen.insert(id).second) continue;
@@ -156,7 +156,7 @@ std::vector<Found> Search(const std::string& query) {
             if (itemSearch::Matches(text, query)) found.push_back({id, text, Owned(id)});
         }
     };
-    Ref bag(api.Invoke(bagInventory, service)), bank(api.Field(service, "dvfm"));
+    Ref bag(api.Invoke(bagInventory, service)), bank(api.Field(service, "cazv"));
     scan(bag.get(), ViewReal);
     scan(bank.get(), ViewBank);
     std::sort(found.begin(), found.end(), [](const Found& a, const Found& b) { return a.name < b.name; });

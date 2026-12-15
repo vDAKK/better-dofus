@@ -17,7 +17,7 @@ void PostChatNotice(const std::string& message) {
     if(message==lastNotice&&now-lastNoticeAt<2000)return;
     lastNotice=message;lastNoticeAt=now;
     try {
-        Ref chat(module->FindService("hdl"));
+        Ref chat(module->FindService("hao"));
         if(!chat.get()||api.object_get_class(chat.get())!=chatClass)return;
         Ref text(api.string_new(message.c_str())),action(api.object_new(noticeClass));
         unsigned channel=0x200,flags=4;int zero=0;int64_t zero64=0;
@@ -28,9 +28,9 @@ void PostChatNotice(const std::string& message) {
 }
 void InstallChatNotice() {
     const auto verify=[](const char* type,const char* name,int argc,uintptr_t rva) { return api.FindVerified(api.Class("Core.dll","",type),name,argc,rva); };
-    noticeClass=api.Class("Core.dll","","cxx");chatClass=api.Class("Core.dll","","hdk");
-    noticeCtor=verify("cxx",".ctor",12,0x26BDA70);
-    noticeConvert=verify("hdx","bnyc",1,0x21BFA90);
-    noticeDisplay=verify("hdk","bntg",1,0x21B0850);
+    noticeClass=api.Class("Core.dll","","cwr");chatClass=api.Class("Core.dll","","han");
+    noticeCtor=verify("cwr",".ctor",12,0x26F73C0);
+    noticeConvert=verify("hba","bhuw",1,0x21BBD10);
+    noticeDisplay=verify("han","bhqa",1,0x21AE0C0);
     installed=true;
 }

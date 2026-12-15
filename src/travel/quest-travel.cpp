@@ -10,7 +10,7 @@ namespace {
 using namespace managed;
 constexpr const char* DataImage = "Ankama.Dofus.Core.DataCenter.dll";
 constexpr const char* WorldSpace = "Core.DataCenter.Metadata.World";
-constexpr uintptr_t BuilderRva = 0x2A98EF0;
+constexpr uintptr_t BuilderRva = 0x2ACECF0;
 constexpr int IconZaap = 340;
 using BuilderFn = void (*)(Obj, Obj, Obj, Method);
 BuilderFn originalBuilder = nullptr;
@@ -41,11 +41,11 @@ std::optional<ChatTpTarget> Target(Obj objective) {
     const auto coordsClass = api.object_get_class(coords.get());
     Field(coordsClass, "x", 16); Field(coordsClass, "y", 20);
     if (!api.Value<bool>(api.Call(coords.get(), "get_isValid"))) return std::nullopt;
-    Ref character(module->FindService("fpk"));
+    Ref character(module->FindService("fni"));
     if (!character.get()) return std::nullopt;
-    if (api.object_get_class(character.get()) != api.Class("Core.dll", "", "eue")) return std::nullopt;
+    if (api.object_get_class(character.get()) != api.Class("Core.dll", "", "esj")) return std::nullopt;
     Ref location(api.Invoke(currentMap, character.get()));
-    if (!location.get() || api.object_get_class(location.get()) != api.Class("Core.dll", "", "tq")) return std::nullopt;
+    if (!location.get() || api.object_get_class(location.get()) != api.Class("Core.dll", "", "tk")) return std::nullopt;
     const int64_t here = *static_cast<int64_t*>(api.FieldAddress(location.get(), "m_mapId"));
     const auto current = here > 0 ? OfMap(here) : std::nullopt;
     if (!current) return std::nullopt;
@@ -103,11 +103,11 @@ void InstallQuestTravel() {
         Field(objective, "id", 16); Field(objective, "typeId", 24); Field(objective, "coords", 40); Field(objective, "mapId", 48);
         const auto info = api.Class(DataImage, WorldSpace, "MapInformationData");
         Field(info, "posX", 24); Field(info, "posY", 26);
-        mapInfo = api.FindVerified(info, "GetMapInformationById", 1, 0x7A5A40);
-        subArea = api.FindVerified(info, "get_subArea", 0, 0x7A5CF0);
-        worldOf = api.FindVerified(api.Class(DataImage, WorldSpace, "SubAreaData"), "get_worldmapId", 0, 0x7B2620);
-        currentMap = api.FindVerified(api.Class("Core.dll", "", "eue"), "zux", 0, 0x73E870);
-        append = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.ContextMenu", "DofusContextualMenu"), "AppendDefaultItem", 13, 0x173EBC0);
+        mapInfo = api.FindVerified(info, "GetMapInformationById", 1, 0x7ACDA0);
+        subArea = api.FindVerified(info, "get_subArea", 0, 0x7AD050);
+        worldOf = api.FindVerified(api.Class(DataImage, WorldSpace, "SubAreaData"), "get_worldmapId", 0, 0x7B9980);
+        currentMap = api.FindVerified(api.Class("Core.dll", "", "esj"), "tyb", 0, 0x75CAF0);
+        append = api.FindVerified(api.Class("Core.dll", "Core.UILogic.Components.ContextMenu", "DofusContextualMenu"), "AppendDefaultItem", 13, 0x17461A0);
         AddHook(api.FindVerified(api.Class("Core.dll", "Core.UILogic.Quest", "QuestList"), "ObjectiveContextMenuBuilder", 2, BuilderRva), BuilderRva,
             reinterpret_cast<void*>(&BuilderHook), reinterpret_cast<void**>(&originalBuilder));
         soul::SetAuxiliaryPanelMenus(NoPopulate, Clicked);

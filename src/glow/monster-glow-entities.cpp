@@ -50,8 +50,8 @@ bool Npc(Obj info, bool combat) {
 }
 // A player character of the roleplay scene: roleplay 2 and player 0x80, as
 // « Apparence » tells a player (Features::Convert). The roleplay character
-// mapper gzn.bnim sets 0x80 (bts 7) over gzq.bnim's roleplay humanoid flags
-// (2 | 4, and 0x40 in gzq.bnjx); NPCs (gwu, gww, gwx, gwz: 2), monster groups
+// mapper gwq.bhfg sets 0x80 (bts 7) over gwt.bhfg's roleplay humanoid flags
+// (2 | 4, and 0x40 in gwt.bhgr); NPCs (gwu, gww, gwx, gwz: 2), monster groups
 // (gwp: 0xA) and tax collectors (gwy: 0x22) never have it. A fighter (1), a
 // monster (8), a companion (0x10) or a tax collector (0x20) is never a player.
 bool Player(Obj info, bool combat) {
@@ -167,37 +167,37 @@ bool Collect(Obj root, Obj services, Target& target, const char*& lastRejected, 
 void InstallEntities() {
     if (methods.installed) return;
     methods.information = api.Class("Core.dll", "Core.Services.Entities.EntityInformationServices", "EntityInfo");
-    methods.registry = api.Class("Core.dll", "", "exu");
+    methods.registry = api.Class("Core.dll", "", "evy");
     methods.entity = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
-    methods.creature = api.Class("Core.dll", "", "eze");
-    methods.fight = api.Class("Core.dll", "", "fzl");
-    methods.context = api.Class("Core.dll", "", "gal");
-    methods.rendered = api.Class("Core.dll", "", "gaf");
-    methods.world = api.Class("Core.dll", "", "ewm");
-    methods.combatRegistry = api.Class("Core.dll", "", "edh");
+    methods.creature = api.Class("Core.dll", "", "exi");
+    methods.fight = api.Class("Core.dll", "", "fxe");
+    methods.context = api.Class("Core.dll", "", "fyd");
+    methods.rendered = api.Class("Core.dll", "", "fxy");
+    methods.world = api.Class("Core.dll", "", "euq");
+    methods.combatRegistry = api.Class("Core.dll", "", "ebo");
     methods.animator = api.Class("Ankama.Animator2D.dll", "Ankama.Animations", "Animator2D");
     methods.renderer = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "MeshRenderer");
-    methods.list = Verify(methods.registry, "bbcp", 0, 0x19D05F0);
-    methods.findInfo = Verify(methods.registry, "bbcq", 2, 0x19D0680);
-    methods.id = Verify(methods.information, "bazl", 0, 0x19CB650);
-    methods.flag = Verify(methods.information, "bazw", 1, 0x19CBB00);
-    methods.boolTry = Verify(methods.information, "bbah", 2, 0x19CBF60);
-    methods.byteTry = Verify(methods.information, "bbac", 2, 0x19CBD70);
-    methods.intTry = Verify(methods.information, "bbaw", 2, 0x19CC540);
-    methods.findFight = Verify(methods.combatRegistry, "vxf", 1, 0x27A66E0);
-    methods.findWorld = Verify(methods.world, "bapz", 2, 0x1981B90);
-    methods.visible = Verify(methods.entity, "qnz", 0, 0x16B9980);
-    methods.alpha = Verify(methods.entity, "rqk", 0, 0x26530F0);
+    methods.list = Verify(methods.registry, "vgc", 0, 0x19C2550);
+    methods.findInfo = Verify(methods.registry, "vgd", 2, 0x19C25E0);
+    methods.id = Verify(methods.information, "vcy", 0, 0x19B2DA0);
+    methods.flag = Verify(methods.information, "vdj", 1, 0x19B3250);
+    methods.boolTry = Verify(methods.information, "vdu", 2, 0x19B34F0);
+    methods.byteTry = Verify(methods.information, "vdp", 2, 0x19B33E0);
+    methods.intTry = Verify(methods.information, "vej", 2, 0x19B3820);
+    methods.findFight = Verify(methods.combatRegistry, "qdr", 1, 0x27E6980);
+    methods.findWorld = Verify(methods.world, "utc", 2, 0x19847F0);
+    methods.visible = Verify(methods.entity, "kzy", 0, 0x16C0F60);
+    methods.alpha = Verify(methods.entity, "lzg", 0, 0x26A4B30);
     auto animated = api.Class("Ankama.Dofus.Core.Characters.dll", "CoreAnimated", "Animated");
-    methods.children = Verify(animated, "dcku", 0, 0x73E820);
+    methods.children = Verify(animated, "biqf", 0, 0x75CAA0);
     auto object = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Object");
     auto renderer = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Renderer");
     auto component = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Component");
     auto gameObject = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "GameObject");
-    methods.exists = Verify(object, "op_Implicit", 1, 0x4F37B20);
-    methods.enabled = Verify(renderer, "get_enabled", 0, 0x4EF1170);
-    methods.gameObject = Verify(component, "get_gameObject", 0, 0x4F28670);
-    methods.active = Verify(gameObject, "get_activeInHierarchy", 0, 0x4F30B00);
+    methods.exists = Verify(object, "op_Implicit", 1, 0x4F5B0D0);
+    methods.enabled = Verify(renderer, "get_enabled", 0, 0x4F14550);
+    methods.gameObject = Verify(component, "get_gameObject", 0, 0x4F4BC20);
+    methods.active = Verify(gameObject, "get_activeInHierarchy", 0, 0x4F540B0);
     methods.installed = true;
 }
 
@@ -233,7 +233,7 @@ Snapshot ReadActors(bool monstersOnly) {
             result.reason = "fight-render-registry";
             if (!Is(owners.world.get(), methods.combatRegistry)) return result;
         } else {
-            owners.registry.reset(module->FindService("fus")); owners.world.reset(module->FindService("fum"));
+            owners.registry.reset(module->FindService("fsq")); owners.world.reset(module->FindService("fsk"));
             result.reason = "roleplay-render-registry";
             if (!Is(owners.world.get(), methods.world)) return result;
         }

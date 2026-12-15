@@ -55,20 +55,20 @@ bool CurrentTarget(const Owners& owners, const Target& target) {
 
 void InstallCombatAppearanceRefresh() {
     if (methods.installed) return;
-    methods.fight = api.Class("Core.dll", "", "fzl");
-    methods.context = api.Class("Core.dll", "", "gal");
-    methods.fighters = api.Class("Core.dll", "", "exu");
-    methods.rendered = api.Class("Core.dll", "", "gaf");
-    methods.registry = api.Class("Core.dll", "", "edh");
-    methods.creature = api.Class("Core.dll", "", "eze");
+    methods.fight = api.Class("Core.dll", "", "fxe");
+    methods.context = api.Class("Core.dll", "", "fyd");
+    methods.fighters = api.Class("Core.dll", "", "evy");
+    methods.rendered = api.Class("Core.dll", "", "fxy");
+    methods.registry = api.Class("Core.dll", "", "ebo");
+    methods.creature = api.Class("Core.dll", "", "exi");
     methods.info = api.Class("Core.dll", "Core.Services.Entities.EntityInformationServices", "EntityInfo");
     methods.entity = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
-    methods.list = Verified(methods.fighters, "bbcp", 0, 0x19D05F0);
-    methods.findInfo = Verified(methods.fighters, "bbcq", 2, 0x19D0680);
-    methods.id = Verified(methods.info, "bazl", 0, 0x19CB650);
-    methods.flag = Verified(methods.info, "bazw", 1, 0x19CBB00);
-    methods.findRendered = Verified(methods.registry, "vxf", 1, 0x27A66E0);
-    methods.refresh = Verified(methods.entity, "rry", 0, 0x2655F50);
+    methods.list = Verified(methods.fighters, "vgc", 0, 0x19C2550);
+    methods.findInfo = Verified(methods.fighters, "vgd", 2, 0x19C25E0);
+    methods.id = Verified(methods.info, "vcy", 0, 0x19B2DA0);
+    methods.flag = Verified(methods.info, "vdj", 1, 0x19B3250);
+    methods.findRendered = Verified(methods.registry, "qdr", 1, 0x27E6980);
+    methods.refresh = Verified(methods.entity, "mbe", 0, 0x26A7540);
     methods.installed = true;
 }
 

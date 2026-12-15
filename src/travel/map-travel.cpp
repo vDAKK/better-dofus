@@ -93,9 +93,9 @@ bool Available() {
 // Its row is clicked through context-display's dispatch.
 bool AddingPositions() { return module && module->settings.mapAddPosition && ContextMenuCallbacksAvailable() && Available(); }
 bool OwnerCurrent(Obj owner) {
-    if (!owner || !Available() || api.Field(owner,"dwcv")!=module->FindService("fpk") ||
-        api.Field(owner,"dwcs")!=module->FindService("fmh")) return false;
-    Ref root(api.Field(owner,"dwcn"));
+    if (!owner || !Available() || api.Field(owner,"cbxh")!=module->FindService("fni") ||
+        api.Field(owner,"cbxe")!=module->FindService("fke")) return false;
+    Ref root(api.Field(owner,"cbwz"));
     return root.get() && api.Call(root.get(),"get_panel");
 }
 int World(Obj owner) {
@@ -130,7 +130,7 @@ int Index(const Menu& menu,Obj row) { return IndexIn(menu.menu.get(),row); }
 // The menu still belongs to the map view, world and session it was built for.
 bool Current(const Menu& menu) {
     return Available() && module->cached.get()==menu.cached.get() && module->compositor.get()==menu.compositor.get() &&
-        module->FindService("fpk")==menu.character.get() && OwnerCurrent(menu.owner.get()) &&
+        module->FindService("fni")==menu.character.get() && OwnerCurrent(menu.owner.get()) &&
         api.Invoke(currentWorld,menu.owner.get())==menu.world.get();
 }
 // Appends the owned row (null managed action: only HandleMapTravelCallback acts
@@ -278,7 +278,7 @@ void ApplySetting(Menu& owner,const SettingRow& row,Obj view) {
     if (!(next==module->settings)) module->Change(next); // The choice already saved: nothing to save again.
     if (owned && owned.get()==menu) SyncSettings(*owned);
 }
-// fkb.bfkp: the first fragment of a map's right-click menu (the game's
+// fhy.zms: the first fragment of a map's right-click menu (the game's
 // direct-zaap entry of the cell). Always the game's own first; the mod only
 // adds its row after it.
 void MenuHook(Obj owner,Obj menu,Point coordinates,Point mouse,Method method) {
@@ -293,7 +293,7 @@ void MenuHook(Obj owner,Obj menu,Point coordinates,Point mouse,Method method) {
         const bool cell=Target(coordinates,World(owner),target);
         if (!cell && kind==MapKind::None) return;
         auto next=std::make_unique<Menu>();
-        next->menu.reset(menu); next->owner.reset(owner); next->character.reset(module->FindService("fpk"));
+        next->menu.reset(menu); next->owner.reset(owner); next->character.reset(module->FindService("fni"));
         next->cached.reset(module->cached.get()); next->compositor.reset(module->compositor.get());
         next->world.reset(api.Invoke(currentWorld,owner));
         next->cell=target; next->created=GetTickCount64();
@@ -308,10 +308,10 @@ void MenuHook(Obj owner,Obj menu,Point coordinates,Point mouse,Method method) {
     }
 }
 // The right-click menu builders: CartographyBannerView.bedm (mini-map) and
-// fkb.beul (big map: CartographyMapView keeps it). Each starts with fkb.bfkp
+// fhy.ywj (big map: CartographyMapView keeps it). Each starts with fhy.zms
 // (MenuHook), then adds the game's other entries; the mini-map's ends with the
-// filters sub-menu (fkb.bfkl), which the big map's leaves out. Their menu is
-// complete when they return, before fkb.bfko shows it: the settings rows of
+// filters sub-menu (fhy.zmo), which the big map's leaves out. Their menu is
+// complete when they return, before fhy.zmr shows it: the settings rows of
 // the menu MenuHook started for this owner go last.
 Obj FinishMenu(Obj owner,Obj menu) {
     if (!owned || !owned->settingsPending || !menu || owned->menu.get()!=menu || owned->owner.get()!=owner) return menu;
@@ -325,7 +325,7 @@ Obj FinishMenu(Obj owner,Obj menu) {
 Obj MiniMapMenuHook(Obj owner,Point mouse,Method method) { return FinishMenu(owner,originalMiniMapMenu(owner,mouse,method)); }
 Obj BigMapMenuHook(Obj owner,Point mouse,Method method) { return FinishMenu(owner,originalBigMapMenu(owner,mouse,method)); }
 // « Ajouter aux positions »: the clicked cell into the notebook, with the game's
-// own map for its coordinates (the last one eue.zym gives, the one its autopilot
+// own map for its coordinates (the last one esj.ubq gives, the one its autopilot
 // travels to), told in the local chat.
 void AddPosition(const Menu& menu) {
     auto cell=menu.cell; int64_t map=0;
@@ -399,10 +399,10 @@ void InstallMapTravel() {
     const auto verify=[](const char* type,const char* name,int argc,uintptr_t rva) {
         return api.FindVerified(api.Class("Core.dll","",type),name,argc,rva);
     };
-    currentWorld=verify("fkb","bfhq",0,0x6654F0);
-    resolve=verify("eue","zym",3,0x192C4D0);
-    append=api.FindVerified(api.Class("Core.dll","Core.UILogic.Components.ContextMenu","DofusContextualMenu"),"AppendDefaultItem",13,0x173EBC0);
-    AddHook(verify("fkb","bfkp",3,0x1C6C760),0x1C6C760,reinterpret_cast<void*>(&MenuHook),reinterpret_cast<void**>(&originalMenu));
+    currentWorld=verify("fhy","zjt",0,0x6654F0);
+    resolve=verify("esj","ubq",3,0x1932100);
+    append=api.FindVerified(api.Class("Core.dll","Core.UILogic.Components.ContextMenu","DofusContextualMenu"),"AppendDefaultItem",13,0x17461A0);
+    AddHook(verify("fhy","zms",3,0x1C98A20),0x1C98A20,reinterpret_cast<void*>(&MenuHook),reinterpret_cast<void**>(&originalMenu));
     installed=true;
     // « Réglages des cartes au clic droit »: both maps' menu builders, the two
     // views (exact classes, as map-info checks them) and the native rows that
@@ -410,7 +410,7 @@ void InstallMapTravel() {
     // Optional: without it, the menus keep their other rows.
     try {
         if (!ContextMenuCallbacksAvailable()) throw std::runtime_error("Context menu callbacks unavailable");
-        const auto view=api.Class("Core.dll","","fkb");
+        const auto view=api.Class("Core.dll","","fhy");
         miniMapView=api.Class("Core.dll",ViewSpace,"CartographyBannerView");
         bigMapView=api.Class("Core.dll",ViewSpace,"CartographyMapView");
         if (!api.class_is_assignable_from(view,miniMapView) || !api.class_is_assignable_from(view,bigMapView))
@@ -420,17 +420,17 @@ void InstallMapTravel() {
         itemViewClass=api.NestedClass(item,"ContextMenuItemView");
         callbackClass=api.NestedClass(item,"ClickCallbackHandler");
         const auto root=api.NestedClass(menuClass,"DofusContextualMenuRoot");
-        api.FindVerified(menuClass,".ctor",0,0x1740C20);
-        appendSeparator=api.FindVerified(menuClass,"AppendSeparator",0,0x173F600);
-        appendCheckbox=api.FindVerified(menuClass,"AppendCheckboxItem",9,0x173E330);
-        appendRadio=api.FindVerified(menuClass,"AppendRadioButtonItem",12,0x173F1F0);
-        appendSubMenu=api.FindVerified(menuClass,"AppendSubMenu",6,0x173FC30);
-        setItemOn=api.FindVerified(item,"set_isOn",1,0x11F57A0);
-        setViewOn=api.FindVerified(itemViewClass,"set_isOn",1,0x172CE10);
-        childViews=api.FindVerified(root,"GetChildItemsInMenu",0,0x1739830);
-        AddHook(api.FindVerified(miniMapView,"beul",1,0x1C08C80),0x1C08C80,
+        api.FindVerified(menuClass,".ctor",0,0x1748200);
+        appendSeparator=api.FindVerified(menuClass,"AppendSeparator",0,0x1746BE0);
+        appendCheckbox=api.FindVerified(menuClass,"AppendCheckboxItem",9,0x1745910);
+        appendRadio=api.FindVerified(menuClass,"AppendRadioButtonItem",12,0x17467D0);
+        appendSubMenu=api.FindVerified(menuClass,"AppendSubMenu",6,0x1747210);
+        setItemOn=api.FindVerified(item,"set_isOn",1,0x11FC6A0);
+        setViewOn=api.FindVerified(itemViewClass,"set_isOn",1,0x17343F0);
+        childViews=api.FindVerified(root,"GetChildItemsInMenu",0,0x1740E10);
+        AddHook(api.FindVerified(miniMapView,"ywj",1,0x1C0C760),0x1C0C760,
             reinterpret_cast<void*>(&MiniMapMenuHook),reinterpret_cast<void**>(&originalMiniMapMenu));
-        AddHook(verify("fkb","beul",1,0x1C619E0),0x1C619E0,reinterpret_cast<void*>(&BigMapMenuHook),reinterpret_cast<void**>(&originalBigMapMenu));
+        AddHook(verify("fhy","ywj",1,0x1C8DFB0),0x1C8DFB0,reinterpret_cast<void*>(&BigMapMenuHook),reinterpret_cast<void**>(&originalBigMapMenu));
         settingsInstalled=true;
     } catch (const std::exception& e) { Log(std::string("MAP_MENU_SETTINGS_UNAVAILABLE ")+e.what()); }
 }

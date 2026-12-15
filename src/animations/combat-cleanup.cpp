@@ -11,7 +11,7 @@ namespace {
 // Keep every constructor argument, including the trailing MethodInfo.
 using AnimationCtorFn = void(*)(Obj, Obj, Obj, bool, bool, int, int, Obj, bool, Obj, bool, Method);
 AnimationCtorFn originalAnimationCtor;
-constexpr uintptr_t DeathAnimationCtorReturn = 0x2701A69;
+constexpr uintptr_t DeathAnimationCtorReturn = 0x2743879;
 constexpr size_t MaxRetainedAnimations = 512;
 struct RecordedAnimation {
     Ref step;
@@ -36,8 +36,8 @@ void AnimationCtorAt(Obj step, Obj entity, Obj name, bool idleAfter, bool wait,
     if (!step || !module || module->stopped.load() || module->stopRequested.load()) return;
     try {
         // This single call site constructs dwp's first sequence step after
-        // subscribing dyj.uwb to Animated+288. Skipping that step would bypass
-        // its rendered-entity disposal; grw.bmsq does not emit Animated+288.
+        // subscribing dwr.pdt to Animated+288. Skipping that step would bypass
+        // its rendered-entity disposal; gpe.bgqh does not emit Animated+288.
         // Capture every constructor in every mode. A step constructed before
         // hook installation has unknown provenance and must also stay native.
         const bool death = caller == gameBase + DeathAnimationCtorReturn;
@@ -83,10 +83,10 @@ void PumpCombatCleanup(bool inCombat) {
 }
 
 void InstallCombatCleanup() {
-    api.NativeAt(0x2701A64); // Exact dyj.utl constructor call, not a shared ctor alias.
-    auto animationClass = api.Class("Core.dll", "", "gsu");
-    api.Native(api.Find(animationClass, ".ctor", 10), 0x21233D0);
-    AddNativeHook(0x21233D0, reinterpret_cast<void*>(AnimationCtorHook),
+    api.NativeAt(0x2743874); // Exact dwr.pbg constructor call, not a shared ctor alias.
+    auto animationClass = api.Class("Core.dll", "", "gqc");
+    api.Native(api.Find(animationClass, ".ctor", 10), 0x2122C70);
+    AddNativeHook(0x2122C70, reinterpret_cast<void*>(AnimationCtorHook),
                   reinterpret_cast<void**>(&originalAnimationCtor));
     installed = true;
 }

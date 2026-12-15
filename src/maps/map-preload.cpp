@@ -299,13 +299,13 @@ void ScanSprites(bool urgent) {
 }
 bool ObserveAutopilot(ULONGLONG now, std::unordered_set<int64_t>& pinned) {
     if (!routeClass || !routeActive) return false;
-    Ref route(module->FindService("flx"));
+    Ref route(module->FindService("fju"));
     if (!Exact(route.get(), routeClass)) return false;
     if (!api.Value<bool>(api.Invoke(routeActive, route.get()))) return false;
-    Ref list(api.Field(route.get(), "dufv"));
+    Ref list(api.Field(route.get(), "caae"));
     if (!list.get()) return false;
     const int count = Count(list.get(), 512);
-    const int index = api.Value<int>(api.Field(route.get(), "dufw"));
+    const int index = api.Value<int>(api.Field(route.get(), "caaf"));
     if (index < 0 || index >= count) return false;
     int queued = 0;
     for (int i = index; i < count && queued < AutopilotLookahead; ++i) {
@@ -325,7 +325,7 @@ bool ObserveAutopilot(ULONGLONG now, std::unordered_set<int64_t>& pinned) {
 }
 void ObserveCurrentAndNeighbors(ULONGLONG now, bool autopilotRunning, std::unordered_set<int64_t>& pinned) {
     if (!mapServiceClass || !mapReady || !mapData) return;
-    Ref scene(module->FindService("frq"));
+    Ref scene(module->FindService("fpo"));
     if (!Exact(scene.get(), mapServiceClass)) return;
     if (!api.Value<bool>(api.Invoke(mapReady, scene.get()))) return;
     Ref current(api.Invoke(mapData, scene.get()));
@@ -513,13 +513,13 @@ void TickAt(ULONGLONG now) {
         return;
     }
     if (faulted) { ReleaseAssets(); return; }
-    Ref input(module->FindService("fqa"));
+    Ref input(module->FindService("fnx"));
     if (!Exact(input.get(), inputClass)) { ReleaseAssets(); observed = -1; return; }
     if (!RefreshPack()) return;
 
     std::unordered_set<int64_t> pinned;
-    // Source 1: manual edge click / interactive map change intent (fek.durt).
-    const auto destination = api.Value<int64_t>(api.Field(input.get(), "durt"));
+    // Source 1: manual edge click / interactive map change intent (fch.cama).
+    const auto destination = api.Value<int64_t>(api.Field(input.get(), "cama"));
     if (destination != observed) {
         observed = destination;
         if (destination > 0 && destination <= INT_MAX) {
@@ -539,7 +539,7 @@ void TickAt(ULONGLONG now) {
         EnqueueMap(hint, true, true, "zaap", now);
     }
 
-    // Source 3: Active autopilot path (next 3 upcoming maps in fdc.dufv).
+    // Source 3: Active autopilot path (next 3 upcoming maps in faz.caae).
     bool autopilotRunning = false;
     try { autopilotRunning = ObserveAutopilot(now, pinned); }
     catch (const std::exception&) {}
@@ -554,27 +554,27 @@ void TickAt(ULONGLONG now) {
 }
 void InstallMapPreload() {
     addressesClass = api.Class("Unity.Addressables.dll", "UnityEngine.AddressableAssets", "Addressables");
-    inputClass = api.Class("Core.dll", "", "fek");
+    inputClass = api.Class("Core.dll", "", "fch");
     mapClass = api.Class("AleCore.dll", "AleCore.Data.UnityClient", "ClientMapData");
     spriteClass = api.Class("UnityEngine.CoreModule.dll", "UnityEngine", "Sprite");
     handleClass = api.Class("Unity.ResourceManager.dll", "UnityEngine.ResourceManagement.AsyncOperations", "AsyncOperationHandle");
-    mapServiceClass = api.Class("Core.dll", "", "erf");
-    routeClass = api.Class("Core.dll", "", "fdc");
+    mapServiceClass = api.Class("Core.dll", "", "epi");
+    routeClass = api.Class("Core.dll", "", "faz");
     edgeClass = api.Class("Core.dll", "Core.PathFinding.WorldPathfinding", "Edge");
     vertexClass = api.Class("Core.dll", "Core.PathFinding.WorldPathfinding", "Vertex");
     auto implementation = api.Class("Unity.Addressables.dll", "UnityEngine.AddressableAssets", "AddressablesImpl");
     auto resourceManager = api.Class("Unity.ResourceManager.dll", "UnityEngine.ResourceManagement", "ResourceManager");
-    locate = api.FindVerified(implementation, "GetResourceLocations", 3, 0x4877F70);
-    provide = api.FindVerified(resourceManager, "ProvideResource", 3, 0x4D7B160);
-    release = api.FindVerified(resourceManager, "Release", 1, 0x4D7C120);
-    getManager = api.FindVerified(addressesClass, "get_ResourceManager", 0, 0x4882920);
-    isValid = api.FindVerified(handleClass, "IsValid", 0, 0x4D6BDC0);
-    isDone = api.FindVerified(handleClass, "get_IsDone", 0, 0x4D6C470);
-    status = api.FindVerified(handleClass, "get_Status", 0, 0x4D6C710);
-    result = api.FindVerified(handleClass, "get_Result", 0, 0x4D6BFC0);
-    mapReady = api.FindVerified(mapServiceClass, "xzx", 0, 0x18CE1A0);
-    mapData = api.FindVerified(mapServiceClass, "xzr", 0, 0x11F5730);
-    routeActive = api.FindVerified(routeClass, "bcto", 0, 0x7C2AD0);
+    locate = api.FindVerified(implementation, "GetResourceLocations", 3, 0x489B370);
+    provide = api.FindVerified(resourceManager, "ProvideResource", 3, 0x4D9E540);
+    release = api.FindVerified(resourceManager, "Release", 1, 0x4D9F500);
+    getManager = api.FindVerified(addressesClass, "get_ResourceManager", 0, 0x48A5D20);
+    isValid = api.FindVerified(handleClass, "IsValid", 0, 0x4D8F1A0);
+    isDone = api.FindVerified(handleClass, "get_IsDone", 0, 0x4D8F850);
+    status = api.FindVerified(handleClass, "get_Status", 0, 0x4D8FAF0);
+    result = api.FindVerified(handleClass, "get_Result", 0, 0x4D8F3A0);
+    mapReady = api.FindVerified(mapServiceClass, "sdp", 0, 0x18CA300);
+    mapData = api.FindVerified(mapServiceClass, "sdj", 0, 0x11FC630);
+    routeActive = api.FindVerified(routeClass, "wwm", 0, 0x7C9F70);
     installed = true;
 }
 void TickMapPreload() {

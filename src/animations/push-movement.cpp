@@ -146,11 +146,11 @@ void StartHook(Obj behavior, Obj entity, float speed, Obj route, Obj callback,
 
 void InstallInstantPushMovement() {
     if (!FightEntityCheckAvailable()) throw std::runtime_error("Fight entity check unavailable");
-    pushClass = api.Class("Core.dll", "", "yg");
-    routeClass = api.Class("Core.dll", "", "epw");
+    pushClass = api.Class("Core.dll", "", "ya");
+    routeClass = api.Class("Core.dll", "", "enz");
     auto entityClass = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
-    api.Native(api.Find(pushClass, "rtk", 8), 0x2680500);
-    finishCell = reinterpret_cast<PositionFn>(api.Native(api.Find(entityClass, "rpp", 3), 0x2651DD0));
-    nextCell = reinterpret_cast<NextFn>(api.Native(api.Find(pushClass, "ruu", 1), 0x2680AE0));
-    AddNativeHook(0x2680500, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
+    api.Native(api.Find(pushClass, "mct", 8), 0x26BD030);
+    finishCell = reinterpret_cast<PositionFn>(api.Native(api.Find(entityClass, "lyl", 3), 0x26A3680));
+    nextCell = reinterpret_cast<NextFn>(api.Native(api.Find(pushClass, "meb", 1), 0x26BD610));
+    AddNativeHook(0x26BD030, reinterpret_cast<void*>(StartHook), reinterpret_cast<void**>(&originalStart));
 }

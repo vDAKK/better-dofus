@@ -13,7 +13,7 @@ static OptionGetterFn originalOptionGetter;
 using AnimationStepFn = void(*)(Obj, Method);
 static AnimationStepFn originalAnimationStart, completeAnimationStep;
 static Klass animatedEntityClass, fightStateClass, renderedEntitiesClass, entityRegistryClass, fighterRegistryClass;
-// The fighter registry's lookup (exu.bbcq) and EntityInfo's flags test (bajs):
+// The fighter registry's lookup (evy.vgd) and EntityInfo's flags test (bajs):
 // this file's own verified copies, so that the fight entity check does not
 // depend on the appearance conversion (Features::Install) having installed.
 static Method renderedEntityGet, fighterTryGet, flagsTest;
@@ -109,7 +109,7 @@ static void AnimationStartHook(Obj step, Method method) {
         // nonblocking exit sets this marker before completion (2075C45); keep
         // that callback from completing the already skipped step again later.
         *reinterpret_cast<bool*>(static_cast<char*>(step) + 0x71) = true;
-        // gsu.bmvh already uses this exact completion before playing an
+        // gqc.bgsv already uses this exact completion before playing an
         // invisible fighter's animation (20758C8 -> 2075C49). It runs the
         // native cleanup slot, cancels the watchdog, and advances the sequence.
         // Do not start, seek, freeze, or replace its duration with a blank wait.
@@ -123,7 +123,7 @@ static void AnimationStartHook(Obj step, Method method) {
 }
 
 // « Sans effets des sorts » answers the FightSequence.biwv read, « Lancers de
-// sorts raccourcis » the eal.vgj and ebe.vjb reads (OverrideSpellEffectsRead).
+// sorts raccourcis » the dys.pnv and dzl.pqk reads (OverrideSpellEffectsRead).
 static void OptionGetterAt(Obj option, void* result, Method method, uintptr_t caller) {
     originalOptionGetter(option, result, method);
     if (!result || !CombatVisualsActive() || !OverrideSpellEffectsRead(module->settings, caller - gameBase))
@@ -145,23 +145,23 @@ static void OptionGetterHook(Obj option, void* result, Method method) {
 
 void InstallFightEntityCheck() {
     animatedEntityClass = api.Class("Core.dll", "Core.Rendering.Entity.CoreAnimatedEntity", "AnimatedEntity");
-    fightStateClass = api.Class("Core.dll", "", "gal");
-    renderedEntitiesClass = api.Class("Core.dll", "", "gaf");
-    entityRegistryClass = api.Class("Core.dll", "", "edh");
-    fighterRegistryClass = api.Class("Core.dll", "", "exu");
-    renderedEntityGet = api.Find(entityRegistryClass, "vxf", 1);
-    api.Native(renderedEntityGet, 0x27A66E0);
-    fighterTryGet = api.Find(fighterRegistryClass, "bbcq", 2);
-    api.Native(fighterTryGet, 0x19D0680);
-    flagsTest = api.Find(api.Class("Core.dll", "Core.Services.Entities.EntityInformationServices", "EntityInfo"), "bazw", 1);
-    api.Native(flagsTest, 0x19CBB00);
+    fightStateClass = api.Class("Core.dll", "", "fyd");
+    renderedEntitiesClass = api.Class("Core.dll", "", "fxy");
+    entityRegistryClass = api.Class("Core.dll", "", "ebo");
+    fighterRegistryClass = api.Class("Core.dll", "", "evy");
+    renderedEntityGet = api.Find(entityRegistryClass, "qdr", 1);
+    api.Native(renderedEntityGet, 0x27E6980);
+    fighterTryGet = api.Find(fighterRegistryClass, "vgd", 2);
+    api.Native(fighterTryGet, 0x19C25E0);
+    flagsTest = api.Find(api.Class("Core.dll", "Core.Services.Entities.EntityInformationServices", "EntityInfo"), "vdj", 1);
+    api.Native(flagsTest, 0x19B3250);
     fightEntityCheck = true;
 }
 
 void InstallSpellEffectsRead() {
     // Install the verified shared body directly: open generic metadata need not
     // have an inflated method pointer before the account options are discovered.
-    AddNativeHook(0x349F1D0, reinterpret_cast<void*>(OptionGetterHook),
+    AddNativeHook(0x34C1BB0, reinterpret_cast<void*>(OptionGetterHook),
                   reinterpret_cast<void**>(&originalOptionGetter));
 }
 
@@ -170,8 +170,8 @@ void InstallAnimationSkip() {
     // Without the recorded provenance every step is Unknown: a death could not
     // be told from an attack.
     if (!CombatCleanupAvailable()) throw std::runtime_error("Animation provenance unavailable");
-    completeAnimationStep = reinterpret_cast<AnimationStepFn>(api.NativeAt(0x20FDA80));
-    AddNativeHook(0x2125EC0, reinterpret_cast<void*>(AnimationStartHook),
+    completeAnimationStep = reinterpret_cast<AnimationStepFn>(api.NativeAt(0x20FD5D0));
+    AddNativeHook(0x2125160, reinterpret_cast<void*>(AnimationStartHook),
                   reinterpret_cast<void**>(&originalAnimationStart));
 }
 

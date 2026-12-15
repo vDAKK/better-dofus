@@ -5,19 +5,19 @@
 using namespace managed;
 
 void SizeMeasurements::Install() {
-    library = api.Class("Ankama.Dofus.Core.Characters.dll", "", "mnx");
-    resolveKey = api.Find(library, "dccr", 3);
-    api.Native(resolveKey, 0x75B440);
+    library = api.Class("Ankama.Dofus.Core.Characters.dll", "", "hcw");
+    resolveKey = api.Find(library, "bjco", 3);
+    api.Native(resolveKey, 0x74ACE0);
     idle.reset(api.string_new("AnimStatique"));
     installed = true;
 }
 std::optional<float> SizeMeasurements::Height(Obj look) {
     // Resolve the ORIGINAL look's idle asset, including breed mapping for bone 1.
     // Never call the library loader: only read definitions already in its cache.
-    Ref cache(api.StaticField(library, "fkdk"));
+    Ref cache(api.StaticField(library, "cjds"));
     if (!cache.get()) return std::nullopt;
-    if (Read<int>(look, 0x1C) == 1 && (!api.StaticField(library, "fkcz") ||
-        !api.StaticField(library, "fkcy"))) return std::nullopt;
+    if (Read<int>(look, 0x1C) == 1 && (!api.StaticField(library, "cjdh") ||
+        !api.StaticField(library, "cjdg"))) return std::nullopt;
     Obj rawKey = nullptr;
     if (!api.Value<bool>(api.Invoke(resolveKey, nullptr, {look, idle.get(), &rawKey})) || !rawKey) return std::nullopt;
     Ref key(rawKey);
@@ -65,7 +65,7 @@ std::optional<float> SizeMeasurements::Measure(Obj look, bool player, bool defer
     // The root bone 1 is the unmounted player body. A mount's root is excluded.
     bool referencePlayer = height && player && Read<int>(look, 0x1C) == 1 && playerHeight == 0;
     if (referencePlayer) {
-        Ref children(api.Field(look, "fknu"));
+        Ref children(api.Field(look, "cpdp"));
         int riderSlot = 2;
         Obj rawRiders = nullptr;
         if (children.get() && api.Value<bool>(api.Call(children.get(), "TryGetValue", {&riderSlot, &rawRiders})) && rawRiders) {
