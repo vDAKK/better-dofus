@@ -51,6 +51,7 @@
 #include "souls/capture-detect.hpp"
 #include "maps/map-info.hpp"
 #include "ui/perf-overlay.hpp"
+#include "ui/frame-spikes.hpp"
 #include "ui/ui-timing.hpp"
 #include "core/world-exit.hpp"
 #include "core/relogin-guard.hpp"
@@ -246,6 +247,7 @@ bool Module::KeepSharedMetamobSync(Settings& next) const {
 }
 void Module::SaveSettings(bool withMetamobSync) {
     settings.Save(settingsPath, withMetamobSync);
+    Log("SETTINGS_SAVED combat=" + std::to_string(settings.mode) + " roleplay=" + std::to_string(settings.roleplayMode));
     if (withMetamobSync) sharedMetamobSync = settings.metamobSync;
 }
 // Another client's tick or untick reaches this one within 2 s: capture
@@ -304,8 +306,11 @@ void Module::Pump(Obj source) {
         int& mode = context ? settings.mode : settings.roleplayMode;
         const int preferred = context ? settings.preferredMode : settings.preferredRoleplayMode;
         if (nativeMode != (mode != 0)) {
+            const int before = mode;
             mode = ModeAfterNativeToggle(mode, preferred, nativeMode);
             changed = true;
+            Log(std::string("DISPLAY_MODE_FOLLOWED context=") + (context ? "combat" : "roleplay") + " gameOption=" + (nativeMode ? "1" : "0") +
+                " mode=" + std::to_string(before) + ">" + std::to_string(mode) + " inCombat=" + (combat ? "1" : "0"));
         }
     }
     if (transition || changed) {
@@ -452,11 +457,17 @@ void Module::Stop() {
     try { WriteStartupStatus(folder, GetCurrentProcessId(), "STOPPED"); }
     catch (const std::exception& e) { Log(std::string("STATUS_ERROR ") + e.what()); }
 }
+// The glow, with the managed memory it takes (FRAME_SPIKES glowMb).
+static void MeasuredGlowTick() {
+    const auto heap = FrameSpikesHeap();
+    TickMonsterGlow();
+    FrameSpikesGlow(heap);
+}
 static void RepaintPanelsHook(bool onlyOffscreen, Method method) {
     if (RunGlowFrame(onlyOffscreen, inGlowFrame) && module && module->ready.load() && !module->stopped) {
         inGlowFrame = true;
         lastGlowFrame = GetTickCount64();
-        try { TickMonsterGlow(); }
+        try { MeasuredGlowTick(); }
         catch (...) { if (!glowFrameError) Log("GLOW_FRAME_ERROR"); glowFrameError = true; }
         inGlowFrame = false;
     }
@@ -523,8 +534,8 @@ static void UpdateHook(Obj self, Method method) {
     } else if (self != module->compositor.get()) return;
     if (module->servicesReady) UiTimingFrame();
     if (module->servicesReady) TickMapPreload();
-    if (module->servicesReady) { MapInfoFrame(now); PerfOverlayFrame(now); VerticalGaugesFrame(now); }
-    if (module->servicesReady && now < nextPump) { if (CompositorGlowTick(now)) TickMonsterGlow(); resourceMap::PumpRender(now); return; }
+    if (module->servicesReady) { MapInfoFrame(now); PerfOverlayFrame(now); FrameSpikesFrame(now); VerticalGaugesFrame(now); }
+    if (module->servicesReady && now < nextPump) { if (CompositorGlowTick(now)) MeasuredGlowTick(); resourceMap::PumpRender(now); return; }
     nextPump = now + 200;
     // Three failed pumps in a row stop the module; one that succeeds starts the count again.
     try { module->Pump(self); module->pumpErrors = 0; }
@@ -532,7 +543,7 @@ static void UpdateHook(Obj self, Method method) {
         Log(std::string("PUMP_ERROR ") + error.what());
         if (++module->pumpErrors >= 3) module->Stop();
     }
-    if (CompositorGlowTick(now)) TickMonsterGlow();
+    if (CompositorGlowTick(now)) MeasuredGlowTick();
 }
 static DWORD WINAPI Worker(void*) {
     logPath = ModulePath(selfModule).parent_path() / L"module.log";
@@ -637,6 +648,7 @@ static DWORD WINAPI Worker(void*) {
         InstallFeature("chat-links", [] { InstallChatTpLinks(GameTravelAvailable() ? StartGameTravel : nullptr); });
         InstallFeature("map-info", [] { InstallMapInfo(); });
         InstallFeature("perf-overlay", [] { InstallPerfOverlay(); });
+        InstallFeature("frame-spikes", [] { InstallFrameSpikes(); });
         InstallFeature("stats", [] { InstallStats(); });
         InstallFeature("stats-travel", [] { InstallStatsTravel(); });
         InstallFeature("stats-economy", [] { InstallStatsEconomy(); });

@@ -10,9 +10,27 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.8.4.9 — VERSION 2.22.0
+BETTER DOFUS — Dofus Unity 3.8.4.9 — VERSION 2.23.0
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.23.0 : MOINS D’À-COUPS AVEC LA SURBRILLANCE
+- Reprise de deux nouveautés de Dofus Enhanced d’Altansar (1.24.1 et 1.25.2).
+- La surbrillance (contours lumineux) remplissait la mémoire du jeu en continu,
+  et le jeu se figeait environ un dixième de seconde chaque fois qu’il la
+  nettoyait. Au niveau « Tout le temps », l’interface du jeu n’est plus
+  parcourue du tout ; aux deux autres niveaux, elle l’est moins souvent quand
+  rien n’y bouge.
+- La surbrillance ne s’éteint plus pour toute la session quand un élément de la
+  carte n’a pas encore sa texture : il est ignoré sur cette image.
+- D’où viennent les à-coups : tant que « Afficher les FPS et la mémoire » est
+  cochée, module.log note chaque image nettement plus longue que les autres (au
+  moins 40 ms et 2,5 fois la durée habituelle) avec sa cause probable, ligne
+  FRAME_SPIKE cause=… : collector (ramasse-miettes du jeu), map (changement de
+  carte), loading (lecture sur le disque), waiting (le jeu attendait) ou game
+  (le jeu calculait). Un bilan est écrit toutes les cinq minutes (ligne
+  FRAME_SPIKES). Mesure seulement ; case décochée, rien n’est mesuré.
+- Aucun réglage modifié.
 
 VERSION 2.22.0 : DOFUS 3.8.4.9
 - Le mod suit la mise à jour de Dofus du 15 décembre 2026 (3.8.4.9). Il reste lié

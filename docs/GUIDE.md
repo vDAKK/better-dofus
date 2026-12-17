@@ -1,6 +1,6 @@
 # Guide détaillé (français)
 
-Mod expérimental pour **Dofus Unity 3.8.4.9**, version **2.22.0**.
+Mod expérimental pour **Dofus Unity 3.8.4.9**, version **2.23.0**.
 
 Miniatures au choix, animations à la carte, surbrillance, curseurs dans le style
 de Dofus, jauges à la verticale, aide à la capture d’âmes, trajets en un clic
@@ -919,6 +919,14 @@ cases sont décochées par défaut :
   privée. La troisième donne le tas géré, la mémoire des objets du jeu gérée par
   son ramasse-miettes (utilisée / réservée), et la part du processeur utilisée
   par le jeu sur l’ensemble des cœurs (100 % : tous les cœurs occupés).
+  Tant que cette case est cochée, le mod note aussi dans module.log chaque image
+  nettement plus longue que les autres (au moins 40 ms et 2,5 fois la durée
+  habituelle) avec sa cause probable, ligne `FRAME_SPIKE cause=…` : `collector`
+  (le ramasse-miettes du jeu a tourné), `map` (changement de carte), `loading`
+  (le jeu lisait sur le disque), `waiting` (le jeu attendait le disque, le pilote
+  graphique ou un cœur pris par un autre programme) ou `game` (le jeu calculait
+  pendant toute l’image). Un bilan par cause est écrit toutes les cinq minutes
+  (ligne `FRAME_SPIKES`). C’est une mesure : rien n’est modifié dans le jeu.
 - **Charge du GPU** : la part de la carte graphique due au jeu, celle de son
   moteur le plus chargé, comme la colonne GPU du Gestionnaire des tâches.
 - **Activité du disque** : le temps d’activité et le débit du disque où le jeu
