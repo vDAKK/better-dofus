@@ -126,6 +126,14 @@ inline std::optional<size_t> Latest(const std::vector<Candidate>& candidates,
             (!selected || candidates[i].manifest.revision > candidates[*selected].manifest.revision)) selected = i;
     return selected;
 }
+// The startup entry of an installation names the watcher of one release, which
+// chooses what is loaded and when. The first release whose watcher checks the
+// updates while the game starts, loads early (core/early-start.hpp) and looks
+// for the game's window takes over the entry of an older one, once.
+constexpr int QuickWatcherRevision = 2024000;
+inline bool AdoptsWatcher(int registeredRevision, int ownRevision) {
+    return registeredRevision >= 1 && registeredRevision < QuickWatcherRevision && ownRevision >= QuickWatcherRevision;
+}
 struct Preferences {
     int revision = 0;
     int64_t modified = 0;

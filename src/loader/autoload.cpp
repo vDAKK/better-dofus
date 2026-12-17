@@ -232,6 +232,20 @@ void ConfigureAutoLoad(bool enabled, const std::filesystem::path& folder, const 
         throw;
     }
 }
+bool AdoptAutoLoad(const std::filesystem::path& folder, const std::filesystem::path& clientExe) {
+    ConfigurationLock lock;
+    const auto current = ReadRegistration();
+    std::filesystem::path loader, client;
+    if (!current || !ParseOwnedCommand(*current, loader, &client) || !SameInstallation(loader.parent_path(), folder) ||
+        !Equal(NormalPath(client), NormalPath(clientExe))) return false;
+    const auto registered = LocalRelease::FolderRevision(loader.parent_path().filename().wstring());
+    const auto own = LocalRelease::FolderRevision(std::filesystem::path(NormalPath(folder)).filename().wstring());
+    if (!registered || !own || !LocalRelease::AdoptsWatcher(*registered, *own) || !VerifiedRelease(folder)) return false;
+    const auto command = AutoLoadCommand(folder, clientExe);
+    if (command.size() >= 260) return false;
+    WriteRegistration(command);
+    return true;
+}
 void DisableAutoLoadFromFolder(const std::filesystem::path& folder) {
     ConfigurationLock lock;
     RemoveLegacyRegistration();

@@ -2,6 +2,7 @@
 #include "loader/autoload.hpp"
 #include "loader/autoload-policy.hpp"
 #include "core/version.hpp"
+#include "core/early-start.hpp"
 #include "loader/update-launch.hpp"
 #include <tlhelp32.h>
 #include <iostream>
@@ -174,6 +175,26 @@ static void LogEvent(std::ostream& log, const char* event, DWORD pid = 0) {
     if (pid) log << " pid=" << pid;
     log << '\n'; log.flush();
 }
+// The processes behind the windows of Unity games; the caller checks the program.
+static std::vector<uint32_t> UnityWindows() {
+    std::vector<uint32_t> result;
+    HWND window = nullptr;
+    while (result.size() < 256 && (window = FindWindowExW(nullptr, window, L"UnityWndClass", nullptr)) != nullptr) {
+        DWORD pid = 0;
+        if (GetWindowThreadProcessId(window, &pid) && pid) result.push_back(pid);
+    }
+    return result;
+}
+static std::vector<uint32_t> ListedClients() {
+    Handle snapshot(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0));
+    if (!snapshot) throw std::runtime_error("Cannot list processes");
+    std::vector<uint32_t> result;
+    PROCESSENTRY32W entry{}; entry.dwSize = sizeof(entry);
+    if (Process32FirstW(snapshot.value, &entry)) do {
+        if (_wcsicmp(entry.szExeFile, L"Dofus.exe") == 0) result.push_back(entry.th32ProcessID);
+    } while (Process32NextW(snapshot.value, &entry));
+    return result;
+}
 static int Watch(const std::filesystem::path& folder, const std::filesystem::path& clientExe) {
     std::ofstream log(folder / L"autoload.log", std::ios::app);
     if (!log) throw std::runtime_error("Cannot open autoload.log");
@@ -188,15 +209,15 @@ static int Watch(const std::filesystem::path& folder, const std::filesystem::pat
         FILETIME started{}; GetSystemTimeAsFileTime(&started);
         AutoLoadPolicy policy(FileTimeValue(started));
         IncompatibleGameNotice incompatibleNotice;
-        LogEvent(log, "WATCH_STARTED pre-existing clients ignored; 25s grace; one attempt per new process");
+        LogEvent(log, "WATCH_STARTED pre-existing clients ignored; 5s grace (25s for a release older than 2.24.0); one attempt per new process");
         const auto enabled = [&] { return AutoLoadEnabled(folder, clientExe); };
+        // Per new process: the updates are checked while the game starts, and the
+        // release then found decides how early it may be loaded.
+        std::map<std::pair<DWORD, uint64_t>, uint64_t> graces;
+        ClientSight sight;
         while (enabled()) {
-            Handle snapshot(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0));
-            if (!snapshot) throw std::runtime_error("Cannot list processes");
-            PROCESSENTRY32W entry{}; entry.dwSize = sizeof(entry);
-            if (Process32FirstW(snapshot.value, &entry)) do {
-                if (_wcsicmp(entry.szExeFile, L"Dofus.exe") != 0) continue;
-                const auto pid = entry.th32ProcessID;
+            if (const auto now = GetTickCount64(); sight.ListDue(now)) sight.Listed(now, ListedClients());
+            for (const DWORD pid : sight.Clients(UnityWindows())) {
                 Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, pid));
                 if (!process) continue;
                 uint64_t creation = 0;
@@ -212,15 +233,24 @@ static int Watch(const std::filesystem::path& folder, const std::filesystem::pat
                 if (decision == AutoLoadPolicy::Decision::Disabled) break;
                 if (decision == AutoLoadPolicy::Decision::Expired) { LogEvent(log, "SKIPPED startup deadline", pid); continue; }
                 if (decision != AutoLoadPolicy::Decision::Wait) continue;
+                const std::pair identity(pid, creation);
+                if (!graces.count(identity)) {
+                    graces[identity] = AutoLoadPolicy::GraceMs;
+                    CheckGithubUpdates(folder, clientExe, log, enabled);
+                    try {
+                        if (LatestReleaseForClient(folder, clientExe).revision >= EarlyStart::SinceRevision)
+                            graces[identity] = AutoLoadPolicy::ShortGraceMs;
+                    } catch (const std::exception&) { /* Reported by the attempt below. */ }
+                    continue; // The check took time: look at the process again.
+                }
                 bool ready = false;
                 try {
                     ready = RemoteModule(pid, L"GameAssembly.dll") && RemoteModule(pid, L"UnityPlayer.dll") &&
                         WaitForInputIdle(process.value, 0) == 0;
                 } catch (...) { /* Module snapshots may fail transiently during startup. */ }
-                decision = policy.Observe(pid, creation, now, alive, ready, enabled());
+                decision = policy.Observe(pid, creation, now, alive, ready, enabled(), graces[identity]);
                 if (decision != AutoLoadPolicy::Decision::Attempt) continue;
                 try {
-                    CheckGithubUpdates(folder, clientExe, log, enabled);
                     if (!enabled() || WaitForSingleObject(process.value, 0) != WAIT_TIMEOUT) continue;
                     const auto selectedRelease = LatestReleaseForClient(folder, clientExe);
                     const auto pathText = selectedRelease.folder.u8string();
@@ -241,7 +271,7 @@ static int Watch(const std::filesystem::path& folder, const std::filesystem::pat
 #endif
                     }
                 }
-            } while (Process32NextW(snapshot.value, &entry));
+            }
             Sleep(1000);
         }
         LogEvent(log, "WATCH_STOPPED startup option disabled or another installation selected");

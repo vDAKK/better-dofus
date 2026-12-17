@@ -80,6 +80,10 @@ void PolicyTests() {
     Check(!LocalRelease::Parse(ManifestText(8, hashes, std::string(64, 'X'))), "Malformed fingerprint must fail");
     Check(LocalRelease::FolderRevision("BetterDofus-2.0.0") == 2000000 && LocalRelease::FolderRevision("BetterDofus-2.10.3") == 2010003, "Version folder");
     Check(*LocalRelease::FolderRevision("BetterDofus-2.9.9") < *LocalRelease::FolderRevision("BetterDofus-2.10.0"), "Versions compare numerically");
+    using LocalRelease::AdoptsWatcher;
+    Check(AdoptsWatcher(2023000, 2024000) && AdoptsWatcher(2000000, 2030001) && !AdoptsWatcher(2024000, 2025000) &&
+        !AdoptsWatcher(2022000, 2023000) && !AdoptsWatcher(0, 2024000) && !AdoptsWatcher(2025000, 2024000),
+        "Only the watcher of a release older than the quick watcher is replaced, by a release that has it");
     Check(LocalRelease::FolderName(2010003) == "BetterDofus-2.10.3", "Folder name of a revision");
     Check(!LocalRelease::FolderRevision("BetterDofus-02.0.0"), "Leading zero ambiguous");
     Check(!LocalRelease::FolderRevision("BetterDofus-2.0.0-old"), "Backup directory must not be scanned");
