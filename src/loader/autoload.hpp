@@ -8,6 +8,10 @@
 bool AutoLoadEnabled(const std::filesystem::path& folder, const std::filesystem::path& clientExe);
 bool AutoLoadOwnedByFolder(const std::filesystem::path& folder);
 void ConfigureAutoLoad(bool enabled, const std::filesystem::path& folder, const std::filesystem::path& clientExe);
+// The entry of an older release of this installation, for this client, moved to
+// this one when its watcher is the first of a kind (LocalRelease::AdoptsWatcher).
+// Windows starts it at the next session; the running watcher is left alone.
+bool AdoptAutoLoad(const std::filesystem::path& folder, const std::filesystem::path& clientExe);
 void DisableAutoLoadFromFolder(const std::filesystem::path& folder);
 std::wstring AutoLoadCommand(const std::filesystem::path& folder, const std::filesystem::path& clientExe);
 std::wstring AutoLoadMutexName(const std::filesystem::path& folder);

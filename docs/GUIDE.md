@@ -1,6 +1,6 @@
 # Guide détaillé (français)
 
-Mod expérimental pour **Dofus Unity 3.8.4.9**, version **2.23.0**.
+Mod expérimental pour **Dofus Unity 3.8.4.9**, version **2.24.0**.
 
 Miniatures au choix, animations à la carte, surbrillance, curseurs dans le style
 de Dofus, jauges à la verticale, aide à la capture d’âmes, trajets en un clic
@@ -21,6 +21,9 @@ conserve les réglages partagés ; la version du jeu ciblée figure dans `releas
 Dans **Options → Better Dofus → Chargement et mises à jour** :
 
 - **Chargement automatique** charge le mod lors des prochains lancements.
+  Les mises à jour sont vérifiées pendant que le jeu démarre, et le mod s’active
+  dès que ton personnage est sur une carte chargée (au plus tard 25 secondes
+  après l’ouverture du jeu, quel que soit l’écran).
 - **Mises à jour GitHub** recherche, télécharge et vérifie une version compatible
   avant le chargement. Activé par défaut. Aucun compte GitHub requis. Le mod
   regarde vDAKK/better-dofus.

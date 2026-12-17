@@ -10,9 +10,24 @@ all game rights belong to Ankama. I do not know whether using this mod is
 allowed by Ankama's terms: a ban cannot be completely ruled out. Use it at
 your own risk; the software is provided "as is", without any warranty.
 
-BETTER DOFUS — Dofus Unity 3.8.4.9 — VERSION 2.23.0
+BETTER DOFUS — Dofus Unity 3.8.4.9 — VERSION 2.24.0
 
 INSTALLATION : double-clique sur BetterDofusLoader.exe, puis lance Dofus.
+
+VERSION 2.24.0 : CHARGEMENT PLUS RAPIDE AU LANCEMENT
+- Reprise de deux nouveautés de Dofus Enhanced d’Altansar (1.25.4 et 1.25.5).
+- Le mod attendait 25 secondes après l’ouverture du jeu, puis vérifiait les
+  mises à jour. La vérification se fait maintenant pendant que le jeu démarre,
+  et le mod s’active dès que ton personnage est sur une carte chargée (au plus
+  tard au même moment qu’avant).
+- Le petit programme qui attend l’ouverture du jeu parcourait chaque seconde la
+  liste de tous les programmes du PC. Il cherche maintenant directement la
+  fenêtre du jeu, et ne parcourt la liste que toutes les 10 secondes, en secours.
+- Pour en profiter : lance le jeu une fois avec cette version, puis redémarre
+  Windows (ou décoche « Chargement automatique », attends 5 secondes, recoche).
+  Le programme de chargement n’est remplacé qu’à l’ouverture de la session
+  suivante.
+- Aucun réglage modifié.
 
 VERSION 2.23.0 : MOINS D’À-COUPS AVEC LA SURBRILLANCE
 - Reprise de deux nouveautés de Dofus Enhanced d’Altansar (1.24.1 et 1.25.2).

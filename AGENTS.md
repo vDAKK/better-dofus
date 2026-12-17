@@ -66,6 +66,12 @@
   false; one that builds on another asks that one's `...Available()` and
   refuses to install without it. An installation that logs its own
   `..._UNAVAILABLE` line throws again afterwards, so that its hooks are removed.
+- From 2.24.0 the watcher checks the updates and loads the module 5 s after the
+  game opens; the module then waits by itself (`src/core/early-start.hpp`) with
+  its compositor hook alone, reading only, until the character stands on a loaded
+  map or the game is 25 s old. An older release is never loaded before 25 s. The
+  first run of such a release moves the startup entry to its own watcher
+  (`AdoptAutoLoad`), which Windows starts at the next session.
 - Every native method goes through a 16-byte guard in `src/core/signatures.hpp`
   and `FindVerified`; every native field through a checked offset.
 - Do not click, type, focus, inject into, terminate or restart an already open

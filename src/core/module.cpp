@@ -7,6 +7,7 @@
 #include "loader/autoload.hpp"
 #include "core/version.hpp"
 #include "core/feature-install.hpp"
+#include "core/early-start.hpp"
 #include "appearance/display-shortcut.hpp"
 #include "appearance/context-display.hpp"
 #include "appearance/appearance-refresh.hpp"
@@ -390,6 +391,10 @@ void Module::Pump(Obj source) {
             catch (const std::exception& error) { Log(std::string("SETTINGS_DEFAULT_SAVE_ERROR ") + error.what()); }
             ui->Sync();
         }
+        // The watcher of an older release loads 25 s after the game opens and checks
+        // the updates then: this one takes its place at the next Windows session.
+        try { if (AdoptAutoLoad(folder, ModulePath(nullptr))) Log("AUTOLOAD_MOVED to this release, from the next Windows session on"); }
+        catch (const std::exception& error) { Log(std::string("AUTOLOAD_MOVE_ERROR ") + error.what()); }
         Log("RUNTIME_READY first main-thread update completed");
     }
 }
@@ -477,9 +482,85 @@ static void RepaintPanelsHook(bool onlyOffscreen, Method method) {
 // The glow ticks from the compositor only when the end-of-frame hook is
 // unavailable or idle (no rendered frame for a second).
 static bool CompositorGlowTick(ULONGLONG now) { return !glowFrameHook || now - lastGlowFrame >= 1000; }
+// Loaded while the game still starts (core/early-start.hpp): only this hook is
+// enabled, and looks for a character on a loaded map. Read only.
+static std::atomic<bool> earlyWaiting{false}, worldReached{false};
+static Method earlyMap = nullptr, earlySceneReady = nullptr;
+static Klass earlySceneClass = nullptr;
+static bool WorldReached(Obj source) {
+    if (!Read<bool>(source, 0x48)) return false;
+    Ref dictionary(api.Field(source, "cimf"));
+    if (!dictionary.get()) return false;
+    Ref creatures(Service(dictionary.get(), "fsn", false));
+    if (!creatures.get()) return false;
+    Ref cached(api.Field(creatures.get(), "byyt")), fight(api.Field(creatures.get(), "byys"));
+    if (!cached.get() || !fight.get()) return false;
+    Ref container(api.Call(cached.get(), "get_dofusOptionsContainer"));
+    if (!container.get()) return false;
+    for (const char* name : {"creatureModeFight", "creatureModeRoleplay", "allowSpellEffects"}) {
+        Ref option(api.Field(container.get(), name));
+        if (!option.get() || !api.Value<bool>(api.Call(option.get(), "IsLoaded"))) return false;
+    }
+    Ref character(Service(dictionary.get(), "fni", false)), scene(Service(dictionary.get(), "fpo", false));
+    if (!character.get() || !scene.get() || api.object_get_class(scene.get()) != earlySceneClass) return false;
+    Ref location(api.Invoke(earlyMap, character.get()));
+    return location.get() && *static_cast<int64_t*>(api.FieldAddress(location.get(), "m_mapId")) != 0 &&
+        api.Value<bool>(api.Invoke(earlySceneReady, scene.get()));
+}
+static void LookForWorld(Obj self, uint64_t now) {
+    // The game runs several compositors (login, game): each has its own count.
+    struct Look { uint64_t next = 0; int settled = 0; };
+    static std::unordered_map<Obj, Look> all;
+    static bool failed = false;
+    auto& [next, looks] = all[self];
+    if (now < next) return;
+    next = now + EarlyStart::CheckMs;
+    try {
+        looks = WorldReached(self) ? looks + 1 : 0;
+        if (looks >= EarlyStart::SettledLooks) { earlyWaiting.store(false); worldReached.store(true); }
+    } catch (const std::exception& error) {
+        looks = 0;
+        // Not an answer: the age of the game decides then.
+        if (!failed) Log(std::string("EARLY_START_LOOK_ERROR ") + error.what());
+        failed = true;
+    }
+}
+static uint64_t GameAge() {
+    FILETIME created{}, ended{}, kernel{}, user{}, now{};
+    if (!GetProcessTimes(GetCurrentProcess(), &created, &ended, &kernel, &user)) return EarlyStart::SettledMs;
+    GetSystemTimeAsFileTime(&now);
+    const auto value = [](const FILETIME& time) { return (static_cast<uint64_t>(time.dwHighDateTime) << 32) | time.dwLowDateTime; };
+    return value(now) > value(created) ? (value(now) - value(created)) / 10000 : 0;
+}
+// On the worker, with the compositor hook prepared. Returns at once for a game
+// already old enough: that start is the one of every earlier release. The worker
+// is detached from the runtime meanwhile: a game closed at its login screen must
+// not wait for it, nor see it install hooks while it ends.
+static void WaitForWorld(const std::filesystem::path& folder, void* compositorUpdate, void*& attached) {
+    const auto age = GameAge();
+    if (!EarlyStart::MustWait(age, false)) return;
+    Log("EARLY_START gameAgeMs=" + std::to_string(age) + " waiting for a character on a loaded map");
+    // The loader then waits as long as for a player still at the login screen.
+    WriteStartupStatus(folder, GetCurrentProcessId(), "WAITING_ACCOUNT_OPTIONS");
+    try {
+        earlyMap = api.FindVerified(api.Class("Core.dll", "", "esj"), "tyb", 0, 0x75CAF0);
+        earlySceneClass = api.Class("Core.dll", "", "epi");
+        earlySceneReady = api.FindVerified(earlySceneClass, "sdp", 0, 0x18CA300);
+        if (const auto result = MH_EnableHook(compositorUpdate); result != MH_OK) throw std::runtime_error(MH_StatusToString(result));
+        earlyWaiting.store(true);
+    } catch (const std::exception& error) { Log(std::string("EARLY_START_UNAVAILABLE ") + error.what()); }
+    api.thread_detach(attached);
+    attached = nullptr;
+    while (EarlyStart::MustWait(GameAge(), worldReached.load())) Sleep(50);
+    earlyWaiting.store(false);
+    attached = api.thread_attach(api.domain_get());
+    if (!attached) throw std::runtime_error("Cannot attach IL2CPP worker again");
+    Log(std::string("EARLY_START_DONE world=") + (worldReached.load() ? "1" : "0") + " gameAgeMs=" + std::to_string(GameAge()));
+}
 static void UpdateHook(Obj self, Method method) {
     originalUpdate(self, method);
     auto now = GetTickCount64();
+    if (earlyWaiting.load()) { LookForWorld(self, now); return; }
     if (!module || !module->ready.load()) return;
     if (module->stopped) {
         // Keep the current compositor callback until transient owned-UI
@@ -537,11 +618,12 @@ static void UpdateHook(Obj self, Method method) {
     if (module->servicesReady) { MapInfoFrame(now); PerfOverlayFrame(now); FrameSpikesFrame(now); VerticalGaugesFrame(now); }
     if (module->servicesReady && now < nextPump) { if (CompositorGlowTick(now)) MeasuredGlowTick(); resourceMap::PumpRender(now); return; }
     nextPump = now + 200;
-    // Three failed pumps in a row stop the module; one that succeeds starts the count again.
+    // Three failed pumps in a row stop the module (more while an early start settles,
+    // core/early-start.hpp); one that succeeds starts the count again.
     try { module->Pump(self); module->pumpErrors = 0; }
     catch (const std::exception& error) {
         Log(std::string("PUMP_ERROR ") + error.what());
-        if (++module->pumpErrors >= 3) module->Stop();
+        if (++module->pumpErrors >= EarlyStart::PumpErrorLimit(worldReached.load(), module->startupConfirmed)) module->Stop();
     }
     if (CompositorGlowTick(now)) MeasuredGlowTick();
 }
@@ -566,6 +648,7 @@ static DWORD WINAPI Worker(void*) {
         if (MH_Initialize() != MH_OK) throw std::runtime_error("Cannot initialize hook library");
         auto compositor = api.Class("Core.dll", "Core.Engine.Compositor", "Compositor");
         AddHook(api.Find(compositor, "Update", 0), 0x2184270, reinterpret_cast<void*>(UpdateHook), reinterpret_cast<void**>(&originalUpdate));
+        WaitForWorld(module->folder, prepared.hooks.back().target, attached);
         try {
             auto panels = api.Class("UnityEngine.UIElementsModule.dll", "UnityEngine.UIElements", "UIElementsRuntimeUtility");
             AddHook(api.FindVerified(panels, "RepaintPanels", 1, 0x517C820), 0x517C820,
